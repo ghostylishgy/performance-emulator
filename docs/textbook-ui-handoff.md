@@ -78,3 +78,5 @@ Token 仅在 `.textbook-desk, :host` 定义 `--td-*`。组件 `styleIsolation: i
 运行 typecheck、validate:config、validate:textbook、全量 tests、git diff --check；现有 foundation 测试检查主包/分包体积与零后端。UI 必测：科学 pending/个人确认、Join In/人工更换、写入失败、过期/缺失版本、六升七、上下册、分享隔离、复制失败/重试/返回、小屏和长标签。
 
 仅人工门：科学实体书出版社；手机/微信复制并打开指定 SmartEdu 教材；未登录→登录→回同书；正式发布前视觉、微信审核/类目/Analytics 和实际上传包检查。完成正式 UI 后交回 Codex 验收，不能自行开启产品。
+
+容器历史属于独立基础设施：本页 onShow 在 ready 后调用 `rememberActiveProduct`，只写容器 productId，不修改分享接收者教材偏好。UI 改版必须保留这个展示后记录入口；不可把它搬到 guard/onLoad/reLaunch 之前。

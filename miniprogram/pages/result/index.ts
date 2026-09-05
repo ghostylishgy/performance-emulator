@@ -4,6 +4,7 @@ import type { EvaluationResult, PairCodeResult, PairRelationship, PersonaId, Res
 import { createResultViewModel, evaluateComplete } from '../../domain/v3-evaluation'
 import { encodePairCode, normalizePairCode, pairCodeErrorMessage, resolvePairRelationship } from '../../domain/v3-pairing'
 import { analytics } from '../../platform/analytics'
+import { rememberActiveProduct } from '../../platform/product-preference'
 import {
   createPosterImage,
   createRelationshipPosterModel,
@@ -133,6 +134,7 @@ Page({
   },
   onShow() {
     if (!accessAllowed) return
+    if (viewModel) rememberActiveProduct(product.product_id)
     if (!hasShownOnce) {
       hasShownOnce = true
       return

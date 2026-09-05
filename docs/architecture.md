@@ -66,3 +66,15 @@ checksum          5 bits (CRC-5 style)
 - Poster：如实现，只能使用客户端 Canvas 生成和保存；不得上传服务器或对象存储。
 - Share：使用微信官方分享能力，query 可携带自包含 pairCode。
 - Mini Program Code：只有在微信提供完全原生、无需自建后端的能力时才允许接入；当前未实现。
+
+## 多产品容器入口与历史
+
+`pages/product-entry/index` 仍是非视觉冷启动页。入口优先级为：有效显式 product/share → 有效 lastActiveProduct → registry 默认产品。直接打开各产品页面本身也是显式路径，不执行历史恢复。默认产品仍是 love_accident，其他两个产品仍禁用；历史从不绕过 enabled。
+
+`platform/product-preference.ts` 使用独立 key `assessment-lab:container:last-active-product:v1`，只保存 `{schemaVersion: 1, productId}`。损坏、未知版本、未知/禁用产品和读取失败均安全回退；写入失败不影响当前页面。解析历史不改写任何测评进度或教材偏好。
+
+历史只在目标产品页面通过入口检查、已有可显示状态并触发 onShow 后记录；路由解析、访问 guard 和 reLaunch 调用不记录导航意图，因此导航失败不会污染历史。主页、答题页、结果页与教材直接分享页均接入；微信保留原页面的热启动继续原页，回到冷启动入口时恢复产品主页，不恢复旧 share/target。
+
+有效 love_accident persona 分享仍直达公开结果页，优先于历史且不读容器偏好。product-entry 对已接受的显式 product 保留 mode/target/pairCode，由目的页面校验；历史/默认回退不携带这些参数，使用 normal source。主包不 import 教材分包解析器。
+
+回归测试在 `tests/unit/multi-product-routing.test.ts`，既有 love-public-result 和其他分享/Storage 测试继续有效。

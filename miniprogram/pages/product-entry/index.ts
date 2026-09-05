@@ -5,14 +5,14 @@ import {
   buildProductHomePath,
   buildProductPagePath,
   normalizeProductSource,
-  resolveProduct,
+  resolveContainerProduct,
   type ProductRouteOptions,
 } from '../../platform/product-routing'
 
 Page({
   onLoad(options: ProductRouteOptions) {
     const source = normalizeProductSource(options.source)
-    const resolution = resolveProduct(options.product_id)
+    const resolution = resolveContainerProduct(options.product_id)
     analytics.track('page_view', {
       product_id: resolution.product.product_id,
       page: 'product_entry',
@@ -32,6 +32,13 @@ Page({
       })
       return
     }
-    wx.reLaunch({ url: buildProductHomePath(resolution.product.product_id, source) })
+    // Only an explicit accepted product can carry transient share/deep-link data.
+    // Destination products validate their own parameters; the main package does
+    // not import subpackage parsers or turn historical launches into shared views.
+    wx.reLaunch({ url: resolution.reason === 'requested'
+      ? buildProductPagePath(resolution.product.routes.home, resolution.product.product_id, source, {
+        mode: options.mode, target: options.target, pairCode: options.pairCode,
+      })
+      : buildProductHomePath(resolution.product.product_id, 'normal') })
   },
 })

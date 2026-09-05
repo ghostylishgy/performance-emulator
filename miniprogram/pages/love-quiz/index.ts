@@ -17,6 +17,7 @@ import {
 } from '../../domain/love-duration'
 import { evaluateLoveAccident } from '../../domain/love-evaluation'
 import { analytics } from '../../platform/analytics'
+import { rememberActiveProduct } from '../../platform/product-preference'
 import { clearLoveProgress, loadLoveProgress, saveLoveProgress } from '../../platform/love-storage'
 import {
   buildProductPagePath,
@@ -81,6 +82,7 @@ Page({
     this.renderQuestion()
   },
   onShow() {
+    if (accessAllowed && this.data.question.id) rememberActiveProduct(product.product_id)
     if (durationState) durationState = resumeQuestionDuration(durationState)
   },
   onHide() {

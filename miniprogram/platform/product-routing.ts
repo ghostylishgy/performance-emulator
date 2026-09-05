@@ -4,6 +4,7 @@ import {
   type ProductDefinition,
   type ProductId,
 } from '../config/products'
+import { loadLastActiveProduct } from './product-preference'
 
 export type ProductSource = 'normal' | 'share'
 
@@ -18,7 +19,7 @@ export interface ProductRouteOptions {
 export interface ProductResolution {
   product: ProductDefinition
   requestedProductId?: string
-  reason: 'requested' | 'default' | 'disabled' | 'unknown'
+  reason: 'requested' | 'default' | 'disabled' | 'unknown' | 'last_active'
 }
 
 export function normalizeProductSource(source?: string): ProductSource {
@@ -31,6 +32,13 @@ export function resolveProduct(requestedProductId?: string): ProductResolution {
   if (!requested) return { product: getDefaultProduct(), requestedProductId, reason: 'unknown' }
   if (!requested.enabled) return { product: getDefaultProduct(), requestedProductId, reason: 'disabled' }
   return { product: requested, requestedProductId, reason: 'requested' }
+}
+
+export function resolveContainerProduct(requestedProductId?: string): ProductResolution {
+  const explicit = resolveProduct(requestedProductId)
+  if (explicit.reason === 'requested') return explicit
+  const lastActive = loadLastActiveProduct()
+  return lastActive ? { ...explicit, product: getProduct(lastActive)!, reason: 'last_active' } : explicit
 }
 
 export function appendRouteQuery(path: string, query: Record<string, string | number | boolean | undefined>): string {

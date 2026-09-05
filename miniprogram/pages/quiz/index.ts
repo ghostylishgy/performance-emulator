@@ -2,6 +2,7 @@ import { defaultTestId, getTestDefinition } from '../../config/test-registry'
 import { getProduct, PERFORMANCE_PRODUCT_ID } from '../../config/products'
 import { advanceProgress, createProgress, moveBack, setAnswer, type QuizProgress } from '../../domain/session'
 import { analytics } from '../../platform/analytics'
+import { rememberActiveProduct } from '../../platform/product-preference'
 import { recoverCorruptProgress, showProgressSaveWarning } from '../../platform/progress-recovery'
 import { buildProductPagePath, guardProductAccess, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
 import { loadProgress, saveProgress } from '../../platform/storage'
@@ -38,6 +39,9 @@ Page({
     if (stored.status !== 'current') persistProgress(progress)
     if (progress.stage === 'complete') wx.redirectTo({ url: buildProductPagePath(product.routes.result!, product.product_id, pageSource) })
     else this.renderQuestion()
+  },
+  onShow() {
+    if (accessAllowed && this.data.question.id) rememberActiveProduct(product.product_id)
   },
   onUnload() {
     if (transitionTimer) clearTimeout(transitionTimer)

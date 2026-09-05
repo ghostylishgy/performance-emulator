@@ -1,6 +1,7 @@
 import { LOVE_ACCIDENT_PRODUCT_ID, getProduct } from '../../config/products'
 import { loveAccidentTest } from '../../config/tests/love-accident/index'
 import { analytics } from '../../platform/analytics'
+import { rememberActiveProduct } from '../../platform/product-preference'
 import { clearLoveProgress, loadLoveProgress } from '../../platform/love-storage'
 import { buildProductPagePath, buildProductSharePath, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
 
@@ -19,6 +20,7 @@ Page({
       hasResult: stored.status === 'current' && stored.progress.stage === 'complete',
     })
     analytics.track('page_view', { product_id: product.product_id, page: 'home', source })
+    rememberActiveProduct(product.product_id)
   },
   onUnload() {
     source = 'normal'

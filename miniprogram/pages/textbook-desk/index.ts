@@ -1,4 +1,5 @@
 import { TEXTBOOK_DESK_PRODUCT_ID } from '../../config/products'
+import { rememberActiveProduct } from '../../platform/product-preference'
 import { guardProductAccess, type ProductRouteOptions } from '../../platform/product-routing'
 import type { TextbookPreference, TextbookTargetId, TextbookSubjectId } from './types'
 import {
@@ -52,6 +53,9 @@ Page({
     activeShareSet = viewModel.layout.hero
     this.setData({ ready: true, viewModel })
     if (viewModel.layout.hero) openTextbookBookSet(viewModel.layout.hero, viewModel)
+  },
+  onShow() {
+    if (this.data.ready) rememberActiveProduct(TEXTBOOK_DESK_PRODUCT_ID)
   },
   onUnload() {
     activeRoute = {}

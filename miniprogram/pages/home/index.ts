@@ -2,6 +2,7 @@ import { defaultTestId, getTestDefinition } from '../../config/test-registry'
 import { getProduct, PERFORMANCE_PRODUCT_ID } from '../../config/products'
 import { createProgress } from '../../domain/session'
 import { analytics } from '../../platform/analytics'
+import { rememberActiveProduct } from '../../platform/product-preference'
 import { pairCodeFromShareOptions } from '../../domain/v3-pairing'
 import { showProgressSaveWarning } from '../../platform/progress-recovery'
 import { buildProductPagePath, guardProductAccess, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
@@ -55,6 +56,7 @@ Page({
   },
   onShow() {
     if (!accessAllowed) return
+    rememberActiveProduct(product.product_id)
     analytics.track('page_view', { product_id: product.product_id, testId: definition.id, testVersion: definition.version, page: 'home', source: pageSource })
     const stored = loadProgress(definition)
     if (stored.status === 'current') {

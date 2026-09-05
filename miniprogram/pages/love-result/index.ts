@@ -5,6 +5,7 @@ import { loveShareAssets } from './share-assets'
 import type { LoveEvaluationResult, LovePersonaId } from '../../config/tests/love-accident/types'
 import { evaluateLoveAccident } from '../../domain/love-evaluation'
 import { analytics } from '../../platform/analytics'
+import { rememberActiveProduct } from '../../platform/product-preference'
 import { clearLoveProgress, loadLoveProgress } from '../../platform/love-storage'
 import {
   buildProductPagePath,
@@ -27,6 +28,9 @@ let accessAllowed = false
 
 Page({
   data: { ready: false, personaName: '', resultCard: null, shareImageUrl: '', isPublicResult: false },
+  onShow() {
+    if (accessAllowed && this.data.ready) rememberActiveProduct(product.product_id)
+  },
   onLoad(options: ProductRouteOptions) {
     evaluation = null
     activePersona = null
