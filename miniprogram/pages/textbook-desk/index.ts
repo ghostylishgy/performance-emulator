@@ -13,8 +13,59 @@ import {
   setTextbookHomeGrade,
   shareTextbookBookSet,
 } from './ui/actions'
-import { resolveHeaderTopInset } from './safe-area'
 import type { TextbookBookSetViewModel, TextbookDeskViewModel } from './ui/state-adapter'
+
+export interface HeaderTopInsetResult {
+  /** 胶囊按钮底部距视口顶部的像素高度 (px) */
+  capsuleBottomPx: number
+  /** 是否由原生菜单按钮矩形直接计算 */
+  fromMenuButton: boolean
+}
+
+/**
+ * 获取微信小程序顶部 Header 应当避让的物理高度（以微信胶囊按钮 bottom 为基准）
+ * 内置于页面内部，避免分包按需加载或条件编译时缺失模块导致 safe-area.js not defined
+ */
+export function resolveHeaderTopInset(): HeaderTopInsetResult {
+  try {
+    if (typeof wx !== 'undefined' && typeof wx.getMenuButtonBoundingClientRect === 'function') {
+      const rect = wx.getMenuButtonBoundingClientRect()
+      if (rect && typeof rect.bottom === 'number' && rect.bottom > 0) {
+        return {
+          capsuleBottomPx: Math.round(rect.bottom),
+          fromMenuButton: true,
+        }
+      }
+    }
+  } catch {}
+
+  try {
+    if (typeof wx !== 'undefined') {
+      const windowInfo = typeof wx.getWindowInfo === 'function'
+        ? wx.getWindowInfo()
+        : typeof wx.getSystemInfoSync === 'function'
+          ? wx.getSystemInfoSync()
+          : null
+
+      if (windowInfo && typeof windowInfo.statusBarHeight === 'number' && windowInfo.statusBarHeight > 0) {
+        const statusBarHeight = windowInfo.statusBarHeight
+        const isIOS = windowInfo.platform === 'ios'
+        // iOS 默认导航条 44px，胶囊居中且高 32px，bottom 约为 statusBarHeight + 40px
+        // Android 默认导航条 48px，胶囊 bottom 约为 statusBarHeight + 44px
+        const navOffset = isIOS ? 40 : 44
+        return {
+          capsuleBottomPx: Math.round(statusBarHeight + navOffset),
+          fromMenuButton: false,
+        }
+      }
+    }
+  } catch {}
+
+  return {
+    capsuleBottomPx: 84,
+    fromMenuButton: false,
+  }
+}
 
 let activeRoute: ProductRouteOptions = {}
 let activePreference: TextbookPreference | null = null

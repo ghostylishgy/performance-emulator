@@ -114,7 +114,10 @@ describe('textbook production UI contract and visual rework', () => {
   })
 
   it('correctly calculates capsule safe area and aligns header top insets', async () => {
-    const { resolveHeaderTopInset } = await import('../../miniprogram/pages/textbook-desk/safe-area')
+    if (typeof (globalThis as any).Page === 'undefined') {
+      ;(globalThis as any).Page = () => {}
+    }
+    const { resolveHeaderTopInset } = await import('../../miniprogram/pages/textbook-desk/index')
 
     // Scenario 1: Native getMenuButtonBoundingClientRect available (e.g. iPhone 13)
     const originalWx = (globalThis as any).wx
