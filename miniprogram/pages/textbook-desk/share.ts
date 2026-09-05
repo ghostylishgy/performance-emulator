@@ -27,8 +27,8 @@ export function textbookShareTitle(mode: TextbookViewMode, targetId: TextbookTar
   const grade = gradeLabels[target.grade]
   const term = target.term === 'upper' ? '上册' : '下册'
   return mode === 'preview'
-    ? `提前看看 · ${grade}${term}人教社电子教材`
-    : `${grade}${term} · 人教社电子教材应急入口`
+    ? `提前看看 · ${grade}${term}官方教材入口`
+    : `${grade}${term} · 官方教材应急入口`
 }
 
 export function buildTextbookSharePayload(mode: TextbookViewMode, target: TextbookTargetId): {

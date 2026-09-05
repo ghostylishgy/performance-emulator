@@ -1,160 +1,83 @@
-# 教材产品架构基线 v1
+# 第二书包 · Wuhan / SmartEdu Foundation
 
-## 目录与依赖方向
+## 产品与边界
 
-```text
-main package
-  config/products.ts
-  platform/product-routing.ts
-  platform/analytics.ts
-        ^
-        | subpackage may import shared main infrastructure
-        |
-pages/textbook-desk/                 # independent subpackage
-  types.ts                           # runtime data contracts
-  targets.ts                         # controlled target allowlist
-  catalog.ts                         # reviewed runtime metadata only
-  progression.ts                     # explicit nextTerm/nextGrade
-  academic-phase.ts                  # date -> ordered recommendations
-  storage.ts                         # versioned product preference
-  share.ts                           # validated share state and payload
-  view-state.ts                      # first_setup/semester_desk state
-  analytics.ts                       # product event facade
-  official-reader.ts                 # single clipboard action
-  index.*                            # intentionally minimal page shell
+`textbook_desk` 是「碳基故障」内的独立分包，名称只由 registry 提供。当前保持 `enabled=false / featured=false / isDefault=false`。本轮只迁移 Foundation 和最小 UI 契约，不做正式视觉。
 
-scripts/textbook-catalog-source.ts   # build-time source sanitizer; not uploaded
-```
+武汉是唯一地区。目录回答“官方候选有哪些”，Wuhan Profile 回答“武汉优先哪一本”。平台存在某教材不等于武汉所有学校使用。始终以学校实际发放教材为准。
 
-主包不得 import 教材分包模块。教材分包可以复用主包 registry、routing 和 Analytics。`shareEntry` 直接指向教材分包页面，因此 `product-entry` 不需要新增教材特例。
-
-## 数据契约
-
-`TextbookRecord` 只包含运行所需字段：
-
-```ts
-id
-title
-stage                 // primary | junior
-grade                 // primary_1 ... junior_9
-term                  // upper | lower
-subject
-schoolSystem          // compulsory_6_3
-variant?
-officialReaderUrl
-verifiedAt
-editionNote?
-```
-
-数据采用平铺记录，同一 subject 可以对应多个 record；UI 使用 `groupBooksBySubject()` 组织 `subject -> books[]`，不得假设一科只有一本。
-
-离线源清洗器严格要求：
+## 数据链与文件
 
 ```text
-xdtype = 义务教育（六三学制）
-小学年级对应 xd = 小学
-初中年级对应 xd = 初中
-cc 仅上册/下册
-officialReaderUrl = https://book.pep.com.cn/<numeric id>/
+SmartEdu version index → 全部分片 → 规范化候选 / 全目录异常审计
+                                     ↓ 首发切片快照 + 显式资源选择
+                              Wuhan 默认覆盖验证
+                                     ↓
+                       catalog.generated.ts（保留可纠正候选）
+                                     ↓
+                本地 Wuhan Profile + 手动偏好 → ViewModel → Action
 ```
 
-源字段 `pdfurl` 只允许存在于仓库外/构建期输入适配器；runtime 一律命名为 `officialReaderUrl`。
+- `scripts/textbook-catalog-source.ts`：纯规范化、身份、去重和资源冲突报告。
+- `scripts/build-textbook-catalog.ts`：唯一构建期网络入口；仅 GET 白名单公开 JSON，不读取账号凭据、不绕过鉴权、不访问私有资源。
+- `scripts/data/smartedu-launch-snapshot.json`：2026-09-05 官方索引和 4 个分片的 SHA-256/总数/首发字段投影；不是第三方仓库数据。
+- `scripts/data/smartedu-resource-decisions.json`：七年级英语上/下册平行资源的明确选择及理由。
+- `reports/textbook-catalog-build.json`：可提交审计，含覆盖、异常、版本及预览诊断。
+- `artifacts/smartedu/canonical-audit.json`：refresh 时产生的全目录规范化候选/异常，构建产物不提交、不上传。
+- `pages/textbook-desk/catalog.generated.ts`：静态 29 条候选；主包不得 import。
+- `pages/textbook-desk/wuhan-profile.ts`：地区决策，完全独立于资源 ID。
 
-## 时间模型
+构建时验证默认 Wuhan 结果，运行时仍保留少量候选，并以纯本地函数应用用户纠正；不把固定推荐结果写死成唯一候选。运行时无 catalog 请求、version 请求、GitHub、Token、Cookie、登录模拟、PDF 或内嵌 Reader。生产和构建第三方仓库依赖均为零。
 
-`resolveAcademicPhase()` 只按本地月份得到：
-
-| 月份 | AcademicPhase |
-|---|---|
-| 9–12 | `upper_term` |
-| 1–2 | `winter_break` |
-| 3–6 | `lower_term` |
-| 7–8 | `summer_break` |
-
-`buildSemesterDeskRecommendations(homeGrade, date)` 返回带 priority 的展示模型。时间只决定推荐顺序，不写 Storage，也不改变 `homeGrade`。
-
-## Progression Mapping
-
-- `resolveNextTermTarget(grade, 'upper')` 返回同年级下册；下册返回 null。
-- `resolveNextGradeTarget(grade)` 使用完整显式表。
-- `primary_6 -> junior_7_upper` 是显式跨学段映射。
-- `junior_9` 没有下一年级，不推导高中内容。
-- catalog 只负责解析目标数据，绝不负责推断教学阶段顺序。
-
-## 页面状态
-
-```text
-first_setup
-  no valid saved preference and no valid share target
-
-semester_desk
-  local: saved homeGrade -> academic recommendations -> active target
-  share: validated mode + target -> transient active target
+```powershell
+npm.cmd run build:textbook                # 离线从提交快照重建
+npm.cmd run validate:textbook             # 离线检测输出/审计是否过期
+npm.cmd run build:textbook -- --refresh   # 显式更新官方公开源和快照，再构建
 ```
 
-合法分享在读取 Storage 前解析。分享视图不写入、不清除、不迁移接收者偏好；只有后续 UI 中明确的用户确认动作可以保存 `homeGrade`。
+研究参考仅用于理解 schema：[参考实现](https://github.com/DanielHuang-ning/smartedu-textbook)。实际数据来自 [SmartEdu 官方索引](https://s-file-1.ykt.cbern.com.cn/zxx/ndrs/resources/tch_material/version/data_version.json)。没有复制其下载器或 vendor 仓库。
 
-## Storage
+## 校验与身份
 
-固定 key：
+按 `zxxxd/zxxnj/zxxcc/zxxxk/zxxbb` 维度读取学段、年级、册次、科目、版别，不猜 tag 顺序。只接受普通六三学制、小学/初中、上下册；全一册、五四学制、特殊教育、缺失或矛盾字段进入异常报告。已知人教/统编、外研、教科版与出版社冲突会被拒绝。未标注课程标准只写 `unspecified`，不等价于“旧课标”。2022 仅来自书名的明确修订声明；年度资源 tag 不作为审定年份。
 
-```text
-assessment-lab:preference:textbook-desk:v1
-```
+`variant.id = edition_ + SHA256([publisher, fullEditionLabel])前20位`。同一学科的偏好跨册次复用该 ID；不同出版社/主编不会合并。
 
-保存：
+`book.id = schoolSystem:grade:subject:term:variant.id:cs_curriculum`。不使用 contentId、预览资产 ID、更新时间、数组顺序或随机映射。重新发布同一教材保持身份，明确课标改变形成新身份；同时检查摘要冲突。出版社/版别正式改名须作为数据迁移审阅，不能自动认定是同一版。
 
-```ts
-schemaVersion: 1
-homeGrade
-copyHelpSeen
-selectedEnglishVariant?
-lastConfirmedAcademicYear?
-```
+相同 contentId 且规范化内容相同才合并并报告；冲突 ID 全部隔离。同一教材家族出现不同资源或课标时，无明确 decision 不生成该家族；首发发生任何未解决异常会阻止覆盖 runtime，并写 `artifacts/smartedu/blocked-build.json`。先审阅快照、decision 和生成 diff，再提交更新。
 
-不保存 active target、preview target、展开状态、弹层状态或由月份计算出的推荐顺序。未知版本、损坏值和不合法年级 fail closed，不自动覆盖原值。
+目录的 3 处 Public Preview 坐标冲突只报告并禁用坐标，不删除可用的官方详情元数据。preview 缺失也不影响 V1。预览坐标/版本只保存在构建快照和报告，不进入运行包；从未下载或展示预览页。
 
-## Share Routing
+## 武汉覆盖与有效期
 
-受控 target 枚举覆盖一至九年级上下册。合法形式：
+维持原有六年级→七年级首发范围，补齐七年级下册及六年级道法/科学候选；其他年级 target/升学结构保留，诚实显示暂无数据。本轮不推断八九年级或全国学校用书。
 
-```text
-product_id=textbook_desk
-source=share
-mode=current|preview
-target=primary_6_upper|junior_7_upper|...
-```
+- 六年级上下册：语文/道法统编，数学人教，英语外研社刘兆义主编 Join In（三年级起点）。前三者依据用户提供的武汉核心事实，英语依据用户六年级实体书核对。
+- 科学：教育科学出版社教科版候选已支持，但 profile 为 `unconfirmed/pending`，默认不加入书包；只有用户明确确认学校用书后，个人偏好可以选入。以后确认地区事实，只改科学那条 rule 的验证状态/证据/置信度。
+- 七年级上下册：语文/道法/历史统编，数学/英语/地理/生物人教；依据产品给定的核心事实，不声称逐校核验。
+- Profile 有效期为 2026-09-01 至 2027-08-31（本轮明确采用的学年假设）。到期停止自动推荐并标记 expired；用户明确选择仍优先。
+- 年度重复的七年级英语：上册选官方标注 2026年度资源，下册选当前可见 2025年度资源，均明确标注 2022课标。这是资源选择，不是学校采用证明。
 
-分享 payload 统一由 `buildTextbookSharePayload()` 生成。`parseTextbookShareState()` 同时校验 source、mode 和 target；大小写错误、未知值、路径字符串均拒绝。非法参数回到正常本地入口，不拼接文件名或 URL。
+## Storage / share / Action
 
-## Analytics Contract
+保留原 key `assessment-lab:preference:textbook-desk:v1`，载荷升级 `schemaVersion: 2`，避免遗留数据不可见。`selectedVariants[grade:subject] = variant.id` 替换 English-only 字段。
 
-复用 `platform/analytics.ts`，教材层只能通过本分包的 facade 调用：
+V1 不可靠地映射到 SmartEdu，采用 fail-closed reset：返回 version-mismatch、不修改旧字节、回到显式年级设置；用户确认后才写 V2。未知未来 schema 同样拒绝；损坏/非法键/非法版本拒绝；保存失败返回 null/false，页面和旧偏好保持不变。未知但格式合法的历史 variant 不静默切换到地区推荐，而呈现 override_unavailable。
 
-- `trackBookSetOpen()` -> `book_set_open`
-- `trackOfficialLinkCopy()` -> `official_link_copy`
-- `trackTextbookShare()` -> `share_click`
-- `trackOfflineInterest()` -> `offline_interest`
+合法分享先解析，再决定是否读 Storage。分享落地不读、不迁移、不写接收者教材偏好；关闭候选选择，只有显式年级设置可以开始本地书包。mode/target 白名单、Academic Phase、progression、Analytics 保持原语义，分享文案移除人教限定。
 
-允许字段：`mode/viewer_grade/content_stage/content_grade/term/subject/book_id/target/reason/action_result/source`。禁止 PII 和剪贴板内容。
-Smoke Test 的 `reason` 只能取 `offline/print/preview/emergency/other`；`other` 只表示分类，不携带自由文本。
+页面只调用 `ui/actions.ts`，不直接 import storage。ViewModel 只携带显示字段与语义 Action，不携带 URL/contentId/provider/预览规则。候选和选中教材分离，科学 pending 可见但不伪装推荐。
 
-## Official Reader Action
+## Reader 实际行为
 
-`copyOfficialReaderUrl(book, context)` 是唯一剪贴板入口：
+默认同书 SmartEdu 官方详情 deep link，严格匹配 host/path/固定 query 和 contentId。不去首页，不附加任意参数。微信 V1 保留合法已有的剪贴板能力：点击“前往国家平台阅读”复制链接，提示粘贴至外部浏览器；无法从原生小程序自动启动任意外部网页。成功复制只报告 copied，不声称已打开或登录成功。
 
-1. 校验 numeric id；
-2. 校验 URL 与 `https://book.pep.com.cn/<id>/` 完全相等；
-3. 调用 `wx.setClipboardData`；
-4. 返回 success/failure；
-5. 记录不含 URL 正文的 Analytics。
+首次国家平台登录可能需要，登录回同书尚待真机验收；若没有回到教材，重开同一链接。外部失败无法被本地自动观察，骨架提供用户报告入口、重试同一 URL、复制、返回书包。无“教材不存在”误导，无 403/WAF/Referer 等用户术语。
 
-教材组件不得自行调用 `wx.setClipboardData`，也不得接受任意 URL。
+本次移除 PEP Direct 数据：旧 PEP ID 与 SmartEdu 资源没有可靠逐册/课标映射，保留会增加错书风险。没有跨 provider 自动回退；fallback 就是同一本 SmartEdu detail 的重试/复制。Public Preview 生产禁用。
 
-## 当前风险
+## 验证
 
-- runtime 仅有首发 17 条数据，其他年级结构可用但不可在 UI 假装已有内容。
-- `verifiedAt` 不是永久可用性保证；人教社页面存在 WAF，必须真机复核。
-- 当前 product 暂停启用，UI Agent 完成前分享入口不可正式使用。
-- 当前 `featured` 没有产品大厅消费者；推广必须使用指定分享路径/码或后续明确入口。
-- 微信后台服务类目、客服和 Analytics 配置不在代码仓库中，属于上线前人工门。
+`npm run typecheck`、`npm run validate:config`、`npm run validate:textbook`、`npm test`、`git diff --check`。
+现有测试文件覆盖 URL 白名单、真实 schema、身份稳定、资源冲突、pending/有效期/人工覆盖、V1 reset/损坏/未来版本/写入失败、分享隔离、分包体积和 Zero Backend。`.gitattributes` 固定审计/生成文件 LF，确保 Windows/CI 离线复建一致。微信最终上传包体积和真实页面导航仍须开发者工具/手机验收。

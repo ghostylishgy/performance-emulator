@@ -4,13 +4,14 @@ import { buildProductSharePath, buildProductShareQuery } from '../../../platform
 import { trackBookSetOpen, trackOfflineInterest, trackTextbookShare, type TextbookAnalyticsContext } from '../analytics'
 import { copyOfficialReaderUrl } from '../official-reader'
 import { buildTextbookSharePayload } from '../share'
-import { saveTextbookPreference } from '../storage'
+import { loadTextbookPreference, saveTextbookPreference } from '../storage'
+import { textbookCatalog } from '../catalog'
 import { isTextbookGradeId } from '../targets'
-import type { TextbookGradeId, TextbookOfflineReason, TextbookPreference } from '../types'
+import { textbookVariantKey, type TextbookGradeId, type TextbookOfflineReason, type TextbookPreference, type TextbookSubjectId } from '../types'
 import { buildTextbookDeskViewModel, type TextbookBookSetViewModel, type TextbookDeskViewModel } from './state-adapter'
 
 export function createTextbookPreference(homeGrade: TextbookGradeId): TextbookPreference {
-  return { schemaVersion: 1, homeGrade, copyHelpSeen: false }
+  return { schemaVersion: 2, homeGrade, copyHelpSeen: false }
 }
 
 export function setTextbookHomeGrade(value: unknown, current: TextbookPreference | null): TextbookPreference | null {
@@ -21,16 +22,16 @@ export function setTextbookHomeGrade(value: unknown, current: TextbookPreference
   return saveTextbookPreference(next) ? next : null
 }
 
-export function selectTextbookEnglishVariant(
-  homeGrade: TextbookGradeId,
+export function selectTextbookVariant(
+  grade: TextbookGradeId,
+  subject: TextbookSubjectId,
   variantId: string,
   current: TextbookPreference,
 ): TextbookPreference | null {
-  const cleanVariantId = variantId.trim()
-  if (!cleanVariantId || cleanVariantId.length > 64 || current.homeGrade !== homeGrade) return null
+  if (!textbookCatalog.some((book) => book.grade === grade && book.subject === subject && book.variant.id === variantId)) return null
   const next: TextbookPreference = {
     ...current,
-    selectedEnglishVariant: { ...current.selectedEnglishVariant, [homeGrade]: cleanVariantId },
+    selectedVariants: { ...current.selectedVariants, [textbookVariantKey(grade, subject)]: variantId },
   }
   return saveTextbookPreference(next) ? next : null
 }
@@ -56,9 +57,33 @@ export function openTextbookBookSet(set: TextbookBookSetViewModel, viewModel: Te
 }
 
 export function copyTextbookOfficialUrl(bookId: string, set: TextbookBookSetViewModel, viewModel: TextbookDeskViewModel): Promise<boolean> {
-  const book = set.books.find((item) => item.id === bookId)
+  const visible = set.books.some((item) => item.id === bookId)
+  const book = visible ? textbookCatalog.find((item) => item.id === bookId && item.grade === set.target.grade && item.term === set.target.term) : null
   if (!book) return Promise.resolve(false)
   return copyOfficialReaderUrl(book, analyticsContextForSet(set, viewModel))
+}
+
+export function loadTextbookPage(route: ProductRouteOptions, now: Date): { preference: TextbookPreference | null; viewModel: TextbookDeskViewModel } {
+  const shared = resolveTextbookPageState(route, null, now)
+  if (shared.share.kind !== 'normal') return { preference: null, viewModel: shared }
+  const stored = loadTextbookPreference()
+  const preference = stored.status === 'current' ? stored.preference : null
+  return { preference, viewModel: resolveTextbookPageState(route, preference, now) }
+}
+
+export interface TextbookReaderState {
+  status: 'ready' | 'copied' | 'failure'
+  message: string
+  actions: readonly ('retry' | 'copy_official_url' | 'return_to_backpack')[]
+}
+export function textbookReaderState(status: TextbookReaderState['status']): TextbookReaderState {
+  return { status, message: status === 'failure'
+    ? '官方入口暂时未能打开。可以重试，或复制同一本教材的官方链接到浏览器打开。'
+    : '请将官方链接粘贴到浏览器打开。首次使用国家平台可能需要登录；若登录后没有回到这本教材，请重新打开同一链接。',
+  actions: status === 'failure' ? ['retry', 'copy_official_url', 'return_to_backpack'] : ['copy_official_url', 'return_to_backpack'] }
+}
+export async function openTextbookReader(bookId: string, set: TextbookBookSetViewModel, viewModel: TextbookDeskViewModel): Promise<TextbookReaderState> {
+  return textbookReaderState(await copyTextbookOfficialUrl(bookId, set, viewModel) ? 'copied' : 'failure')
 }
 
 export function shareTextbookBookSet(set: TextbookBookSetViewModel, viewModel: TextbookDeskViewModel) {

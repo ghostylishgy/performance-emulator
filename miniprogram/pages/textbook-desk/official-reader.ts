@@ -1,12 +1,13 @@
 import { trackOfficialLinkCopy, type TextbookAnalyticsContext } from './analytics'
 import type { TextbookRecord } from './types'
+import { isSmarteduDetailUrl } from './smartedu-url'
 
 export interface ClipboardApi {
   setClipboardData(options: { data: string; success(): void; fail(): void }): void
 }
 
-export function isValidOfficialReaderUrl(book: Pick<TextbookRecord, 'id' | 'officialReaderUrl'>): boolean {
-  return /^\d+$/.test(book.id) && book.officialReaderUrl === `https://book.pep.com.cn/${book.id}/`
+export function isValidOfficialReaderUrl(book: Pick<TextbookRecord, 'source'>): boolean {
+  return book.source?.provider === 'smartedu' && isSmarteduDetailUrl(book.source.contentId, book.source.detailUrl)
 }
 
 export function copyOfficialReaderUrl(
@@ -21,7 +22,7 @@ export function copyOfficialReaderUrl(
   return new Promise((resolve) => {
     try {
       clipboard.setClipboardData({
-        data: book.officialReaderUrl,
+        data: book.source.detailUrl,
         success: () => {
           trackOfficialLinkCopy(book, context, 'success')
           resolve(true)

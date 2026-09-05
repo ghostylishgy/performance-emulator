@@ -1,102 +1,80 @@
 # SECOND BACKPACK UI IMPLEMENTATION HANDOFF
 
-## 当前状态
+## 当前交付
 
-- 稳定内部 ID：`textbook_desk`。
-- 公开名称只由 `miniprogram/config/products.ts` 的 registry 提供；UI 使用 ViewModel 的 `productName`。
-- 产品仍为 `enabled: false` / `featured: false`，未经 Codex 验收不得正式开启。
-- Foundation 基线 commit：`0503c64 feat(textbook-desk): establish product foundation`。
+产品名称从 registry 的 `textbook_desk.title` 读取；仍为 `enabled=false / featured=false / isDefault=false`。Wuhan-first + SmartEdu-master Foundation 已替换旧 PEP-only 模型，正式 UI 尚未开始。仅做本分包 UI，不改其他产品或默认路由。
 
-## Gemini 可编辑
+## 可编辑 / 禁止
 
-- `miniprogram/pages/textbook-desk/index.wxml`
-- `miniprogram/pages/textbook-desk/index.wxss`
-- `miniprogram/pages/textbook-desk/components/**`
-- `miniprogram/pages/textbook-desk/styles/tokens.wxss`
-- `miniprogram/pages/textbook-desk/index.ts` 仅限 UI 显隐、sheet 开关与已定义 Action 的事件协调
-- `tests/unit/textbook-ui-*.test.ts` 中的 UI 契约与视觉验收测试
+可编辑：`miniprogram/pages/textbook-desk/index.wxml`、`index.wxss`、`components/**`、`styles/tokens.wxss`；`index.ts` 仅 UI 显隐和现有 Action 事件协调；`tests/unit/textbook-ui-*.test.ts` 的 UI 验收。
 
-为本地预览可临时将 registry 的 `textbook_desk.enabled` 改为 true；交付前必须恢复 false。
+禁止改动：全局 `app.wxss`、registry 启用状态、其他产品；本分包 `types/targets/catalog/catalog.generated/wuhan-profile/smartedu-url/storage/share/analytics/official-reader/view-state/progression/academic-phase`；`ui/state-adapter.ts`、`ui/actions.ts`；构建脚本、快照和资源决策。契约不足时提交具体架构变更需求，不把逻辑搬到页面。
 
-## Gemini 禁止编辑
+## 页面与教材集 ViewModel
 
-- `miniprogram/app.wxss` 及全局 `page` / `button` / `.card` 样式
-- `miniprogram/pages/textbook-desk/types.ts`
-- `targets.ts`、`catalog.ts`、`progression.ts`、`academic-phase.ts`
-- `storage.ts`、`share.ts`、`analytics.ts`、`official-reader.ts`、`view-state.ts`
-- `ui/state-adapter.ts` 与 `ui/actions.ts`；若现有契约不足，应停止并提交架构变更请求
-- `love_accident` 和 `performance` 的页面、配置、视觉、评分、分享与缓存逻辑
+`loadTextbookPage(route, now)` 返回 `{preference, viewModel}`，在 Action 内完成分享优先和 Storage 读取。页面不能 import storage。
 
-## 页面 ViewModel 契约
+`resolveTextbookPageState(route, preference, now)` 返回 `TextbookDeskViewModel`：
 
-`resolveTextbookPageState(route, preference, now)` 是页面状态唯一入口，返回 `TextbookDeskViewModel`：
+- `productName`、`screen: first_setup | semester_desk`、`user.hasHomeGrade/homeGrade`。
+- `academicPhase`、`seasonalLabel`、`gradeOptions`。
+- `current/nextTerm/nextGrade` 与已排序 `layout.hero/secondary/history`。
+- `share.kind: normal | current_share | preview_share`、source/mode/target/showPreviewSocialHint。
 
-- `productName`：来自 registry 的公开名称。
-- `screen`：`first_setup | semester_desk`。
-- `user`：`hasHomeGrade` 与可选 `homeGrade`。
-- `academicPhase`：`upper_term | winter_break | lower_term | summer_break | null`。
-- `seasonalLabel`：已派生的展示标签，页面不解析月份。
-- `current / nextTerm / nextGrade`：可选的 `TextbookBookSetViewModel`。
-- `layout.hero / secondary / history`：已排序的页面模块，页面不再判断年级或季节。
-- `share.kind`：`normal | current_share | preview_share`。
-- `share.mode / target / showPreviewSocialHint`：已校验的分享上下文。
+`TextbookBookSetViewModel` 保持 key/kind/mode/target/title/relationLabel/available/bookCount/priority。`books` 现在只包含实际选中的教材行；`subjectGroups` 保留全部可纠正候选、状态和选中 ID。不能把候选数当作书包教材数。
 
-`TextbookBookSetViewModel` 已包含 target、mode、关系标签、教材数、books、subjectGroups、available 和 priority。无数据时必须诚实呈现，不得填充虚构教材。
+教材行 `TextbookRowViewModel`：
 
-## 可调用 Action
+- `id/title/subject/variantId`。
+- `publisherLabel/editionLabel/sourceLabel/regionSuggestionState`。
+- `readerAction: {kind: copy_official_url, bookId, label}`。
+- `mayRequireLogin: true`、`requiresExternalBrowser: true`。
 
-页面和组件只通过 `ui/actions.ts` 调用副作用：
+行中没有 URL/contentId/provider 解析规则。`regionSuggestionState=alternative` 的候选不能显示成武汉推荐。
 
-- `setTextbookHomeGrade()`：显式设置/切换 homeGrade。
-- `selectTextbookEnglishVariant()`：保存已确认的英语版本。
-- `resolveTextbookPageState()`：生成完整 ViewModel。
-- `openTextbookBookSet()`：上报真实展开的教材集。
-- `copyTextbookOfficialUrl()`：复制白名单官方阅读入口。
-- `shareTextbookBookSet()`：构建 current/preview 分享并上报。
-- `defaultTextbookSharePayload()`：首次设置态的通用分享。
-- `recordTextbookOfflineInterest()`：上报闭合枚举的离线需求原因。
+学科组 `TextbookSubjectGroupViewModel`：`subject/label/state/statusLabel/selectedBookId/books/canSelectVariant`。
+状态含 `suggested/pending/unavailable/unconfigured/expired/user_selected/override_unavailable`。展示已提供的 statusLabel，UI 不解析 profile。
 
-禁止在 WXML/页面 TS 中直接调用 `wx.setClipboardData`、创建 Storage key、解析月份、计算 nextGrade、拼接分享 query 或直接 `reportEvent`。
+## Actions
 
-## 已建组件骨架
+- `loadTextbookPage`、`resolveTextbookPageState`：入口加载与纯视图派生。
+- `setTextbookHomeGrade(value, current)`：显式设置年级，保存成功才返回新偏好。
+- `selectTextbookVariant(grade, subject, variantId, current)`：通用手动版本纠正，只有真实目录候选可以保存；失败返回 null。
+- `openTextbookBookSet(set, vm)`：真实打开教材集后上报。
+- `openTextbookReader(bookId, set, vm)`：复制该本官方入口，返回阅读状态。
+- `copyTextbookOfficialUrl(bookId, set, vm)`：同书剪贴板操作，返回 boolean；从静态目录重新解析，不信任外部 URL 或被修改的 VM。
+- `textbookReaderState(ready | copied | failure)`：返回 message 和可用 actions。
+- `shareTextbookBookSet`、`defaultTextbookSharePayload`：分享与 Analytics。
+- `recordTextbookOfflineInterest`：闭合匿名原因枚举。
 
-- `semester-header`：产品名与 seasonal label。
-- `grade-picker`：年级选择与 `select` 事件。
-- `book-set-summary`：Hero/次级/历史教材集容器。
-- `textbook-row`：教材行与 `copy` 事件，内置临时学科 monogram。
-- `share-landing-hint`：仅 preview 分享落地显示。
-- `scaffold-sheet`：英语版本、年级切换、复制帮助、需求反馈共用的最小 sheet 容器；不得为每个 sheet 复制一套基础结构。
+禁止页面/组件直接调用剪贴板、Storage、裸 Analytics，禁止拼 URL/query、解析 provider/月份、计算 nextGrade。原年级、学期和分享语义不变。
 
-## Token 与样式边界
+## 武汉与版本纠正
 
-- Token 文件：`miniprogram/pages/textbook-desk/styles/tokens.wxss`。
-- 变量仅定义在 `.textbook-desk, :host` 内，统一使用 `--td-*` 前缀。
-- 当前色值、间距和字号只是 integration placeholder，不是正式视觉定稿。
-- 所有教材组件都使用 `styleIsolation: isolated`。
+首发覆盖六年级上下册和七年级上下册；其他年级不能造书。六年级默认为语文/道法统编、数学人教、英语外研社 Join In（刘兆义，三年级起点）。七年级 7 个核心科目采用人教/统编建议，不声称逐校统一。
 
-## 不可破坏的产品边界
+科学候选已包含教育科学出版社教科版，但地区建议始终 pending，默认不计入书包。家长明确选择实体教材版本后，个人选择可优先展示科学；这不改变地区待确认事实。
 
-- 一个物理页面，通过 First Setup / Semester Desk / Bottom Sheet 切换。
-- 时间只改变模块权重，不改变已保存 homeGrade。
-- 合法分享落地优先于 Storage，且不读取、覆盖或清理接收者偏好。
-- 不使用教材封面、教材页面、章节目录或所谓年份标签。
-- 不实现 PDF、web-view、下载、后端、AI、账号、支付、订阅消息或任意 URL 输入。
+偏好为 schemaVersion 2，`selectedVariants[grade:subject]` 跨上下册记忆。手动选择高于武汉推荐，缺失时显示 override_unavailable，不静默替换。V1 旧值显式 fail-closed reset，用户重新设置前不重写原值。合法分享不读取或修改接收者教材偏好，并关闭版本选择。
 
-## UI 测试入口
+Profile 有效期为 2026-09-01 至 2027-08-31；到期状态由 adapter 提供，UI 不自行延长。未来科学实体书确认只改该 rule，不改架构。
 
-- `tests/unit/textbook-ui-adapter.test.ts`：ViewModel、季节权重、六升七和分享隔离。
-- `tests/unit/textbook-ui-scaffold.test.ts`：名称集中化、组件隔离、Token 作用域和页面禁止调用。
-- 现有 `textbook-*.test.ts` 继续覆盖 catalog、progression、storage、share 和 foundation 边界。
+## 阅读、登录与失败
 
-## 正式 UI 后必须交回 Codex 验收
+按钮文案“前往国家平台阅读”。V1 的实际原生能力是复制指定教材官方 detail URL，再引导外部浏览器粘贴打开；不伪装直接拉起网页，不使用 web-view。首次可能需要国家平台登录，登录回同书待真机确认；若没回到教材，重新打开同一链接。
 
-1. registry 启用时机与默认产品未改变；
-2. 一至九年级 Setup 在有/无数据下均安全；
-3. 一年级缺英语、六年级英语三版本；
-4. 六升七和 8 月/9 月/1 月/3 月日期边界；
-5. 分享 target 白名单与接收者 Storage 隔离；
-6. 官方 URL 复制成功/失败与真实浏览器访问；
-7. Analytics 后台实收；
-8. 小屏、安全区、按钮和长教材名；
-9. 主包、love-result、textbook-desk 分包实际上传体积；
-10. typecheck、config validation、全量测试、diff check、Zero Backend Audit。
+成功复制状态为 copied，不等于阅读成功。失败可来自复制失败，也可由用户报告外部入口未打开；提供 retry、copy_official_url、return_to_backpack，对应最小页面事件 `onReaderRetry/onReaderFailed/onReturnToBackpack`。不得显示“教材不存在”或技术报错。
+
+PEP Direct 本轮移除，没有逐册可靠映射就不保留旧链接。重试/复制始终使用同一本 SmartEdu detail，不跳到平台首页。Public Preview 仅在构建期快照/报告保存诊断，生产禁止内嵌、取图、PDF 或整本 Reader。
+
+## 现有骨架与样式
+
+保留 semester-header、grade-picker、textbook-row、book-set-summary、share-landing-hint 和通用 scaffold-sheet。book-set-summary 新增 `selectvariant` 事件，传 target/subject/variantId。textbook-row 的 `copy` 事件仍传 bookId；父组件补 target。已有骨架可保存版本和展示阅读状态，不代表正式视觉定稿。
+
+Token 仅在 `.textbook-desk, :host` 定义 `--td-*`。组件 `styleIsolation: isolated`，无真实教材封面、页图或目录。
+
+## 验收
+
+运行 typecheck、validate:config、validate:textbook、全量 tests、git diff --check；现有 foundation 测试检查主包/分包体积与零后端。UI 必测：科学 pending/个人确认、Join In/人工更换、写入失败、过期/缺失版本、六升七、上下册、分享隔离、复制失败/重试/返回、小屏和长标签。
+
+仅人工门：科学实体书出版社；手机/微信复制并打开指定 SmartEdu 教材；未登录→登录→回同书；正式发布前视觉、微信审核/类目/Analytics 和实际上传包检查。完成正式 UI 后交回 Codex 验收，不能自行开启产品。

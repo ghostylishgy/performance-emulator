@@ -14,6 +14,7 @@
       book-set="{{viewModel.layout.hero}}"
       emphasis="hero"
       bind:copy="onCopyBook"
+      bind:selectvariant="onVariantSelect"
       bind:selectshare="onSelectShare"
     />
 
@@ -25,6 +26,7 @@
         book-set="{{item}}"
         emphasis="secondary"
         bind:copy="onCopyBook"
+        bind:selectvariant="onVariantSelect"
         bind:selectshare="onSelectShare"
       />
     </view>
@@ -37,10 +39,17 @@
         book-set="{{item}}"
         emphasis="history"
         bind:copy="onCopyBook"
+        bind:selectvariant="onVariantSelect"
         bind:selectshare="onSelectShare"
       />
     </view>
   </view>
 
-  <scaffold-sheet open="{{false}}" title="" />
+  <scaffold-sheet open="{{!!reader}}" title="官方阅读入口" bind:close="onReturnToBackpack">
+    <text>{{reader.message}}</text>
+    <button wx:if="{{reader.status === 'failure'}}" bindtap="onReaderRetry">重试</button>
+    <button bindtap="onReaderRetry">复制官方链接</button>
+    <button wx:if="{{reader.status !== 'failure'}}" bindtap="onReaderFailed">官方入口未能打开</button>
+    <button bindtap="onReturnToBackpack">返回书包</button>
+  </scaffold-sheet>
 </view>

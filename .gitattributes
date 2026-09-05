@@ -1,0 +1,4 @@
+# Keep audited inputs and generated output byte-reproducible on Windows and CI.
+scripts/data/smartedu-*.json text eol=lf
+miniprogram/pages/textbook-desk/catalog.generated.ts text eol=lf
+reports/textbook-catalog-build.json text eol=lf

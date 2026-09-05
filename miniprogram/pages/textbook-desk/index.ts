@@ -1,9 +1,11 @@
 import { TEXTBOOK_DESK_PRODUCT_ID } from '../../config/products'
 import { guardProductAccess, type ProductRouteOptions } from '../../platform/product-routing'
-import { loadTextbookPreference } from './storage'
-import type { TextbookPreference, TextbookTargetId } from './types'
+import type { TextbookPreference, TextbookTargetId, TextbookSubjectId } from './types'
 import {
-  copyTextbookOfficialUrl,
+  openTextbookReader,
+  textbookReaderState,
+  loadTextbookPage,
+  selectTextbookVariant,
   defaultTextbookSharePayload,
   openTextbookBookSet,
   resolveTextbookPageState,
@@ -31,6 +33,9 @@ Page({
   data: {
     ready: false,
     viewModel: null as TextbookDeskViewModel | null,
+    reader: null as ReturnType<typeof textbookReaderState> | null,
+    readerBookId: '',
+    readerTarget: '',
   },
   onLoad(options: ProductRouteOptions) {
     activeRoute = options
@@ -39,14 +44,9 @@ Page({
     activeShareSet = null
     if (!guardProductAccess(TEXTBOOK_DESK_PRODUCT_ID, options)) return
 
-    // A valid share is derived before any local preference read, keeping the
-    // receiver's saved grade isolated from the transient shared desk.
-    let viewModel = resolveTextbookPageState(options, null, new Date())
-    if (viewModel.share.kind === 'normal') {
-      const stored = loadTextbookPreference()
-      activePreference = stored.status === 'current' ? stored.preference : null
-      viewModel = resolveTextbookPageState(options, activePreference, new Date())
-    }
+    const loaded = loadTextbookPage(options, new Date())
+    const viewModel = loaded.viewModel
+    activePreference = loaded.preference
 
     activeViewModel = viewModel
     activeShareSet = viewModel.layout.hero
@@ -77,9 +77,26 @@ Page({
     if (!activeViewModel || typeof event.detail.bookId !== 'string') return
     const set = findBookSet(activeViewModel, event.detail.target)
     if (!set) return
-    void copyTextbookOfficialUrl(event.detail.bookId, set, activeViewModel).then((copied) => {
-      wx.showToast({ title: copied ? '已复制官方入口' : '暂时无法复制', icon: 'none' })
+    this.setData({ readerBookId: event.detail.bookId, readerTarget: set.target.id })
+    void openTextbookReader(event.detail.bookId, set, activeViewModel).then((reader) => {
+      this.setData({ reader })
     })
+  },
+  onReaderRetry() {
+    this.onCopyBook({ detail: { bookId: this.data.readerBookId, target: this.data.readerTarget } })
+  },
+  onReaderFailed() { this.setData({ reader: textbookReaderState('failure') }) },
+  onReturnToBackpack() { this.setData({ reader: null, readerBookId: '', readerTarget: '' }) },
+  onVariantSelect(event: { detail: { target?: unknown; subject?: TextbookSubjectId; variantId?: string } }) {
+    if (!activePreference || !activeViewModel || !event.detail.subject || !event.detail.variantId) return
+    const set = findBookSet(activeViewModel, event.detail.target)
+    if (!set) return
+    const next = selectTextbookVariant(set.target.grade, event.detail.subject, event.detail.variantId, activePreference)
+    if (!next) { wx.showToast({ title: '版本保存失败', icon: 'none' }); return }
+    activePreference = next
+    activeViewModel = resolveTextbookPageState(activeRoute, next, new Date())
+    activeShareSet = activeViewModel.layout.hero
+    this.setData({ viewModel: activeViewModel, reader: null })
   },
   onSelectShare(event: { detail: { target?: TextbookTargetId } }) {
     if (!activeViewModel) return

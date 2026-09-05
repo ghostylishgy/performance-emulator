@@ -1,0 +1,1935 @@
+{
+  "checkedAt": "2026-09-05",
+  "index": {
+    "module": "tch_material",
+    "module_version": 1973749793,
+    "urls": "https://s-file-1.ykt.cbern.com.cn/zxx/ndrs/resources/tch_material/part_100.json,https://s-file-1.ykt.cbern.com.cn/zxx/ndrs/resources/tch_material/part_101.json,https://s-file-2.ykt.cbern.com.cn/zxx/ndrs/resources/tch_material/part_102.json,https://s-file-1.ykt.cbern.com.cn/zxx/ndrs/resources/tch_material/part_103.json"
+  },
+  "parts": [
+    {
+      "url": "https://s-file-1.ykt.cbern.com.cn/zxx/ndrs/resources/tch_material/part_100.json",
+      "sha256": "a3ae00d4c601e617a1f4f6f9a8fcb69c8040171794db3215c2ba3f752445649f",
+      "recordCount": 1000,
+      "records": [
+        {
+          "id": "c6ce4c92-b125-48cb-9b5b-4d336f28f242",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·道德与法治六年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bee8bc-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "统编版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 224
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a74973a-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "道德与法治",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 11
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/c6ce4c92-b125-48cb-9b5b-4d336f28f242.t/zh-CN/1787022990268/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "4c7f4f5d-ff5a-47db-98be-92d38009172a",
+          "title": "义务教育教科书·道德与法治六年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bee8bc-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "统编版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 224
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a74973a-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "道德与法治",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 11
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/4c7f4f5d-ff5a-47db-98be-92d38009172a.t/zh-CN/1772437272997/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "2e3dc199-9c42-486b-bbee-7731bd0ee227",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·语文六年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bee8bc-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "统编版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 224
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a749654-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "语文",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 0
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/2e3dc199-9c42-486b-bbee-7731bd0ee227.t/zh-CN/1787022985331/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "06422d77-21f1-45c3-b409-fa2947eee424",
+          "title": "义务教育教科书·语文六年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bee8bc-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "统编版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 224
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a749654-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "语文",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 0
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets/06422d77-21f1-45c3-b409-fa2947eee424.t/zh-CN/1772437268359/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "845136d4-e27b-4e7e-b9a9-00cadf4f9e20",
+          "title": "（根据2022年版课程标准修订）义务教育教科书 · 数学六年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "e7bbcf80-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "数学",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 2
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets/845136d4-e27b-4e7e-b9a9-00cadf4f9e20.t/zh-CN/1787023028637/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "9e2878bf-964d-47fb-85ba-937cf61159a5",
+          "title": "（根据2022年版课程标准修订）义务教育教科书•英语 六年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44becd82-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "人教版（主编：吴欣）",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 233
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a7495dc-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "英语",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 9
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/9e2878bf-964d-47fb-85ba-937cf61159a5.t/zh-CN/1787124863155/transcode/image/29.jpg",
+              "coordinate1": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/9e2878bf-964d-47fb-85ba-937cf61159a5.t/zh-CN/1756191652204/transcode/image/25.jpg"
+            }
+          }
+        },
+        {
+          "id": "1417c7bc-52d9-4c4d-92fd-796a92a6d275",
+          "title": "义务教育教科书·英语（三年级起点）六年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44becd82-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "人教版（主编：吴欣）",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 233
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a7495dc-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "英语",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 9
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/1417c7bc-52d9-4c4d-92fd-796a92a6d275.t/zh-CN/1772437794166/transcode/image/29.jpg",
+              "coordinate1": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/1417c7bc-52d9-4c4d-92fd-796a92a6d275.t/zh-CN/1772099057146/transcode/image/45.jpg"
+            }
+          }
+        },
+        {
+          "id": "d8309204-6817-4c4f-9e23-6b410a5f55db",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·英语 六年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bedc64-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "外研社版（主编：刘兆义）",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 239
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a7495dc-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "英语",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 9
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "外语教学与研究出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/d8309204-6817-4c4f-9e23-6b410a5f55db.t/zh-CN/1786433021737/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "aa01baf9-e504-49de-bb89-2d195c1ad391",
+          "title": "义务教育教科书·英语（三年级起点）六年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bedc64-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "外研社版（主编：刘兆义）",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 239
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a7495dc-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "英语",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 9
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "外语教学与研究出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/aa01baf9-e504-49de-bb89-2d195c1ad391.t/zh-CN/1772437800607/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "6782eaa6-91c5-4dd7-925e-a8be66aff00e",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·科学六年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bed098-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "人教鄂教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 257
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a749230-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "科学",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 12
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/6782eaa6-91c5-4dd7-925e-a8be66aff00e.t/zh-CN/1787291627435/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "93aeceec-7684-462b-93d0-4dc12fd4c515",
+          "title": "义务教育教科书·科学六年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bed098-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "人教鄂教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 257
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a749230-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "科学",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 12
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/93aeceec-7684-462b-93d0-4dc12fd4c515.t/zh-CN/1772437176531/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "89bce7a4-35e0-48a0-a29a-f9b97f14354d",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·科学六年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "36288019491df525014935b7c67e15e2",
+              "tag_name": "教科版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 258
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a749230-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "科学",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 12
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "教育科学出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/89bce7a4-35e0-48a0-a29a-f9b97f14354d.t/zh-CN/1787020645315/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "2c4fe2cc-076f-47bf-9962-39816e866429",
+          "title": "义务教育教科书·科学六年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "36288019491df525014935b7c67e15e2",
+              "tag_name": "教科版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 258
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a749230-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "科学",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 12
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "教育科学出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/2c4fe2cc-076f-47bf-9962-39816e866429.t/zh-CN/1772437167398/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "11446212-4b7b-4094-afe3-bd5b4f2b3f0c",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·道德与法治七年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bee8bc-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "统编版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 224
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a74973a-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "道德与法治",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 11
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/11446212-4b7b-4094-afe3-bd5b4f2b3f0c.t/zh-CN/1787023081977/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "4e1a2a9e-1e62-451f-a52e-ef99cb4e8bf2",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·道德与法治七年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bee8bc-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "统编版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 224
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a74973a-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "道德与法治",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 11
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/4e1a2a9e-1e62-451f-a52e-ef99cb4e8bf2.t/zh-CN/1772437481885/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "8b9c7052-add4-4744-ab04-69d6c180d5d9",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·语文七年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bee8bc-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "统编版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 224
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a749654-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "语文",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 0
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets/8b9c7052-add4-4744-ab04-69d6c180d5d9.t/zh-CN/1787023080332/transcode/image/29.jpg",
+              "coordinate1": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/8b9c7052-add4-4744-ab04-69d6c180d5d9.t/zh-CN/1756191813734/transcode/image/35.jpg"
+            }
+          }
+        },
+        {
+          "id": "6b3ec445-9f7b-430c-a246-fc1903ca38b2",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·语文七年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bee8bc-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "统编版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 224
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a749654-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "语文",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 0
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/6b3ec445-9f7b-430c-a246-fc1903ca38b2.t/zh-CN/1772437479926/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "540ac93d-67fc-4353-9e49-1ef20d02b5a4",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·数学七年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "e7bbcf80-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "数学",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 2
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/540ac93d-67fc-4353-9e49-1ef20d02b5a4.t/zh-CN/1787023107563/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "81d65033-4cb1-4cf0-ae27-8c367c537c30",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·数学七年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "e7bbcf80-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "数学",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 2
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/81d65033-4cb1-4cf0-ae27-8c367c537c30.t/zh-CN/1772437543699/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "f7a7eb5e-12dc-4c96-a4b8-219ca3bcee19",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·英语七年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "b0446bf6-0fee-48d3-942e-39756a16a427",
+              "tag_name": "2024年度",
+              "tag_dimension_id": "bknd",
+              "order_num": 12
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a7495dc-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "英语",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 9
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/f7a7eb5e-12dc-4c96-a4b8-219ca3bcee19.t/zh-CN/1750732652832/transcode/image/29.jpg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://s-file-1.ykt.cbern.com.cn/zxx/ndrs/resources/tch_material/part_101.json",
+      "sha256": "b8c74f8d0e1469831e0593a206ef4f77f68e26ce61473957792c9960e308abb6",
+      "recordCount": 1000,
+      "records": [
+        {
+          "id": "405270eb-9f00-4bba-b0f6-da863340625f",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·生物学七年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "44bebcde-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "生物学",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 34
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/405270eb-9f00-4bba-b0f6-da863340625f.t/zh-CN/1787023040239/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "75de4cf4-9cd3-4e70-8844-cb40ad7c318e",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·生物学七年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "44bebcde-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "生物学",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 34
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets/75de4cf4-9cd3-4e70-8844-cb40ad7c318e.t/zh-CN/1772437405934/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "8fc851b4-28df-4eaa-8e55-08d63dc1fe38",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·中国历史七年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bee8bc-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "统编版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 224
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a7481aa-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "历史",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 24
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/8fc851b4-28df-4eaa-8e55-08d63dc1fe38.t/zh-CN/1787023048582/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "d5b610a4-f7ff-4212-9749-6bebac05ee0f",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·中国历史七年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "44bee8bc-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "统编版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 224
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a7481aa-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "历史",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 24
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets/d5b610a4-f7ff-4212-9749-6bebac05ee0f.t/zh-CN/1772437410513/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "4d045a6b-46f3-42de-9c91-89bc443cbeff",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·地理七年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a748448-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "地理",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 27
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets/4d045a6b-46f3-42de-9c91-89bc443cbeff.t/zh-CN/1787023057042/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "8bc3c0a8-5f4b-4d80-8427-e5d35a8669ac",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·地理七年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a748448-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "地理",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 27
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/8bc3c0a8-5f4b-4d80-8427-e5d35a8669ac.t/zh-CN/1772437430509/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "8e650f4c-e616-4699-ac0a-4911b22e2f2e",
+          "title": "义务教育教科书·数学六年级下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "2cbuPWM3oXGSBI80OFKOSa",
+              "tag_name": "教材",
+              "tag_dimension_id": "tagView",
+              "order_num": 196
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "e7bbcf80-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "数学",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 2
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets/8e650f4c-e616-4699-ac0a-4911b22e2f2e.t/zh-CN/1772437371296/transcode/image/29.jpg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://s-file-2.ykt.cbern.com.cn/zxx/ndrs/resources/tch_material/part_102.json",
+      "sha256": "c4e8939de882fbcf1b641abc721a3f7419e8ce7b2d9ea9034687a7cd8bc4eef2",
+      "recordCount": 1000,
+      "records": [
+        {
+          "id": "a795a3b3-7150-e3ff-5eb8-d76684e53e3a",
+          "title": "（根据2022年版课程标准修订）义务教育教科书 英语 七年级 上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "b0446bf6-0fee-48d3-942e-39756a16a427",
+              "tag_name": "2024年度",
+              "tag_dimension_id": "bknd",
+              "order_num": 12
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a7495dc-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "英语",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 9
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/a795a3b3-7150-e3ff-5eb8-d76684e53e3a.t/zh-CN/1750731259058/transcode/image/29.jpg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://s-file-1.ykt.cbern.com.cn/zxx/ndrs/resources/tch_material/part_103.json",
+      "sha256": "f430ed095589bb21603532e5972aafdecf0042ff524f1d5dc73e3b073b711ec2",
+      "recordCount": 673,
+      "records": [
+        {
+          "id": "68d46462-868d-ccd5-9ea0-c385214b76e6",
+          "title": "（根据2022年版课程标准修订）义务教育教科书 英语 七年级 上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "e9b2f982-14a1-4fec-b92a-8ddc198e2575",
+              "tag_name": "2025年度",
+              "tag_dimension_id": "bknd",
+              "order_num": 13
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a7495dc-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "英语",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 9
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/68d46462-868d-ccd5-9ea0-c385214b76e6.t/zh-CN/1756475802163/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "5f12c902-f141-4ae2-9dcb-e2c504a7783b",
+          "title": "（根据2022年版课程标准修订）义务教育教科书·英语 七年级 下册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "5036342747",
+              "tag_name": "非常简单",
+              "tag_dimension_id": "5036342744",
+              "order_num": 0
+            },
+            {
+              "tag_id": "e9b2f982-14a1-4fec-b92a-8ddc198e2575",
+              "tag_name": "2025年度",
+              "tag_dimension_id": "bknd",
+              "order_num": 13
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390fcdce504bd",
+              "tag_name": "下册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 239
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a7495dc-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "英语",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 9
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets/e5f301c2-717a-415b-93db-d4e5f3a1dd10.t/zh-CN/1771985158382/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "1bdff68f-4558-272a-ef0c-bd2b9558f6a5",
+          "title": "（根据2022年版课程标准修订）义务教育教科书•英语 六年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "12dc75c0-2724-47a9-b556-209d442aafe1",
+              "tag_name": "人教版（主编：苗兴伟）",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 370
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "e7bbecae-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "六年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 15
+            },
+            {
+              "tag_id": "e7bbb2de-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "小学",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 0
+            },
+            {
+              "tag_id": "6a7495dc-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "英语",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 9
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/1bdff68f-4558-272a-ef0c-bd2b9558f6a5.t/zh-CN/1787125365012/transcode/image/29.jpg"
+            }
+          }
+        },
+        {
+          "id": "33f98190-ed21-f303-9657-d29d792f27a9",
+          "title": "（根据2022年版课程标准修订）义务教育教科书•英语 七年级上册",
+          "status": "ONLINE",
+          "tag_list": [
+            {
+              "tag_id": "ac92c18a-58c8-41da-86a5-f44afe3a90f7",
+              "tag_name": "电子教材",
+              "tag_dimension_id": "5036342742",
+              "order_num": 0
+            },
+            {
+              "tag_id": "a471b8a3-ec0c-4749-80be-1e7982ed7bb4",
+              "tag_name": "2026年度",
+              "tag_dimension_id": "bknd",
+              "order_num": 14
+            },
+            {
+              "tag_id": "ff8080814371757b01437c363a187b0a",
+              "tag_name": "人教版",
+              "tag_dimension_id": "zxxbb",
+              "order_num": 277
+            },
+            {
+              "tag_id": "ff8080814371757b014390f883db0453",
+              "tag_name": "上册",
+              "tag_dimension_id": "zxxcc",
+              "order_num": 238
+            },
+            {
+              "tag_id": "44bebf7c-54e6-11ed-9c34-850ba61fa9f4",
+              "tag_name": "七年级",
+              "tag_dimension_id": "zxxnj",
+              "order_num": 16
+            },
+            {
+              "tag_id": "e7bbce2c-0590-11ed-9c79-92fc3b3249d5",
+              "tag_name": "初中",
+              "tag_dimension_id": "zxxxd",
+              "order_num": 1
+            },
+            {
+              "tag_id": "6a7495dc-0772-11ed-ac74-092ab92074e6",
+              "tag_name": "英语",
+              "tag_dimension_id": "zxxxk",
+              "order_num": 9
+            }
+          ],
+          "provider_list": [
+            {
+              "name": "人民教育出版社"
+            }
+          ],
+          "custom_properties": {
+            "preview": {
+              "coordinate0": "https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/33f98190-ed21-f303-9657-d29d792f27a9.t/zh-CN/1787125891397/transcode/image/29.jpg"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

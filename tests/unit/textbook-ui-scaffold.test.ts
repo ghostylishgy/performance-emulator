@@ -43,11 +43,11 @@ describe('textbook UI integration scaffold', () => {
 
   it('keeps business derivation and sensitive platform actions out of the page', () => {
     const page = readFileSync(`${root}/index.ts`, 'utf8')
-    for (const forbidden of ['getMonth(', 'primary_6', 'junior_7', 'nextGradeMap', 'wx.setClipboardData', 'wx.setStorageSync', 'buildProductSharePath', 'buildProductShareQuery', 'reportEvent(']) {
+    for (const forbidden of ['getMonth(', 'primary_6', 'junior_7', 'nextGradeMap', 'wx.setClipboardData', 'wx.setStorageSync', 'buildProductSharePath', 'buildProductShareQuery', 'reportEvent(', "from './storage'", 'contentId', 'smartedu.cn']) {
       expect(page).not.toContain(forbidden)
     }
     expect(page).toContain('resolveTextbookPageState')
-    expect(page).toContain('copyTextbookOfficialUrl')
+    expect(page).toContain('openTextbookReader')
     expect(page).toContain('shareTextbookBookSet')
   })
 

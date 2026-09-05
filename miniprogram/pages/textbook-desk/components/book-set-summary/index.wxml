@@ -10,5 +10,11 @@
     <textbook-row wx:for="{{bookSet.books}}" wx:key="id" book="{{item}}" bind:copy="onCopy" />
   </view>
   <text wx:else class="book-set__empty">当前目录暂无可用教材记录。</text>
+  <view wx:for="{{bookSet.subjectGroups}}" wx:key="subject" wx:for-item="group">
+    <text>{{group.label}}：{{group.statusLabel}}</text>
+    <view wx:if="{{group.canSelectVariant && (group.books.length > 1 || !group.selectedBookId)}}">
+      <button wx:for="{{group.books}}" wx:key="id" data-subject="{{group.subject}}" data-variant-id="{{item.variantId}}" bindtap="onSelectVariant">学校用的是：{{item.editionLabel}}</button>
+    </view>
+  </view>
   <button class="book-set__share" open-type="share" bindtap="onShare">分享这组教材</button>
 </view>

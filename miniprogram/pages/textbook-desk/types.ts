@@ -16,7 +16,7 @@ export type TextbookOfflineReason = typeof TEXTBOOK_OFFLINE_REASONS[number]
 export type TextbookSubjectId =
   | 'chinese' | 'mathematics' | 'english'
   | 'morality_law' | 'history' | 'geography' | 'biology'
-  | 'science' | 'art' | 'music' | 'physical_education'
+  | 'science' | 'physics' | 'chemistry' | 'art' | 'music' | 'physical_education'
   | 'japanese' | 'russian' | 'other'
 
 export interface TextbookVariant {
@@ -32,10 +32,15 @@ export interface TextbookRecord {
   term: TextbookTerm
   subject: TextbookSubjectId
   schoolSystem: TextbookSchoolSystem
-  variant?: TextbookVariant
-  officialReaderUrl: string
-  verifiedAt: string
-  editionNote?: string
+  publisher: string
+  variant: TextbookVariant
+  curriculum: '2022' | 'unspecified'
+  source: {
+    provider: 'smartedu'
+    contentId: string
+    detailUrl: string
+    validation: { checkedAt: string; moduleVersion: string; method: 'catalog-metadata' }
+  }
 }
 
 export interface TextbookTarget {
@@ -60,11 +65,17 @@ export const TEXTBOOK_TARGET_IDS = [
 export type TextbookTargetId = typeof TEXTBOOK_TARGET_IDS[number]
 
 export interface TextbookPreference {
-  schemaVersion: 1
+  schemaVersion: 2
   homeGrade: TextbookGradeId
   copyHelpSeen: boolean
-  selectedEnglishVariant?: Partial<Record<TextbookGradeId, string>>
+  selectedVariants?: Partial<Record<TextbookVariantKey, string>>
   lastConfirmedAcademicYear?: string
+}
+
+export type TextbookVariantKey = `${TextbookGradeId}:${TextbookSubjectId}`
+
+export function textbookVariantKey(grade: TextbookGradeId, subject: TextbookSubjectId): TextbookVariantKey {
+  return `${grade}:${subject}`
 }
 
 export type TextbookRecommendationKind = 'current' | 'next_term' | 'next_grade' | 'history'

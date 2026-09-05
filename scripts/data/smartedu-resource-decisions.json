@@ -1,0 +1,10 @@
+{
+  "compulsory_6_3:junior_7:english:upper:edition_d399dd144c73d6941e74": {
+    "contentId": "33f98190-ed21-f303-9657-d29d792f27a9",
+    "reason": "2026-09-05 reviewed catalog: same PEP edition and explicit 2022 curriculum; choose record tagged 2026年度 over parallel 2024/2025年度 resources. This is a resource decision, not proof of school adoption. Re-review if this ID disappears."
+  },
+  "compulsory_6_3:junior_7:english:lower:edition_d399dd144c73d6941e74": {
+    "contentId": "5f12c902-f141-4ae2-9dcb-e2c504a7783b",
+    "reason": "2026-09-05 reviewed catalog: same PEP edition and explicit 2022 curriculum; choose the available 2025年度 record over 2024年度. Do not invent a 2026 lower-volume resource; re-review when new candidates arrive."
+  }
+}
