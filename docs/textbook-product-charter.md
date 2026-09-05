@@ -2,9 +2,9 @@
 
 稳定 ProductId 为 `textbook_desk`，公开名称由 registry 提供。产品帮武汉家长按当前年级、学期和当地教材版本提前整理同一本教材的官方入口，减少搜索、选择出版社和版本的重复操作。不是下载器或教育资源平台。
 
-Wuhan-first 是有意边界：无全国地区库、定位、学校数据库。SmartEdu 作为统一构建期主目录，Wuhan Profile 独立表达地区建议和证据，用户手动确认学校版本优先。小学英语采用外研社 Join In（刘兆义，三年级起点），不得默认 PEP/精通。科学支持教育科学出版社教科版，但地区事实 pending，等待六年级实体书核对，不阻塞架构或 UI。
+Wuhan-first 是有意边界：无全国地区库、定位、学校数据库。SmartEdu 作为统一构建期主目录，Wuhan Profile 独立表达地区建议和证据，用户手动确认学校版本优先。小学英语采用外研社 Join In（刘兆义，三年级起点），不得默认 PEP/精通。2026-09-05 已核验武汉六年级当前科学实体教材为教育科学出版社，上册采用 SmartEdu 教科版候选；下册继续 pending。
 
-首发数据沿用六年级→七年级范围：六年级上下册的语文/数学/英语/道法与科学候选，以及七年级上下册 7 个核心学科，共 29 条静态候选。其他年级结构保留，不假装已覆盖。默认书包六年级每册 4 本（科学不自动加入），七年级每册 7 本；可用性随 profile 有效期和个人选择改变。
+首发数据沿用六年级→七年级范围：六年级上下册的语文/数学/英语/道法与科学候选，以及七年级上下册 7 个核心学科，共 29 条静态候选。其他年级结构保留，不假装已覆盖。默认书包六年级上册 5 本、下册 4 本（下册科学待独立核验），七年级每册 7 本；可用性随 profile 有效期和个人选择改变。
 
 Native WeChat / Local-first / Zero Backend / Zero CloudBase；无产品账号、后端、支付、AI、PDF、整本 Reader、封面或全国化。运行时不访问 SmartEdu API，也不依赖第三方仓库。构建仅获取官方公开 JSON，禁止登录模拟、凭据、绕过防护或私有 PDF API。
 
@@ -12,4 +12,4 @@ Native WeChat / Local-first / Zero Backend / Zero CloudBase；无产品账号、
 
 时间只改变推荐权重，不改变保存的当前年级。合法分享是临时视图，不读写接收者教材偏好。只收集匿名闭合 Analytics 字段，无姓名、学校、班级或剪贴板正文。目录来源核验与地区采用证据必须分开显示，不暗示官方合作/授权或全武汉学校统一版本。
 
-产品仍保持 `enabled=false / featured=false / isDefault=false`。发布前需要科学实体书确认（不阻塞 UI）、真机同书链接与登录返回检查，以及正式 UI、微信类目/审核/Analytics/上传包体验验收。细节见 `textbook-product-architecture.md` 与 `textbook-ui-handoff.md`。
+产品仍保持 `enabled=false / featured=false / isDefault=false`。科学上册实体书核验及 SmartEdu 真机同书链接/登录返回检查已完成；发布前仍需正式 UI、微信类目/审核/Analytics/上传包体验验收。细节见 `textbook-product-architecture.md` 与 `textbook-ui-handoff.md`。

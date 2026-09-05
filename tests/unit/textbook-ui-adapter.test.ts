@@ -16,16 +16,36 @@ afterEach(() => {
 })
 
 describe('textbook UI state adapter', () => {
-  it('selects Wuhan Join In and core subjects, leaving science explicitly pending', () => {
+  it('selects confirmed Wuhan upper-term science without changing Join In or other core subjects', () => {
+    const scienceRecord = getBooksForTarget('primary_6_upper').find((book) => book.subject === 'science' && book.publisher === '教育科学出版社')!
+    expect(scienceRecord).toMatchObject({
+      stage: 'primary',
+      grade: 'primary_6',
+      term: 'upper',
+      subject: 'science',
+      publisher: '教育科学出版社',
+      variant: { label: '教科版' },
+      curriculum: '2022',
+      source: {
+        contentId: '89bce7a4-35e0-48a0-a29a-f9b97f14354d',
+        detailUrl: 'https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=89bce7a4-35e0-48a0-a29a-f9b97f14354d&catalogType=tchMaterial&subCatalog=tchMaterial',
+      },
+    })
     const vm = buildTextbookDeskViewModel({ route: {}, preference, now: new Date(2026, 8, 5) })
-    expect(vm.current?.books).toHaveLength(4)
+    expect(vm.current?.books).toHaveLength(5)
     expect(vm.current?.books.find((book) => book.subject === 'english')).toMatchObject({ editionLabel: 'Join In · 刘兆义主编（三年级起点）', publisherLabel: '外语教学与研究出版社', mayRequireLogin: true, requiresExternalBrowser: true })
-    expect(vm.current?.subjectGroups.find((group) => group.subject === 'science')).toMatchObject({ state: 'pending', selectedBookId: null })
+    expect(vm.current?.books.find((book) => book.subject === 'science')).toMatchObject({
+      editionLabel: '教科版',
+      publisherLabel: '教育科学出版社',
+      regionSuggestionState: 'suggested',
+    })
+    expect(vm.current?.subjectGroups.find((group) => group.subject === 'science')).toMatchObject({ state: 'suggested' })
+    expect(vm.nextTerm?.subjectGroups.find((group) => group.subject === 'science')).toMatchObject({ state: 'pending', selectedBookId: null })
     expect(vm.nextGrade?.books).toHaveLength(7)
     const serialized = JSON.stringify(vm)
     for (const value of ['contentId', 'https://', 'moduleVersion', 'previewCoordinate']) expect(serialized).not.toContain(value)
   })
-  it('persists manual variants per grade and subject above regional suggestions, including pending science', () => {
+  it('persists manual variants per grade and subject above confirmed regional suggestions', () => {
     const setStorageSync = vi.fn()
     ;(globalThis as { wx?: unknown }).wx = { setStorageSync }
     const science = getBooksForTarget('primary_6_upper').find((book) => book.subject === 'science' && book.publisher === '教育科学出版社')!
@@ -47,7 +67,8 @@ describe('textbook UI state adapter', () => {
     expect(resolveWuhanSelection('primary_6', 'english', candidates, { ...preference, selectedVariants: { 'primary_6:english': 'edition_00000000000000000000' } }, '2026-09-05')).toEqual({ state: 'override_unavailable', book: null })
     expect(resolveWuhanSelection('primary_6', 'english', [], null, '2026-09-05')).toEqual({ state: 'unavailable', book: null })
     expect(resolveWuhanSelection('primary_6', 'english', candidates, null, '2027-09-01')).toEqual({ state: 'expired', book: null })
-    expect(resolveWuhanSelection('primary_6', 'science', [], null, '2027-09-01').state).toBe('pending')
+    expect(resolveWuhanSelection('primary_6', 'science', getBooksForTarget('primary_6_upper').filter((book) => book.subject === 'science'), null, '2027-09-01').state).toBe('expired')
+    expect(resolveWuhanSelection('primary_6', 'science', getBooksForTarget('primary_6_lower').filter((book) => book.subject === 'science'), null, '2026-09-05').state).toBe('pending')
   })
   it('never reads, migrates or writes receiver storage for valid shares', () => {
     const getStorageSync = vi.fn(() => { throw new Error('must not read') })

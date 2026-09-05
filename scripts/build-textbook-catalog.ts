@@ -54,11 +54,14 @@ export function buildCatalog(check = false): void {
   const result = ingestSmartedu(snapshot.parts.flatMap((part) => part.records), { checkedAt: snapshot.checkedAt, moduleVersion: index.moduleVersion }, decisions)
   const coverage = TEXTBOOK_TARGET_IDS.flatMap((targetId) => {
     const target = getTextbookTarget(targetId)
-    return wuhanProfile.filter((rule) => rule.grades.includes(target.grade)).flatMap((rule) => rule.subjects.map((subject) => {
+    const subjects = [...new Set(wuhanProfile
+      .filter((rule) => rule.grades.includes(target.grade) && (!rule.term || rule.term === target.term))
+      .flatMap((rule) => rule.subjects))]
+    return subjects.map((subject) => {
       const books = result.books.filter((book) => book.grade === target.grade && book.term === target.term && book.subject === subject)
       const selection = resolveWuhanSelection(target.grade, subject, books, null, snapshot.checkedAt)
       return { target: targetId, subject, state: selection.state, bookId: selection.book?.id ?? null }
-    }))
+    })
   })
   const report = JSON.stringify({ moduleVersion: index.moduleVersion, checkedAt: snapshot.checkedAt, snapshotSha256: sha256(snapshotText), sourceRecordCount: snapshot.parts.reduce((sum, part) => sum + part.recordCount, 0), launchInputCount: snapshot.parts.reduce((sum, part) => sum + part.records.length, 0), canonicalCount: result.candidates.length, runtimeCount: result.books.length, anomalies: result.anomalies, coverage, previewDiagnostics: result.candidates.map((candidate) => ({ contentId: candidate.book.source.contentId, coordinate: candidate.preview ?? null, status: 'metadata-only; production reader disabled' })) }, null, 2) + '\n'
   const blocking = result.anomalies.some((item) => !['duplicate_content_id', 'reviewed_resource_selection', 'preview_unusable'].includes(item.code)) || coverage.some((item) => !['suggested', 'pending'].includes(item.state))

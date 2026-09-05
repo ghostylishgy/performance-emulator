@@ -53,11 +53,11 @@
 
 首发覆盖六年级上下册和七年级上下册；其他年级不能造书。六年级默认为语文/道法统编、数学人教、英语外研社 Join In（刘兆义，三年级起点）。七年级 7 个核心科目采用人教/统编建议，不声称逐校统一。
 
-科学候选已包含教育科学出版社教科版，但地区建议始终 pending，默认不计入书包。家长明确选择实体教材版本后，个人选择可优先展示科学；这不改变地区待确认事实。
+六年级科学上册已于 2026-09-05 经武汉在用实体教材核验：教育科学出版社 / 教科版，与 SmartEdu 上册候选一致，现作为武汉默认建议进入书包。本次未独立核验下册，下册继续 pending；不推广至其他年级、地区或学年。用户明确选择仍高于地区建议。
 
 偏好为 schemaVersion 2，`selectedVariants[grade:subject]` 跨上下册记忆。手动选择高于武汉推荐，缺失时显示 override_unavailable，不静默替换。V1 旧值显式 fail-closed reset，用户重新设置前不重写原值。合法分享不读取或修改接收者教材偏好，并关闭版本选择。
 
-Profile 有效期为 2026-09-01 至 2027-08-31；到期状态由 adapter 提供，UI 不自行延长。未来科学实体书确认只改该 rule，不改架构。
+Profile 有效期为 2026-09-01 至 2027-08-31；到期状态由 adapter 提供，UI 不自行延长。科学上下册的核验状态已分开，UI 只消费当前学科组状态。
 
 ## 阅读、登录与失败
 
@@ -75,8 +75,8 @@ Token 仅在 `.textbook-desk, :host` 定义 `--td-*`。组件 `styleIsolation: i
 
 ## 验收
 
-运行 typecheck、validate:config、validate:textbook、全量 tests、git diff --check；现有 foundation 测试检查主包/分包体积与零后端。UI 必测：科学 pending/个人确认、Join In/人工更换、写入失败、过期/缺失版本、六升七、上下册、分享隔离、复制失败/重试/返回、小屏和长标签。
+运行 typecheck、validate:config、validate:textbook、全量 tests、git diff --check；现有 foundation 测试检查主包/分包体积与零后端。UI 必测：科学上册建议/下册 pending/个人覆盖、Join In/人工更换、写入失败、过期/缺失版本、六升七、上下册、分享隔离、复制失败/重试/返回、小屏和长标签。
 
-仅人工门：科学实体书出版社；手机/微信复制并打开指定 SmartEdu 教材；未登录→登录→回同书；正式发布前视觉、微信审核/类目/Analytics 和实际上传包检查。完成正式 UI 后交回 Codex 验收，不能自行开启产品。
+仅人工门：正式发布前视觉、微信审核/类目/Analytics 和实际上传包检查。SmartEdu 真机打开、首次登录后回同书及登录状态保留已由现实真机验证。完成正式 UI 后交回 Codex 验收，不能自行开启产品。
 
 容器历史属于独立基础设施：本页 onShow 在 ready 后调用 `rememberActiveProduct`，只写容器 productId，不修改分享接收者教材偏好。UI 改版必须保留这个展示后记录入口；不可把它搬到 guard/onLoad/reLaunch 之前。

@@ -61,8 +61,8 @@
     {
       "target": "primary_6_upper",
       "subject": "science",
-      "state": "pending",
-      "bookId": null
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_6:science:upper:edition_a4904bdc0f5453cfaec1:cs_2022"
     },
     {
       "target": "primary_6_lower",
