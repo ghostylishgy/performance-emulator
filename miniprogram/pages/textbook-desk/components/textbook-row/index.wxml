@@ -1,22 +1,30 @@
 <view class="textbook-row">
-  <view class="textbook-row__monogram" aria-hidden="true">{{monogram}}</view>
   <view class="textbook-row__main">
-    <view class="textbook-row__title-wrap">
-      <text class="textbook-row__title">{{book.title}}</text>
-    </view>
-    <view class="textbook-row__meta">
-      <text class="textbook-row__variant">{{book.publisherLabel}} · {{book.editionLabel}}</text>
-    </view>
-    <view class="textbook-row__source-wrap">
-      <text class="textbook-row__source">{{book.sourceLabel}}</text>
+    <view class="textbook-row__monogram" aria-hidden="true">{{monogram}}</view>
+    <view class="textbook-row__content">
+      <!-- 第一层：科目名称与册次 -->
+      <view class="textbook-row__title-line">
+        <text class="textbook-row__subject">{{subjectName}}</text>
+        <text wx:if="{{termLabel}}" class="textbook-row__term">{{termLabel}}</text>
+      </view>
+      <!-- 第二层：出版社与版本 -->
+      <view class="textbook-row__meta-line">
+        <text class="textbook-row__variant">{{book.publisherLabel}} · {{book.editionLabel}}</text>
+      </view>
     </view>
   </view>
-  <view class="textbook-row__action">
+
+  <!-- 第三层：底部来源与打开操作 -->
+  <view class="textbook-row__footer">
+    <text class="textbook-row__source">{{book.sourceLabel}}</text>
     <button
       class="textbook-row__cta"
       hover-class="textbook-row__cta--hover"
-      aria-label="打开课本：{{book.title}}"
+      aria-label="打开课本：{{subjectName}}"
       bindtap="onCopy"
-    >打开课本</button>
+    >
+      <text class="textbook-row__cta-text">打开课本</text>
+      <text class="textbook-row__cta-arrow">→</text>
+    </button>
   </view>
 </view>

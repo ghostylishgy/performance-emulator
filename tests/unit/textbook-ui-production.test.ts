@@ -11,7 +11,7 @@ const preference: TextbookPreference = {
   copyHelpSeen: false,
 }
 
-describe('textbook production UI contract and review fixes', () => {
+describe('textbook production UI contract and visual rework', () => {
   it('applies standard Chinese subject monogram mapping in textbook-row', () => {
     const rowSource = readFileSync(`${root}/components/textbook-row/index.ts`, 'utf8')
     expect(rowSource).toContain("chinese: '语'")
@@ -46,7 +46,7 @@ describe('textbook production UI contract and review fixes', () => {
     expect(summerVm.layout.hero?.relationLabel).toBe('下一年级')
   })
 
-  it('honestly limits evidence scope without hardcoded grade badges or claim of uniform school adoption', () => {
+  it('honestly limits evidence scope and presents clean onboarding copy', () => {
     const pickerWxml = readFileSync(`${root}/components/grade-picker/index.wxml`, 'utf8')
     expect(pickerWxml).not.toContain('has-coverage')
     expect(pickerWxml).not.toContain('现行版本')
@@ -54,7 +54,9 @@ describe('textbook production UI contract and review fixes', () => {
 
     const pageWxml = readFileSync(`${root}/index.wxml`, 'utf8')
     expect(pageWxml).not.toContain('首发已核验武汉')
-    expect(pageWxml).toContain('版本仅供参考，请以学校实际发放为准')
+    expect(pageWxml).toContain('先告诉我孩子现在几年级')
+    expect(pageWxml).toContain('选一次就好')
+    expect(pageWxml).toContain('版本以学校实际使用为准')
     expect(pageWxml).toContain('课本来自国家中小学智慧教育平台 · 请以学校实际发放为准')
 
     const summaryWxml = readFileSync(`${root}/components/book-set-summary/index.wxml`, 'utf8')
@@ -92,5 +94,22 @@ describe('textbook production UI contract and review fixes', () => {
 
     const summaryWxss = readFileSync(`${root}/components/book-set-summary/index.wxss`, 'utf8')
     expect(summaryWxss).toContain('min-height: 80rpx')
+  })
+
+  it('enforces strict zero overflow box-sizing on grade-picker options', () => {
+    const pickerWxss = readFileSync(`${root}/components/grade-picker/index.wxss`, 'utf8')
+    expect(pickerWxss).toContain('box-sizing: border-box !important')
+    expect(pickerWxss).toContain('min-width: 0 !important')
+    expect(pickerWxss).toContain('width: 100% !important')
+  })
+
+  it('structures textbook-row layers to separate title from CTA and prevent text squeeze', () => {
+    const rowWxml = readFileSync(`${root}/components/textbook-row/index.wxml`, 'utf8')
+    expect(rowWxml).toContain('textbook-row__main')
+    expect(rowWxml).toContain('textbook-row__title-line')
+    expect(rowWxml).toContain('textbook-row__footer')
+
+    const rowWxss = readFileSync(`${root}/components/textbook-row/index.wxss`, 'utf8')
+    expect(rowWxss).toContain('.textbook-row__footer')
   })
 })

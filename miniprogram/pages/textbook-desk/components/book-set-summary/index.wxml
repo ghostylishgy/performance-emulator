@@ -1,23 +1,24 @@
 <view class="book-set book-set--{{emphasis}}">
   <!-- 头部信息 -->
-  <view class="book-set__heading">
-    <view class="book-set__title-area">
-      <view class="book-set__badge-wrap">
-        <text class="book-set__relation book-set__relation--{{emphasis}}">{{bookSet.relationLabel}}</text>
+  <view class="book-set__header">
+    <view class="book-set__header-left">
+      <view class="book-set__relation-badge">
+        <text class="book-set__relation">{{bookSet.relationLabel}}</text>
       </view>
       <text class="book-set__title">{{bookSet.title}}</text>
     </view>
-    <view wx:if="{{bookSet.available}}" class="book-set__count-pill">
-      <text class="book-set__count">{{bookSet.bookCount}} 本教材</text>
+    <view wx:if="{{bookSet.available}}" class="book-set__count-badge">
+      <text class="book-set__count">{{bookSet.bookCount}} 本</text>
     </view>
   </view>
 
-  <!-- 课本列表 -->
+  <!-- 课本列表 (轻量 Row + 细分割线) -->
   <view wx:if="{{bookSet.available}}" class="book-set__list">
     <textbook-row
       wx:for="{{bookSet.books}}"
       wx:key="id"
       book="{{item}}"
+      term-title="{{bookSet.title}}"
       bind:copy="onCopy"
     />
   </view>
@@ -28,14 +29,14 @@
     <text class="book-set__empty-desc">当前目录尚未覆盖，请以学校实际发放为准。</text>
   </view>
 
-  <!-- 学校版本校对面板 (仅在存在可操作候选时展示) -->
+  <!-- 学校版本校对面板 (折叠式，仅在有可调整候选时展示) -->
   <view wx:if="{{bookSet.available && hasVariantOptions}}" class="book-set__variants">
-    <view class="book-set__variant-trigger" bindtap="toggleVariantExpand">
+    <view class="book-set__variant-trigger" hover-class="book-set__variant-trigger--hover" bindtap="toggleVariantExpand">
       <view class="book-set__variant-trigger-left">
         <text class="book-set__variant-icon">⚙</text>
         <text class="book-set__variant-question">学校不是这个版本？</text>
       </view>
-      <text class="book-set__variant-action-text">{{isVariantExpanded ? '收起版本校对' : '校对/更换版本'}}</text>
+      <text class="book-set__variant-action-text">{{isVariantExpanded ? '收起校对 ▲' : '校对/换版本 ▼'}}</text>
     </view>
 
     <view wx:if="{{isVariantExpanded}}" class="book-set__variant-content">

@@ -30,10 +30,16 @@ function findBookSet(viewModel: TextbookDeskViewModel, target: unknown): Textboo
   return allBookSets(viewModel).find((set) => set.target.id === target) ?? null
 }
 
+function resolveGradeLabel(viewModel: TextbookDeskViewModel | null): string {
+  if (!viewModel?.user.homeGrade) return ''
+  return viewModel.gradeOptions.find((opt) => opt.id === viewModel.user.homeGrade)?.label ?? ''
+}
+
 Page({
   data: {
     ready: false,
     viewModel: null as TextbookDeskViewModel | null,
+    currentGradeLabel: '',
     reader: null as ReturnType<typeof textbookReaderState> | null,
     readerBookId: '',
     readerTarget: '',
@@ -52,7 +58,7 @@ Page({
 
     activeViewModel = viewModel
     activeShareSet = viewModel.layout.hero
-    this.setData({ ready: true, viewModel })
+    this.setData({ ready: true, viewModel, currentGradeLabel: resolveGradeLabel(viewModel) })
     if (viewModel.layout.hero) openTextbookBookSet(viewModel.layout.hero, viewModel)
   },
   onShow() {
@@ -85,7 +91,7 @@ Page({
     const viewModel = resolveTextbookPageState(activeRoute, activePreference, new Date())
     activeViewModel = viewModel
     activeShareSet = viewModel.layout.hero
-    this.setData({ viewModel })
+    this.setData({ viewModel, currentGradeLabel: resolveGradeLabel(viewModel) })
     if (viewModel.layout.hero) openTextbookBookSet(viewModel.layout.hero, viewModel)
   },
   onCopyBook(event: { detail: { bookId?: unknown; target?: unknown } }) {
@@ -118,7 +124,7 @@ Page({
     activePreference = next
     activeViewModel = resolveTextbookPageState(activeRoute, next, new Date())
     activeShareSet = activeViewModel.layout.hero
-    this.setData({ viewModel: activeViewModel, reader: null })
+    this.setData({ viewModel: activeViewModel, currentGradeLabel: resolveGradeLabel(activeViewModel), reader: null })
   },
   onSelectShare(event: { detail: { target?: TextbookTargetId } }) {
     if (!activeViewModel) return

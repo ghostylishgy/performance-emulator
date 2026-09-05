@@ -1,12 +1,20 @@
 <view class="semester-header">
-  <view class="semester-header__main">
+  <view class="semester-header__brand">
     <text class="semester-header__title">{{title}}</text>
     <text wx:if="{{subtitle}}" class="semester-header__subtitle">{{subtitle}}</text>
   </view>
-  <view class="semester-header__right">
-    <text wx:if="{{seasonalLabel}}" class="semester-header__season">{{seasonalLabel}}</text>
-    <view wx:if="{{canChangeGrade}}" class="semester-header__switch" bindtap="onChangeGrade">
-      <text class="semester-header__switch-text">换年级</text>
+  <view class="semester-header__status-row">
+    <view
+      wx:if="{{canChangeGrade}}"
+      class="semester-header__capsule"
+      hover-class="semester-header__capsule--hover"
+      bindtap="onChangeGrade"
+    >
+      <text class="semester-header__capsule-text">{{currentGradeLabel ? currentGradeLabel + ' · ' : ''}}{{seasonalLabel}}</text>
+      <text class="semester-header__capsule-arrow">▼</text>
+    </view>
+    <view wx:elif="{{seasonalLabel}}" class="semester-header__capsule semester-header__capsule--static">
+      <text class="semester-header__capsule-text semester-header__season">{{seasonalLabel}}</text>
     </view>
   </view>
 </view>

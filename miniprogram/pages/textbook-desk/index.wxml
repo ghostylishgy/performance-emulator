@@ -1,21 +1,22 @@
 <view class="textbook-desk" wx:if="{{ready && viewModel}}">
   <!-- 首次使用引导 (Onboarding) -->
   <view wx:if="{{viewModel.screen === 'first_setup'}}" class="textbook-desk__setup">
-    <semester-header
-      title="{{viewModel.productName}}"
-      seasonal-label="{{viewModel.seasonalLabel}}"
-    />
+    <view class="textbook-desk__brand-header">
+      <text class="textbook-desk__brand-title">{{viewModel.productName}}</text>
+      <text class="textbook-desk__brand-subtitle">武汉家庭学习案头</text>
+    </view>
+
     <view class="textbook-desk__setup-card">
       <view class="textbook-desk__setup-intro">
-        <text class="textbook-desk__setup-title">选择孩子现在的年级</text>
-        <text class="textbook-desk__setup-desc">聚合武汉在用教材官方入口，省去搜索和辨认出版社的过程。</text>
+        <text class="textbook-desk__setup-title">先告诉我孩子现在几年级</text>
+        <text class="textbook-desk__setup-desc">选一次就好，以后打开会直接找到这个学期的课本。</text>
       </view>
       <grade-picker
         options="{{viewModel.gradeOptions}}"
         bind:select="onGradeSelect"
       />
       <view class="textbook-desk__setup-notice">
-        <text class="textbook-desk__setup-notice-text">💡 聚合官方公开教材目录，版本仅供参考，请以学校实际发放为准。</text>
+        <text class="textbook-desk__setup-notice-text">版本以学校实际使用为准</text>
       </view>
     </view>
   </view>
@@ -26,6 +27,7 @@
       title="{{viewModel.productName}}"
       seasonal-label="{{viewModel.seasonalLabel}}"
       subtitle="武汉家庭学习案头"
+      current-grade-label="{{currentGradeLabel}}"
       can-change-grade="{{viewModel.user.hasHomeGrade}}"
       bind:changegrade="onOpenGradeSheet"
     />
@@ -36,7 +38,7 @@
     <view wx:if="{{viewModel.layout.hero}}" class="textbook-desk__hero-section">
       <view class="textbook-desk__section-header">
         <text class="textbook-desk__section-title">{{viewModel.layout.hero.relationLabel}}</text>
-        <text class="textbook-desk__section-subtitle">孩子现在最可能用到的课本</text>
+        <text class="textbook-desk__section-subtitle">现在最可能用到</text>
       </view>
       <book-set-summary
         book-set="{{viewModel.layout.hero}}"
@@ -50,7 +52,7 @@
     <!-- 次要推荐：下学期预习或准初一预备 (Secondary) -->
     <view wx:if="{{viewModel.layout.secondary.length}}" class="textbook-desk__section">
       <view class="textbook-desk__section-header">
-        <text class="textbook-desk__section-title">接下来可以看</text>
+        <text class="textbook-desk__section-title">接下来</text>
         <text class="textbook-desk__section-subtitle">提前看看下学期或升学教材</text>
       </view>
       <book-set-summary
@@ -82,7 +84,7 @@
 
     <!-- 底部操作与说明 -->
     <view class="textbook-desk__footer">
-      <view class="textbook-desk__switch-row" bindtap="onOpenGradeSheet">
+      <view class="textbook-desk__switch-row" hover-class="textbook-desk__switch-row--hover" bindtap="onOpenGradeSheet">
         <text class="textbook-desk__switch-label">孩子升年级了？</text>
         <text class="textbook-desk__switch-link">切换年级 →</text>
       </view>

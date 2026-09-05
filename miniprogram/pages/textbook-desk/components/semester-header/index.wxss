@@ -2,22 +2,22 @@
 
 .semester-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--td-space-2);
-  padding: var(--td-space-2) 0 var(--td-space-3);
+  flex-direction: column;
+  gap: 16rpx;
+  padding: 8rpx 0 24rpx;
+  box-sizing: border-box;
 }
 
-.semester-header__main {
+.semester-header__brand {
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
+  gap: 6rpx;
 }
 
 .semester-header__title {
   color: var(--td-text);
   font-size: var(--td-text-title);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--td-lh-title);
   letter-spacing: -0.5rpx;
 }
@@ -28,39 +28,48 @@
   line-height: var(--td-lh-small);
 }
 
-.semester-header__right {
+.semester-header__status-row {
   display: flex;
   align-items: center;
-  gap: var(--td-space-2);
+  margin-top: 4rpx;
 }
 
-.semester-header__season {
-  display: inline-block;
-  padding: 6rpx 16rpx;
-  border-radius: 20rpx;
-  background: var(--td-surface);
-  border: 1rpx solid var(--td-border);
-  color: var(--td-brand);
-  font-size: var(--td-text-small);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.semester-header__switch {
+.semester-header__capsule {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 10rpx;
   min-height: 64rpx;
   height: 64rpx;
-  padding: 0 20rpx;
-  border-radius: var(--td-radius-1);
-  background: var(--td-page);
+  padding: 0 24rpx;
+  border-radius: 32rpx;
+  background: var(--td-surface);
   border: 1rpx solid var(--td-border);
   box-sizing: border-box;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
+  transition: all 0.15s ease;
 }
 
-.semester-header__switch-text {
-  color: var(--td-text-secondary);
-  font-size: var(--td-text-small);
+.semester-header__capsule--hover {
+  opacity: 0.85;
+  background: var(--td-page);
+}
+
+.semester-header__capsule--static {
+  box-shadow: none;
+  background: var(--td-page);
+  border-color: var(--td-border-subtle);
+}
+
+.semester-header__capsule-text {
+  color: var(--td-brand);
+  font-size: var(--td-text-body);
   font-weight: 500;
+  line-height: 1;
+}
+
+.semester-header__capsule-arrow {
+  color: var(--td-text-muted);
+  font-size: 18rpx;
+  line-height: 1;
+  transform: scale(0.8);
 }
