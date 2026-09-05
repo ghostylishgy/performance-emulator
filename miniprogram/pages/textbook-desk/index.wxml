@@ -1,4 +1,4 @@
-<view class="textbook-desk" wx:if="{{ready && viewModel}}">
+<view class="textbook-desk" style="--td-header-top-inset: {{headerTopInset}}px;" wx:if="{{ready && viewModel}}">
   <!-- 首次使用引导 (Onboarding) -->
   <view wx:if="{{viewModel.screen === 'first_setup'}}" class="textbook-desk__setup">
     <view class="textbook-desk__brand-header">

@@ -112,4 +112,71 @@ describe('textbook production UI contract and visual rework', () => {
     const rowWxss = readFileSync(`${root}/components/textbook-row/index.wxss`, 'utf8')
     expect(rowWxss).toContain('.textbook-row__footer')
   })
+
+  it('correctly calculates capsule safe area and aligns header top insets', async () => {
+    const { resolveHeaderTopInset } = await import('../../miniprogram/pages/textbook-desk/safe-area')
+
+    // Scenario 1: Native getMenuButtonBoundingClientRect available (e.g. iPhone 13)
+    const originalWx = (globalThis as any).wx
+    ;(globalThis as any).wx = {
+      getMenuButtonBoundingClientRect: () => ({
+        top: 54,
+        bottom: 86,
+        left: 290,
+        right: 377,
+        width: 87,
+        height: 32,
+      }),
+    }
+    expect(resolveHeaderTopInset()).toEqual({
+      capsuleBottomPx: 86,
+      fromMenuButton: true,
+    })
+
+    // Scenario 2: Fallback to getWindowInfo on iOS (e.g. iPhone 14 Pro, statusBarHeight = 54)
+    ;(globalThis as any).wx = {
+      getWindowInfo: () => ({
+        statusBarHeight: 54,
+        platform: 'ios',
+      }),
+    }
+    expect(resolveHeaderTopInset()).toEqual({
+      capsuleBottomPx: 94,
+      fromMenuButton: false,
+    })
+
+    // Scenario 3: Fallback on Android (statusBarHeight = 32)
+    ;(globalThis as any).wx = {
+      getWindowInfo: () => ({
+        statusBarHeight: 32,
+        platform: 'android',
+      }),
+    }
+    expect(resolveHeaderTopInset()).toEqual({
+      capsuleBottomPx: 76,
+      fromMenuButton: false,
+    })
+
+    // Scenario 4: No wx runtime available
+    ;(globalThis as any).wx = undefined
+    expect(resolveHeaderTopInset()).toEqual({
+      capsuleBottomPx: 84,
+      fromMenuButton: false,
+    })
+
+    // Restore wx
+    ;(globalThis as any).wx = originalWx
+
+    // Check template and style contracts
+    const indexWxml = readFileSync(`${root}/index.wxml`, 'utf8')
+    expect(indexWxml).toContain('--td-header-top-inset: {{headerTopInset}}px')
+
+    const indexWxss = readFileSync(`${root}/index.wxss`, 'utf8')
+    expect(indexWxss).toContain('var(--td-header-top-inset')
+    expect(indexWxss).toContain('+ 24rpx')
+    expect(indexWxss).toMatch(/\.textbook-desk__setup\s*\{[\s\S]*?padding-top:\s*0;/)
+
+    const semesterHeaderWxss = readFileSync(`${root}/components/semester-header/index.wxss`, 'utf8')
+    expect(semesterHeaderWxss).toContain('padding: 0 0 24rpx;')
+  })
 })

@@ -13,6 +13,7 @@ import {
   setTextbookHomeGrade,
   shareTextbookBookSet,
 } from './ui/actions'
+import { resolveHeaderTopInset } from './safe-area'
 import type { TextbookBookSetViewModel, TextbookDeskViewModel } from './ui/state-adapter'
 
 let activeRoute: ProductRouteOptions = {}
@@ -40,6 +41,7 @@ Page({
     ready: false,
     viewModel: null as TextbookDeskViewModel | null,
     currentGradeLabel: '',
+    headerTopInset: 84,
     reader: null as ReturnType<typeof textbookReaderState> | null,
     readerBookId: '',
     readerTarget: '',
@@ -52,14 +54,26 @@ Page({
     activeShareSet = null
     if (!guardProductAccess(TEXTBOOK_DESK_PRODUCT_ID, options)) return
 
+    const { capsuleBottomPx } = resolveHeaderTopInset()
     const loaded = loadTextbookPage(options, new Date())
     const viewModel = loaded.viewModel
     activePreference = loaded.preference
 
     activeViewModel = viewModel
     activeShareSet = viewModel.layout.hero
-    this.setData({ ready: true, viewModel, currentGradeLabel: resolveGradeLabel(viewModel) })
+    this.setData({
+      ready: true,
+      viewModel,
+      currentGradeLabel: resolveGradeLabel(viewModel),
+      headerTopInset: capsuleBottomPx,
+    })
     if (viewModel.layout.hero) openTextbookBookSet(viewModel.layout.hero, viewModel)
+  },
+  onResize() {
+    const { capsuleBottomPx } = resolveHeaderTopInset()
+    if (capsuleBottomPx !== this.data.headerTopInset) {
+      this.setData({ headerTopInset: capsuleBottomPx })
+    }
   },
   onShow() {
     if (this.data.ready) rememberActiveProduct(TEXTBOOK_DESK_PRODUCT_ID)
