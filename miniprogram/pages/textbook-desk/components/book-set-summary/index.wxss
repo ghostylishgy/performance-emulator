@@ -1,5 +1,11 @@
 @import "../../styles/tokens.wxss";
 
+:host {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .book-set {
   box-sizing: border-box;
   width: 100%;

@@ -1,4 +1,5 @@
 /* Semester Desk Design Tokens */
+page,
 .textbook-desk,
 :host {
   /* 基础背景与表面 (Background & Surfaces) */
