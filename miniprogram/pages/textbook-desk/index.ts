@@ -37,6 +37,7 @@ Page({
     reader: null as ReturnType<typeof textbookReaderState> | null,
     readerBookId: '',
     readerTarget: '',
+    gradeSheetOpen: false,
   },
   onLoad(options: ProductRouteOptions) {
     activeRoute = options
@@ -62,6 +63,16 @@ Page({
     activePreference = null
     activeViewModel = null
     activeShareSet = null
+  },
+  onOpenGradeSheet() {
+    this.setData({ gradeSheetOpen: true })
+  },
+  onCloseGradeSheet() {
+    this.setData({ gradeSheetOpen: false })
+  },
+  onGradeSheetSelect(event: { detail: { gradeId?: unknown } }) {
+    this.setData({ gradeSheetOpen: false })
+    this.onGradeSelect(event)
   },
   onGradeSelect(event: { detail: { gradeId?: unknown } }) {
     const nextPreference = setTextbookHomeGrade(event.detail.gradeId, activePreference)
@@ -89,14 +100,21 @@ Page({
   onReaderRetry() {
     this.onCopyBook({ detail: { bookId: this.data.readerBookId, target: this.data.readerTarget } })
   },
-  onReaderFailed() { this.setData({ reader: textbookReaderState('failure') }) },
-  onReturnToBackpack() { this.setData({ reader: null, readerBookId: '', readerTarget: '' }) },
+  onReaderFailed() {
+    this.setData({ reader: textbookReaderState('failure') })
+  },
+  onReturnToBackpack() {
+    this.setData({ reader: null, readerBookId: '', readerTarget: '' })
+  },
   onVariantSelect(event: { detail: { target?: unknown; subject?: TextbookSubjectId; variantId?: string } }) {
     if (!activePreference || !activeViewModel || !event.detail.subject || !event.detail.variantId) return
     const set = findBookSet(activeViewModel, event.detail.target)
     if (!set) return
     const next = selectTextbookVariant(set.target.grade, event.detail.subject, event.detail.variantId, activePreference)
-    if (!next) { wx.showToast({ title: '版本保存失败', icon: 'none' }); return }
+    if (!next) {
+      wx.showToast({ title: '版本保存失败', icon: 'none' })
+      return
+    }
     activePreference = next
     activeViewModel = resolveTextbookPageState(activeRoute, next, new Date())
     activeShareSet = activeViewModel.layout.hero

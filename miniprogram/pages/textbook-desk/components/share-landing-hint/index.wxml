@@ -1,3 +1,6 @@
 <view wx:if="{{visible}}" class="share-hint">
-  <text>你正在查看一个提前预习分享；不会改动本机已保存的年级。</text>
+  <view class="share-hint__icon">ℹ</view>
+  <view class="share-hint__content">
+    <text class="share-hint__text">你正在查看朋友分享的教材案头；这不会修改你手机上已保存的年级。</text>
+  </view>
 </view>

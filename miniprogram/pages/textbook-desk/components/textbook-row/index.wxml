@@ -1,8 +1,22 @@
 <view class="textbook-row">
   <view class="textbook-row__monogram" aria-hidden="true">{{monogram}}</view>
-  <view class="textbook-row__content">
-    <text class="textbook-row__title">{{book.title}}</text>
-    <text class="textbook-row__variant">{{book.publisherLabel}} · {{book.editionLabel}}</text>
+  <view class="textbook-row__main">
+    <view class="textbook-row__title-wrap">
+      <text class="textbook-row__title">{{book.title}}</text>
+    </view>
+    <view class="textbook-row__meta">
+      <text class="textbook-row__variant">{{book.publisherLabel}} · {{book.editionLabel}}</text>
+    </view>
+    <view class="textbook-row__source-wrap">
+      <text class="textbook-row__source">{{book.sourceLabel}}</text>
+    </view>
   </view>
-  <button class="textbook-row__copy" bindtap="onCopy">{{book.readerAction.label}}</button>
+  <view class="textbook-row__action">
+    <button
+      class="textbook-row__cta"
+      hover-class="textbook-row__cta--hover"
+      aria-label="打开课本：{{book.title}}"
+      bindtap="onCopy"
+    >打开课本</button>
+  </view>
 </view>

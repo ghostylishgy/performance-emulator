@@ -1,6 +1,296 @@
 @import "./styles/tokens.wxss";
 
-page { min-height: 100%; background: #f5f2ec; color: #282527; }
-.textbook-desk { box-sizing: border-box; min-height: 100vh; padding: 40rpx 32rpx calc(40rpx + env(safe-area-inset-bottom)); background: var(--td-page); color: var(--td-text); }
-.textbook-desk__setup, .textbook-desk__content, .textbook-desk__section { display: flex; flex-direction: column; gap: var(--td-space-3); margin-top: var(--td-space-4); }
-.textbook-desk__section-title { color: var(--td-text); font-size: var(--td-text-body); font-weight: 650; }
+page {
+  min-height: 100%;
+  background: var(--td-page);
+  color: var(--td-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.textbook-desk {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: var(--td-space-3) var(--td-space-4) calc(var(--td-space-5) + env(safe-area-inset-bottom));
+  background: var(--td-page);
+  color: var(--td-text);
+}
+
+/* 首次使用引导 (Onboarding) */
+.textbook-desk__setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--td-space-3);
+  margin-top: var(--td-space-2);
+}
+
+.textbook-desk__setup-card {
+  box-sizing: border-box;
+  padding: var(--td-space-4);
+  border: 1rpx solid var(--td-border);
+  border-radius: var(--td-radius-card);
+  background: var(--td-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--td-space-4);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+}
+
+.textbook-desk__setup-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.textbook-desk__setup-title {
+  color: var(--td-text);
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.textbook-desk__setup-desc {
+  color: var(--td-text-secondary);
+  font-size: var(--td-text-body);
+  line-height: var(--td-lh-body);
+}
+
+.textbook-desk__setup-notice {
+  padding: var(--td-space-2) var(--td-space-3);
+  border-radius: var(--td-radius-sm);
+  background: var(--td-page);
+}
+
+.textbook-desk__setup-notice-text {
+  color: var(--td-text-muted);
+  font-size: var(--td-text-caption);
+  line-height: 1.4;
+}
+
+/* 案头主容器 (Semester Desk Content) */
+.textbook-desk__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--td-space-4);
+}
+
+/* 区域头部 */
+.textbook-desk__hero-section,
+.textbook-desk__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--td-space-2);
+}
+
+.textbook-desk__section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  padding-left: 4rpx;
+}
+
+.textbook-desk__section-title {
+  color: var(--td-text);
+  font-size: var(--td-text-section);
+  font-weight: 700;
+  line-height: var(--td-lh-section);
+}
+
+.textbook-desk__section-subtitle {
+  color: var(--td-text-muted);
+  font-size: var(--td-text-small);
+  line-height: var(--td-lh-small);
+}
+
+/* 底部操作与说明 */
+.textbook-desk__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--td-space-3);
+  margin-top: var(--td-space-4);
+  padding: var(--td-space-3) 0;
+}
+
+.textbook-desk__switch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--td-space-2);
+  padding: var(--td-space-2) var(--td-space-4);
+  border-radius: 32rpx;
+  background: var(--td-surface);
+  border: 1rpx solid var(--td-border);
+}
+
+.textbook-desk__switch-label {
+  color: var(--td-text-secondary);
+  font-size: var(--td-text-body);
+}
+
+.textbook-desk__switch-link {
+  color: var(--td-brand);
+  font-size: var(--td-text-body);
+  font-weight: 600;
+}
+
+.textbook-desk__footnote {
+  text-align: center;
+  padding: 0 var(--td-space-4);
+}
+
+.textbook-desk__footnote-text {
+  color: var(--td-text-muted);
+  font-size: var(--td-text-caption);
+  line-height: 1.4;
+}
+
+/* 阅读器 Sheet 样式 (Reader Sheet UI) */
+.textbook-desk__reader-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--td-space-3);
+}
+
+.textbook-desk__reader-copied,
+.textbook-desk__reader-failure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--td-space-3);
+}
+
+.textbook-desk__reader-card {
+  padding: var(--td-space-3);
+  border-radius: var(--td-radius-1);
+  background: var(--td-surface-subtle);
+  border: 1rpx solid var(--td-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--td-space-1);
+}
+
+.textbook-desk__reader-card--warn {
+  border-color: rgba(180, 83, 9, 0.2);
+  background: var(--td-warning-soft);
+}
+
+.textbook-desk__reader-status-icon {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: var(--td-brand-soft);
+  color: var(--td-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 700;
+  margin-bottom: 6rpx;
+}
+
+.textbook-desk__reader-main-tip {
+  color: var(--td-text);
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.textbook-desk__reader-desc {
+  color: var(--td-text-secondary);
+  font-size: var(--td-text-body);
+  line-height: var(--td-lh-body);
+}
+
+.textbook-desk__reader-desktop-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--td-space-2);
+  padding: var(--td-space-2) var(--td-space-3);
+  border-radius: var(--td-radius-1);
+  background: var(--td-page);
+  border: 1rpx solid var(--td-border-subtle);
+}
+
+.textbook-desk__reader-desktop-icon {
+  font-size: 28rpx;
+  line-height: 1.2;
+}
+
+.textbook-desk__reader-desktop-text {
+  color: var(--td-text-secondary);
+  font-size: var(--td-text-small);
+  line-height: var(--td-lh-small);
+}
+
+.textbook-desk__reader-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--td-space-2);
+  margin-top: var(--td-space-2);
+}
+
+.textbook-desk__reader-btn-primary {
+  width: 100%;
+  min-height: 76rpx;
+  height: 76rpx;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--td-radius-1);
+  background: var(--td-brand);
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.textbook-desk__reader-btn-primary::after {
+  border: 0;
+}
+
+.textbook-desk__reader-btn-subtle {
+  width: 100%;
+  min-height: 72rpx;
+  height: 72rpx;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--td-radius-1);
+  background: var(--td-surface);
+  border: 1rpx solid var(--td-border);
+  color: var(--td-text);
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.textbook-desk__reader-btn-subtle::after {
+  border: 0;
+}
+
+.textbook-desk__reader-help-row {
+  display: flex;
+  justify-content: center;
+  padding: var(--td-space-1) 0;
+}
+
+.textbook-desk__reader-help-link {
+  color: var(--td-text-muted);
+  font-size: var(--td-text-small);
+}
+
+/* 切换年级 Sheet */
+.textbook-desk__grade-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--td-space-3);
+  padding: var(--td-space-1) 0;
+}
+
+.textbook-desk__grade-sheet-footnote {
+  padding: var(--td-space-2) var(--td-space-1);
+  text-align: center;
+  color: var(--td-text-muted);
+  font-size: var(--td-text-caption);
+  line-height: 1.4;
+}

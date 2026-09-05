@@ -1,23 +1,62 @@
-/* Provisional integration tokens. Final values belong to the approved UI pass. */
+/* Semester Desk Design Tokens */
 .textbook-desk,
 :host {
-  --td-page: #f5f2ec;
-  --td-surface: #ffffff;
-  --td-text: #282527;
-  --td-text-muted: #686369;
-  --td-border: #ded8d0;
-  --td-brand: #3f6170;
-  --td-preview: #735d85;
-  --td-warning: #8a6520;
-  --td-success: #347052;
+  /* 基础背景与表面 (Background & Surfaces) */
+  --td-page: #F6F5F2;
+  --td-surface: #FFFFFF;
+  --td-surface-subtle: #FAF9F7;
+
+  /* 文字层级 (Typography Colors) */
+  --td-text: #1D2129;
+  --td-text-secondary: #646A73;
+  --td-text-muted: #8F959E;
+
+  /* 边框与分割 (Borders & Dividers) */
+  --td-border: #E5E6EB;
+  --td-border-subtle: #F0F1F4;
+
+  /* 品牌色 - 森林墨绿 (Brand: Forest Dark Green) */
+  --td-brand: #1A4B36;
+  --td-brand-soft: #E8F0EC;
+  --td-brand-pressed: #123425;
+
+  /* 衔接与前瞻色 (Forward & Transitions) */
+  --td-forward-dark: #1E293B;
+  --td-forward-accent: #F1B04C;
+
+  /* 语义与状态 (Status Colors) */
+  --td-preview: #5B4F73;
+  --td-warning: #B45309;
+  --td-warning-soft: #FEF3C7;
+  --td-success: #059669;
+  --td-success-soft: #D1FAE5;
+
+  /* 间距梯度 (Spacing Scale) */
   --td-space-1: 8rpx;
   --td-space-2: 16rpx;
   --td-space-3: 24rpx;
   --td-space-4: 32rpx;
   --td-space-5: 48rpx;
+
+  /* 圆角规范 (Border Radius) */
+  --td-radius-sm: 8rpx;
   --td-radius-1: 12rpx;
+  --td-radius-card: 16rpx;
   --td-radius-2: 20rpx;
+  --td-radius-sheet: 28rpx;
+
+  /* 字体字号与行高 (Typography Scale) */
+  --td-text-caption: 22rpx;
   --td-text-small: 24rpx;
-  --td-text-body: 28rpx;
+  --td-text-body: 26rpx;
+  --td-text-book: 30rpx;
+  --td-text-section: 30rpx;
   --td-text-title: 40rpx;
+
+  /* 行高 (Line Heights) */
+  --td-lh-title: 56rpx;
+  --td-lh-section: 44rpx;
+  --td-lh-book: 46rpx;
+  --td-lh-body: 36rpx;
+  --td-lh-small: 32rpx;
 }

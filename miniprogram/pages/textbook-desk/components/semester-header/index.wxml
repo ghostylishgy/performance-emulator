@@ -1,4 +1,12 @@
 <view class="semester-header">
-  <text class="semester-header__title">{{title}}</text>
-  <text class="semester-header__season">{{seasonalLabel}}</text>
+  <view class="semester-header__main">
+    <text class="semester-header__title">{{title}}</text>
+    <text wx:if="{{subtitle}}" class="semester-header__subtitle">{{subtitle}}</text>
+  </view>
+  <view class="semester-header__right">
+    <text wx:if="{{seasonalLabel}}" class="semester-header__season">{{seasonalLabel}}</text>
+    <view wx:if="{{canChangeGrade}}" class="semester-header__switch" bindtap="onChangeGrade">
+      <text class="semester-header__switch-text">换年级</text>
+    </view>
+  </view>
 </view>

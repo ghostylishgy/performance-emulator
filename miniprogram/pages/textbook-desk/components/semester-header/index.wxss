@@ -1,5 +1,62 @@
 @import "../../styles/tokens.wxss";
 
-.semester-header { display: flex; align-items: center; justify-content: space-between; gap: var(--td-space-2); }
-.semester-header__title { color: var(--td-text); font-size: var(--td-text-title); font-weight: 700; }
-.semester-header__season { color: var(--td-text-muted); font-size: var(--td-text-small); }
+.semester-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--td-space-2);
+  padding: var(--td-space-2) 0 var(--td-space-3);
+}
+
+.semester-header__main {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.semester-header__title {
+  color: var(--td-text);
+  font-size: var(--td-text-title);
+  font-weight: 700;
+  line-height: var(--td-lh-title);
+  letter-spacing: -0.5rpx;
+}
+
+.semester-header__subtitle {
+  color: var(--td-text-muted);
+  font-size: var(--td-text-small);
+  line-height: var(--td-lh-small);
+}
+
+.semester-header__right {
+  display: flex;
+  align-items: center;
+  gap: var(--td-space-2);
+}
+
+.semester-header__season {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  background: var(--td-surface);
+  border: 1rpx solid var(--td-border);
+  color: var(--td-brand);
+  font-size: var(--td-text-small);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.semester-header__switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 14rpx;
+  border-radius: var(--td-radius-sm);
+  background: var(--td-page);
+  border: 1rpx solid var(--td-border);
+}
+
+.semester-header__switch-text {
+  color: var(--td-text-secondary);
+  font-size: var(--td-text-caption);
+  font-weight: 500;
+}

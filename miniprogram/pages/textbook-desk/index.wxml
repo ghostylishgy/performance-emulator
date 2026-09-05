@@ -1,25 +1,58 @@
 <view class="textbook-desk" wx:if="{{ready && viewModel}}">
-  <semester-header title="{{viewModel.productName}}" seasonal-label="{{viewModel.seasonalLabel}}" />
-
+  <!-- 首次使用引导 (Onboarding) -->
   <view wx:if="{{viewModel.screen === 'first_setup'}}" class="textbook-desk__setup">
-    <text class="textbook-desk__section-title">选择你家现在的年级</text>
-    <grade-picker options="{{viewModel.gradeOptions}}" bind:select="onGradeSelect" />
+    <semester-header
+      title="{{viewModel.productName}}"
+      seasonal-label="{{viewModel.seasonalLabel}}"
+    />
+    <view class="textbook-desk__setup-card">
+      <view class="textbook-desk__setup-intro">
+        <text class="textbook-desk__setup-title">选择孩子现在的年级</text>
+        <text class="textbook-desk__setup-desc">聚合武汉在用教材官方入口，省去搜索和辨认出版社的过程。</text>
+      </view>
+      <grade-picker
+        options="{{viewModel.gradeOptions}}"
+        bind:select="onGradeSelect"
+      />
+      <view class="textbook-desk__setup-notice">
+        <text class="textbook-desk__setup-notice-text">📌 首发已核验武汉六年级与七年级现行教材，其他年级正加紧整理中。</text>
+      </view>
+    </view>
   </view>
 
+  <!-- 学期案头主界面 (Semester Desk) -->
   <view wx:else class="textbook-desk__content">
-    <share-landing-hint visible="{{viewModel.share.showPreviewSocialHint}}" />
-
-    <book-set-summary
-      wx:if="{{viewModel.layout.hero}}"
-      book-set="{{viewModel.layout.hero}}"
-      emphasis="hero"
-      bind:copy="onCopyBook"
-      bind:selectvariant="onVariantSelect"
-      bind:selectshare="onSelectShare"
+    <semester-header
+      title="{{viewModel.productName}}"
+      seasonal-label="{{viewModel.seasonalLabel}}"
+      subtitle="武汉家庭学习案头"
+      can-change-grade="{{viewModel.user.hasHomeGrade}}"
+      bind:changegrade="onOpenGradeSheet"
     />
 
+    <share-landing-hint visible="{{viewModel.share.showPreviewSocialHint}}" />
+
+    <!-- 当前重点学期课本集 (Hero) -->
+    <view wx:if="{{viewModel.layout.hero}}" class="textbook-desk__hero-section">
+      <view class="textbook-desk__section-header">
+        <text class="textbook-desk__section-title">这个学期</text>
+        <text class="textbook-desk__section-subtitle">孩子现在最可能用到的课本</text>
+      </view>
+      <book-set-summary
+        book-set="{{viewModel.layout.hero}}"
+        emphasis="hero"
+        bind:copy="onCopyBook"
+        bind:selectvariant="onVariantSelect"
+        bind:selectshare="onSelectShare"
+      />
+    </view>
+
+    <!-- 次要推荐：下学期预习或准初一预备 (Secondary) -->
     <view wx:if="{{viewModel.layout.secondary.length}}" class="textbook-desk__section">
-      <text class="textbook-desk__section-title">接下来可以看</text>
+      <view class="textbook-desk__section-header">
+        <text class="textbook-desk__section-title">接下来可以看</text>
+        <text class="textbook-desk__section-subtitle">提前看看下学期或升学教材</text>
+      </view>
       <book-set-summary
         wx:for="{{viewModel.layout.secondary}}"
         wx:key="key"
@@ -31,8 +64,11 @@
       />
     </view>
 
+    <!-- 历史学期回顾 (History) -->
     <view wx:if="{{viewModel.layout.history.length}}" class="textbook-desk__section">
-      <text class="textbook-desk__section-title">本学年其他课本</text>
+      <view class="textbook-desk__section-header">
+        <text class="textbook-desk__section-title">本学年其他课本</text>
+      </view>
       <book-set-summary
         wx:for="{{viewModel.layout.history}}"
         wx:key="key"
@@ -43,13 +79,89 @@
         bind:selectshare="onSelectShare"
       />
     </view>
+
+    <!-- 底部操作与说明 -->
+    <view class="textbook-desk__footer">
+      <view class="textbook-desk__switch-row" bindtap="onOpenGradeSheet">
+        <text class="textbook-desk__switch-label">孩子升年级了？</text>
+        <text class="textbook-desk__switch-link">切换年级 →</text>
+      </view>
+      <view class="textbook-desk__footnote">
+        <text class="textbook-desk__footnote-text">课本来自国家中小学智慧教育平台 · 依据武汉实体教材核对</text>
+      </view>
+    </view>
   </view>
 
-  <scaffold-sheet open="{{!!reader}}" title="官方阅读入口" bind:close="onReturnToBackpack">
-    <text>{{reader.message}}</text>
-    <button wx:if="{{reader.status === 'failure'}}" bindtap="onReaderRetry">重试</button>
-    <button bindtap="onReaderRetry">复制官方链接</button>
-    <button wx:if="{{reader.status !== 'failure'}}" bindtap="onReaderFailed">官方入口未能打开</button>
-    <button bindtap="onReturnToBackpack">返回书包</button>
+  <!-- 阅读器链接导引 Sheet (Reader Guidance Sheet) -->
+  <scaffold-sheet
+    open="{{!!reader}}"
+    title="{{reader.status === 'failure' ? '官方入口暂时未能打开' : '官方课本链接已复制'}}"
+    bind:close="onReturnToBackpack"
+  >
+    <view class="textbook-desk__reader-sheet">
+      <!-- 复制成功导引 -->
+      <view wx:if="{{reader.status !== 'failure'}}" class="textbook-desk__reader-copied">
+        <view class="textbook-desk__reader-card">
+          <view class="textbook-desk__reader-status-icon">✓</view>
+          <text class="textbook-desk__reader-main-tip">已复制指定课本的官方直达链接</text>
+          <text class="textbook-desk__reader-desc">{{reader.message}}</text>
+        </view>
+
+        <!-- 电脑端大屏温馨提示 -->
+        <view class="textbook-desk__reader-desktop-hint">
+          <text class="textbook-desk__reader-desktop-icon">💡</text>
+          <text class="textbook-desk__reader-desktop-text">手机上可以直接看；如果想在大屏上看，也可以把链接发到微信「文件传输助手」，在电脑端浏览器打开。</text>
+        </view>
+
+        <!-- 操作按钮组 -->
+        <view class="textbook-desk__reader-actions">
+          <button class="textbook-desk__reader-btn-primary" bindtap="onReturnToBackpack">
+            我知道了
+          </button>
+          <button class="textbook-desk__reader-btn-subtle" bindtap="onReaderRetry">
+            重新复制链接
+          </button>
+          <view class="textbook-desk__reader-help-row" bindtap="onReaderFailed">
+            <text class="textbook-desk__reader-help-link">外部入口未能打开？</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 失败降级导引 -->
+      <view wx:else class="textbook-desk__reader-failure">
+        <view class="textbook-desk__reader-card textbook-desk__reader-card--warn">
+          <text class="textbook-desk__reader-desc">{{reader.message}}</text>
+        </view>
+        <view class="textbook-desk__reader-actions">
+          <button class="textbook-desk__reader-btn-primary" bindtap="onReaderRetry">
+            重试打开
+          </button>
+          <button class="textbook-desk__reader-btn-subtle" bindtap="onReaderRetry">
+            复制官方链接
+          </button>
+          <button class="textbook-desk__reader-btn-subtle" bindtap="onReturnToBackpack">
+            返回书包
+          </button>
+        </view>
+      </view>
+    </view>
+  </scaffold-sheet>
+
+  <!-- 切换年级 Sheet -->
+  <scaffold-sheet
+    open="{{gradeSheetOpen}}"
+    title="选择孩子年级"
+    bind:close="onCloseGradeSheet"
+  >
+    <view class="textbook-desk__grade-sheet-body">
+      <grade-picker
+        options="{{viewModel.gradeOptions}}"
+        selected="{{viewModel.user.homeGrade}}"
+        bind:select="onGradeSheetSelect"
+      />
+      <view class="textbook-desk__grade-sheet-footnote">
+        <text>选择后将自动更新案头推荐教材；不会影响其他设置。</text>
+      </view>
+    </view>
   </scaffold-sheet>
 </view>

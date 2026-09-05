@@ -1,20 +1,78 @@
 <view class="book-set book-set--{{emphasis}}">
+  <!-- 头部信息 -->
   <view class="book-set__heading">
-    <view>
-      <text class="book-set__relation">{{bookSet.relationLabel}}</text>
+    <view class="book-set__title-area">
+      <view class="book-set__badge-wrap">
+        <text class="book-set__relation book-set__relation--{{emphasis}}">{{bookSet.relationLabel}}</text>
+      </view>
       <text class="book-set__title">{{bookSet.title}}</text>
     </view>
-    <text class="book-set__count">{{bookSet.bookCount}}本</text>
-  </view>
-  <view wx:if="{{bookSet.available}}">
-    <textbook-row wx:for="{{bookSet.books}}" wx:key="id" book="{{item}}" bind:copy="onCopy" />
-  </view>
-  <text wx:else class="book-set__empty">当前目录暂无可用教材记录。</text>
-  <view wx:for="{{bookSet.subjectGroups}}" wx:key="subject" wx:for-item="group">
-    <text>{{group.label}}：{{group.statusLabel}}</text>
-    <view wx:if="{{group.canSelectVariant && (group.books.length > 1 || !group.selectedBookId)}}">
-      <button wx:for="{{group.books}}" wx:key="id" data-subject="{{group.subject}}" data-variant-id="{{item.variantId}}" bindtap="onSelectVariant">学校用的是：{{item.editionLabel}}</button>
+    <view wx:if="{{bookSet.available}}" class="book-set__count-pill">
+      <text class="book-set__count">{{bookSet.bookCount}} 本教材</text>
     </view>
   </view>
-  <button class="book-set__share" open-type="share" bindtap="onShare">分享这组教材</button>
+
+  <!-- 课本列表 -->
+  <view wx:if="{{bookSet.available}}" class="book-set__list">
+    <textbook-row
+      wx:for="{{bookSet.books}}"
+      wx:key="id"
+      book="{{item}}"
+      bind:copy="onCopy"
+    />
+  </view>
+
+  <!-- 暂无数据空状态 -->
+  <view wx:else class="book-set__empty-card">
+    <text class="book-set__empty-title">当前年级教材正在整理中</text>
+    <text class="book-set__empty-desc">我们正对武汉各区学校实际在用版本进行核验，确认后将第一时间上线。</text>
+  </view>
+
+  <!-- 学校版本校对面板 (折叠式，克制不侵扰) -->
+  <view wx:if="{{bookSet.available && bookSet.subjectGroups.length > 0}}" class="book-set__variants">
+    <view class="book-set__variant-trigger" bindtap="toggleVariantExpand">
+      <view class="book-set__variant-trigger-left">
+        <text class="book-set__variant-icon">⚙</text>
+        <text class="book-set__variant-question">学校不是这个版本？</text>
+      </view>
+      <text class="book-set__variant-action-text">{{isVariantExpanded ? '收起版本校对' : '校对/更换版本'}}</text>
+    </view>
+
+    <view wx:if="{{isVariantExpanded}}" class="book-set__variant-content">
+      <view
+        wx:for="{{bookSet.subjectGroups}}"
+        wx:key="subject"
+        wx:for-item="group"
+        class="book-set__variant-row"
+      >
+        <view class="book-set__variant-row-info">
+          <text class="book-set__variant-subject-name">{{group.label}}</text>
+          <text class="book-set__variant-status status--{{group.state}}">{{group.statusLabel}}</text>
+        </view>
+
+        <!-- 候选教材版本切换按钮 -->
+        <view wx:if="{{group.canSelectVariant && (group.books.length > 1 || !group.selectedBookId)}}" class="book-set__variant-btn-list">
+          <button
+            wx:for="{{group.books}}"
+            wx:key="id"
+            class="book-set__variant-switch-btn {{item.id === group.selectedBookId ? 'is-current' : ''}}"
+            data-subject="{{group.subject}}"
+            data-variant-id="{{item.variantId}}"
+            bindtap="onSelectVariant"
+          >
+            <text class="book-set__variant-switch-text">{{item.editionLabel}}（{{item.publisherLabel}}）</text>
+            <text wx:if="{{item.id === group.selectedBookId}}" class="book-set__variant-current-label">使用中</text>
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分享操作区 -->
+  <view class="book-set__actions">
+    <button class="book-set__share" open-type="share" bindtap="onShare">
+      <text class="book-set__share-icon">↗</text>
+      <text class="book-set__share-label">分享这组课本</text>
+    </button>
+  </view>
 </view>

@@ -1,3 +1,32 @@
 @import "../../styles/tokens.wxss";
 
-.share-hint { padding: var(--td-space-2) var(--td-space-3); border: 1px solid var(--td-border); border-radius: var(--td-radius-1); color: var(--td-preview); font-size: var(--td-text-small); line-height: 1.5; }
+.share-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--td-space-2);
+  padding: var(--td-space-2) var(--td-space-3);
+  border: 1rpx solid var(--td-border);
+  border-radius: var(--td-radius-1);
+  background: var(--td-surface);
+  color: var(--td-text-secondary);
+  font-size: var(--td-text-small);
+  line-height: var(--td-lh-small);
+  box-sizing: border-box;
+}
+
+.share-hint__icon {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  color: var(--td-brand);
+  line-height: var(--td-lh-small);
+}
+
+.share-hint__content {
+  flex: 1;
+}
+
+.share-hint__text {
+  color: var(--td-text-secondary);
+  font-size: var(--td-text-small);
+  line-height: var(--td-lh-small);
+}
