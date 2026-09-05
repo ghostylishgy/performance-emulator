@@ -29,40 +29,46 @@ Component({
     book: {
       type: Object,
       value: null,
-      observer(this: any, book: { subject?: string; editionLabel?: string; title?: string } | null) {
-        this.updateDerivedFields(book, this.data.termTitle)
-      },
-    },
-    termTitle: {
-      type: String,
-      value: '',
-      observer(this: any, val: string) {
-        this.updateDerivedFields(this.data.book, val)
+      observer(this: any, book: { subject?: string; editionLabel?: string; publisherLabel?: string } | null) {
+        this.updateDerivedFields(book)
       },
     },
   },
   data: {
     monogram: '书',
     subjectName: '',
-    termLabel: '',
+    editionTag: '',
+    publisherLine: '',
+    subMetaLine: '',
   },
   methods: {
-    updateDerivedFields(this: any, book: any, termTitle: string) {
+    updateDerivedFields(this: any, book: any) {
       if (!book) return
       const subject = book.subject ?? ''
       const monogram = subjectMonogramMap[subject] || (subject ? subject.slice(0, 1).toUpperCase() : '书')
-      let subjectName = subjectNameMap[subject] || subject || '课本'
+      const subjectName = subjectNameMap[subject] || subject || '课本'
+
+      let editionTag = ''
+      let publisherLine = book.publisherLabel || ''
+      let subMetaLine = ''
+
       if (subject === 'english' && book.editionLabel?.includes('Join In')) {
-        subjectName = '英语 Join In'
+        editionTag = 'Join In'
+        publisherLine = book.publisherLabel || '外语教学与研究出版社'
+        subMetaLine = '刘兆义主编 · 三年级起点'
+      } else {
+        if (book.editionLabel) {
+          publisherLine = publisherLine ? `${publisherLine} · ${book.editionLabel}` : book.editionLabel
+        }
       }
 
-      let termLabel = termTitle || ''
-      if (!termLabel && typeof book.title === 'string') {
-        const match = book.title.match(/(?:一|二|三|四|五|六|七|八|九)年级(?:上|下)册/)
-        if (match) termLabel = match[0]
-      }
-
-      this.setData({ monogram, subjectName, termLabel })
+      this.setData({
+        monogram,
+        subjectName,
+        editionTag,
+        publisherLine,
+        subMetaLine,
+      })
     },
     onCopy(this: any) {
       if (this.data.book?.id) {

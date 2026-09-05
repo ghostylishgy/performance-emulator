@@ -105,14 +105,14 @@
       <view wx:if="{{reader.status !== 'failure'}}" class="textbook-desk__reader-copied">
         <view class="textbook-desk__reader-card">
           <view class="textbook-desk__reader-status-icon">✓</view>
-          <text class="textbook-desk__reader-main-tip">已复制指定课本的官方直达链接</text>
+          <text class="textbook-desk__reader-main-tip">官方阅读链接已复制</text>
           <text class="textbook-desk__reader-desc">{{reader.message}}</text>
         </view>
 
         <!-- 电脑端大屏温馨提示 -->
         <view class="textbook-desk__reader-desktop-hint">
           <text class="textbook-desk__reader-desktop-icon">💡</text>
-          <text class="textbook-desk__reader-desktop-text">手机上可以直接看；如果想在大屏上看，也可以把链接发到微信「文件传输助手」，在电脑端浏览器打开。</text>
+          <text class="textbook-desk__reader-desktop-text">可在手机直接查看，也可发送至微信「文件传输助手」在电脑大屏打开。</text>
         </view>
 
         <!-- 操作按钮组 -->

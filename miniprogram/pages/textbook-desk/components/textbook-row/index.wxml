@@ -1,30 +1,23 @@
-<view class="textbook-row">
-  <view class="textbook-row__main">
-    <view class="textbook-row__monogram" aria-hidden="true">{{monogram}}</view>
-    <view class="textbook-row__content">
-      <!-- 第一层：科目名称与册次 -->
-      <view class="textbook-row__title-line">
-        <text class="textbook-row__subject">{{subjectName}}</text>
-        <text wx:if="{{termLabel}}" class="textbook-row__term">{{termLabel}}</text>
-      </view>
-      <!-- 第二层：出版社与版本 -->
-      <view class="textbook-row__meta-line">
-        <text class="textbook-row__variant">{{book.publisherLabel}} · {{book.editionLabel}}</text>
-      </view>
+<view class="textbook-row" hover-class="textbook-row--hover" bindtap="onCopy">
+  <!-- 书签式单字身份锚点 -->
+  <view class="textbook-row__monogram" aria-hidden="true">{{monogram}}</view>
+
+  <!-- 主要信息区 (两层结构，拥有最大宽度) -->
+  <view class="textbook-row__content">
+    <!-- 第一层：科目名称与轻量标签 -->
+    <view class="textbook-row__title-line">
+      <text class="textbook-row__subject">{{subjectName}}</text>
+      <text wx:if="{{editionTag}}" class="textbook-row__tag">{{editionTag}}</text>
     </view>
+    <!-- 第二层：出版社与版本 -->
+    <text class="textbook-row__meta">{{publisherLine}}</text>
+    <!-- 英语等科目细化说明（如主编/起点） -->
+    <text wx:if="{{subMetaLine}}" class="textbook-row__sub-meta">{{subMetaLine}}</text>
   </view>
 
-  <!-- 第三层：底部来源与打开操作 -->
-  <view class="textbook-row__footer">
-    <text class="textbook-row__source">{{book.sourceLabel}}</text>
-    <button
-      class="textbook-row__cta"
-      hover-class="textbook-row__cta--hover"
-      aria-label="打开课本：{{subjectName}}"
-      bindtap="onCopy"
-    >
-      <text class="textbook-row__cta-text">打开课本</text>
-      <text class="textbook-row__cta-arrow">→</text>
-    </button>
+  <!-- 右侧轻量动作 -->
+  <view class="textbook-row__action" aria-label="打开课本：{{subjectName}}">
+    <text class="textbook-row__cta-text">打开</text>
+    <text class="textbook-row__cta-arrow">→</text>
   </view>
 </view>

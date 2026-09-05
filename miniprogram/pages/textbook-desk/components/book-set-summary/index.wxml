@@ -1,12 +1,7 @@
 <view class="book-set book-set--{{emphasis}}">
-  <!-- 头部信息 -->
+  <!-- 头部信息：简洁单行标题与教材数量 -->
   <view class="book-set__header">
-    <view class="book-set__header-left">
-      <view class="book-set__relation-badge">
-        <text class="book-set__relation">{{bookSet.relationLabel}}</text>
-      </view>
-      <text class="book-set__title">{{bookSet.title}}</text>
-    </view>
+    <text class="book-set__title">{{bookSet.title}}</text>
     <view wx:if="{{bookSet.available}}" class="book-set__count-badge">
       <text class="book-set__count">{{bookSet.bookCount}} 本</text>
     </view>
@@ -18,7 +13,6 @@
       wx:for="{{bookSet.books}}"
       wx:key="id"
       book="{{item}}"
-      term-title="{{bookSet.title}}"
       bind:copy="onCopy"
     />
   </view>
@@ -27,6 +21,11 @@
   <view wx:else class="book-set__empty-card">
     <text class="book-set__empty-title">当前目录尚未覆盖</text>
     <text class="book-set__empty-desc">当前目录尚未覆盖，请以学校实际发放为准。</text>
+  </view>
+
+  <!-- 来源背书 (全局单次轻量展示) -->
+  <view wx:if="{{bookSet.available}}" class="book-set__source-footer">
+    <text class="book-set__source-text">课本来源于国家中小学智慧教育平台</text>
   </view>
 
   <!-- 学校版本校对面板 (折叠式，仅在有可调整候选时展示) -->

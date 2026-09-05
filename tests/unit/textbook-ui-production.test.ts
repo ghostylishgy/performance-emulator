@@ -103,14 +103,17 @@ describe('textbook production UI contract and visual rework', () => {
     expect(pickerWxss).toContain('width: 100% !important')
   })
 
-  it('structures textbook-row layers to separate title from CTA and prevent text squeeze', () => {
+  it('structures clean textbook-row without term duplicate and renders card source footer', () => {
     const rowWxml = readFileSync(`${root}/components/textbook-row/index.wxml`, 'utf8')
-    expect(rowWxml).toContain('textbook-row__main')
+    expect(rowWxml).toContain('textbook-row__monogram')
     expect(rowWxml).toContain('textbook-row__title-line')
-    expect(rowWxml).toContain('textbook-row__footer')
+    expect(rowWxml).toContain('textbook-row__action')
+    expect(rowWxml).not.toContain('textbook-row__term')
 
-    const rowWxss = readFileSync(`${root}/components/textbook-row/index.wxss`, 'utf8')
-    expect(rowWxss).toContain('.textbook-row__footer')
+    const summaryWxml = readFileSync(`${root}/components/book-set-summary/index.wxml`, 'utf8')
+    expect(summaryWxml).toContain('book-set__source-footer')
+    expect(summaryWxml).toContain('课本来源于国家中小学智慧教育平台')
+    expect(summaryWxml).not.toContain('book-set__relation-badge')
   })
 
   it('correctly calculates capsule safe area and aligns header top insets', async () => {
