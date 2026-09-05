@@ -60,16 +60,16 @@
 
 .sheet__close {
   display: inline-flex;
-  min-height: 56rpx;
-  height: 56rpx;
+  min-height: 72rpx;
+  height: 72rpx;
   margin: 0;
-  padding: 0 var(--td-space-2);
+  padding: 0 28rpx;
   align-items: center;
   justify-content: center;
   background: var(--td-page);
   border-radius: var(--td-radius-sm);
   color: var(--td-text-secondary);
-  font-size: var(--td-text-small);
+  font-size: var(--td-text-body);
   font-weight: 500;
   line-height: 1;
 }

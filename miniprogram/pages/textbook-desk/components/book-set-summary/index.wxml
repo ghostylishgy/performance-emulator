@@ -24,12 +24,12 @@
 
   <!-- 暂无数据空状态 -->
   <view wx:else class="book-set__empty-card">
-    <text class="book-set__empty-title">当前年级教材正在整理中</text>
-    <text class="book-set__empty-desc">我们正对武汉各区学校实际在用版本进行核验，确认后将第一时间上线。</text>
+    <text class="book-set__empty-title">当前目录尚未覆盖</text>
+    <text class="book-set__empty-desc">当前目录尚未覆盖，请以学校实际发放为准。</text>
   </view>
 
-  <!-- 学校版本校对面板 (折叠式，克制不侵扰) -->
-  <view wx:if="{{bookSet.available && bookSet.subjectGroups.length > 0}}" class="book-set__variants">
+  <!-- 学校版本校对面板 (仅在存在可操作候选时展示) -->
+  <view wx:if="{{bookSet.available && hasVariantOptions}}" class="book-set__variants">
     <view class="book-set__variant-trigger" bindtap="toggleVariantExpand">
       <view class="book-set__variant-trigger-left">
         <text class="book-set__variant-icon">⚙</text>

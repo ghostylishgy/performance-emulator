@@ -15,7 +15,7 @@
         bind:select="onGradeSelect"
       />
       <view class="textbook-desk__setup-notice">
-        <text class="textbook-desk__setup-notice-text">📌 首发已核验武汉六年级与七年级现行教材，其他年级正加紧整理中。</text>
+        <text class="textbook-desk__setup-notice-text">💡 聚合官方公开教材目录，版本仅供参考，请以学校实际发放为准。</text>
       </view>
     </view>
   </view>
@@ -32,10 +32,10 @@
 
     <share-landing-hint visible="{{viewModel.share.showPreviewSocialHint}}" />
 
-    <!-- 当前重点学期课本集 (Hero) -->
+    <!-- 重点推荐课本集 (Hero) -->
     <view wx:if="{{viewModel.layout.hero}}" class="textbook-desk__hero-section">
       <view class="textbook-desk__section-header">
-        <text class="textbook-desk__section-title">这个学期</text>
+        <text class="textbook-desk__section-title">{{viewModel.layout.hero.relationLabel}}</text>
         <text class="textbook-desk__section-subtitle">孩子现在最可能用到的课本</text>
       </view>
       <book-set-summary
@@ -87,7 +87,7 @@
         <text class="textbook-desk__switch-link">切换年级 →</text>
       </view>
       <view class="textbook-desk__footnote">
-        <text class="textbook-desk__footnote-text">课本来自国家中小学智慧教育平台 · 依据武汉实体教材核对</text>
+        <text class="textbook-desk__footnote-text">课本来自国家中小学智慧教育平台 · 请以学校实际发放为准</text>
       </view>
     </view>
   </view>
@@ -134,10 +134,7 @@
         </view>
         <view class="textbook-desk__reader-actions">
           <button class="textbook-desk__reader-btn-primary" bindtap="onReaderRetry">
-            重试打开
-          </button>
-          <button class="textbook-desk__reader-btn-subtle" bindtap="onReaderRetry">
-            复制官方链接
+            重新复制官方链接
           </button>
           <button class="textbook-desk__reader-btn-subtle" bindtap="onReturnToBackpack">
             返回书包

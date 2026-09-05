@@ -49,14 +49,18 @@
 .semester-header__switch {
   display: inline-flex;
   align-items: center;
-  padding: 6rpx 14rpx;
-  border-radius: var(--td-radius-sm);
+  justify-content: center;
+  min-height: 64rpx;
+  height: 64rpx;
+  padding: 0 20rpx;
+  border-radius: var(--td-radius-1);
   background: var(--td-page);
   border: 1rpx solid var(--td-border);
+  box-sizing: border-box;
 }
 
 .semester-header__switch-text {
   color: var(--td-text-secondary);
-  font-size: var(--td-text-caption);
+  font-size: var(--td-text-small);
   font-weight: 500;
 }

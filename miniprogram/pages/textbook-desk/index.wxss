@@ -10,7 +10,8 @@ page {
 .textbook-desk {
   box-sizing: border-box;
   min-height: 100vh;
-  padding: var(--td-space-3) var(--td-space-4) calc(var(--td-space-5) + env(safe-area-inset-bottom));
+  /* 自定义导航栏避让：状态栏安全距离 + 胶囊导航栏高度 */
+  padding: calc(env(safe-area-inset-top, 44rpx) + 88rpx) var(--td-space-4) calc(var(--td-space-5) + env(safe-area-inset-bottom));
   background: var(--td-page);
   color: var(--td-text);
 }
@@ -115,10 +116,12 @@ page {
   display: inline-flex;
   align-items: center;
   gap: var(--td-space-2);
-  padding: var(--td-space-2) var(--td-space-4);
-  border-radius: 32rpx;
+  min-height: 72rpx;
+  padding: 0 var(--td-space-4);
+  border-radius: 36rpx;
   background: var(--td-surface);
   border: 1rpx solid var(--td-border);
+  box-sizing: border-box;
 }
 
 .textbook-desk__switch-label {
@@ -229,8 +232,8 @@ page {
 
 .textbook-desk__reader-btn-primary {
   width: 100%;
-  min-height: 76rpx;
-  height: 76rpx;
+  min-height: 80rpx;
+  height: 80rpx;
   margin: 0;
   display: flex;
   align-items: center;
@@ -249,8 +252,8 @@ page {
 
 .textbook-desk__reader-btn-subtle {
   width: 100%;
-  min-height: 72rpx;
-  height: 72rpx;
+  min-height: 80rpx;
+  height: 80rpx;
   margin: 0;
   display: flex;
   align-items: center;

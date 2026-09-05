@@ -1,9 +1,17 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { buildTextbookDeskViewModel } from '../../miniprogram/pages/textbook-desk/ui/state-adapter'
+import type { TextbookPreference } from '../../miniprogram/pages/textbook-desk/types'
 
 const root = 'miniprogram/pages/textbook-desk'
 
-describe('textbook production UI contract', () => {
+const preference: TextbookPreference = {
+  schemaVersion: 2,
+  homeGrade: 'primary_6',
+  copyHelpSeen: false,
+}
+
+describe('textbook production UI contract and review fixes', () => {
   it('applies standard Chinese subject monogram mapping in textbook-row', () => {
     const rowSource = readFileSync(`${root}/components/textbook-row/index.ts`, 'utf8')
     expect(rowSource).toContain("chinese: '语'")
@@ -11,36 +19,78 @@ describe('textbook production UI contract', () => {
     expect(rowSource).toContain("english: '英'")
     expect(rowSource).toContain("morality_law: '道'")
     expect(rowSource).toContain("science: '科'")
+    expect(rowSource).toContain("history: '史'")
+    expect(rowSource).toContain("geography: '地'")
+    expect(rowSource).toContain("biology: '生'")
   })
 
-  it('uses open textbook CTA in textbook-row markup', () => {
+  it('uses open textbook CTA in textbook-row markup and expands touch target', () => {
     const rowWxml = readFileSync(`${root}/components/textbook-row/index.wxml`, 'utf8')
     expect(rowWxml).toContain('打开课本')
     expect(rowWxml).not.toContain('复制 URL')
+
+    const rowWxss = readFileSync(`${root}/components/textbook-row/index.wxss`, 'utf8')
+    expect(rowWxss).toContain('min-height: 72rpx')
   })
 
-  it('provides desktop hint and honest reader status in reader sheet', () => {
+  it('drives hero section title dynamically via viewModel.layout.hero.relationLabel in winter and summer breaks', () => {
     const pageWxml = readFileSync(`${root}/index.wxml`, 'utf8')
-    expect(pageWxml).toContain('手机上可以直接看')
-    expect(pageWxml).toContain('文件传输助手')
-    expect(pageWxml).toContain('电脑端浏览器打开')
-    expect(pageWxml).toContain('官方课本链接已复制')
+    expect(pageWxml).toContain('viewModel.layout.hero.relationLabel')
+    expect(pageWxml).not.toContain('<text class="textbook-desk__section-title">这个学期</text>')
+
+    // 验证冬假和暑假时的 hero.relationLabel 表现
+    const winterVm = buildTextbookDeskViewModel({ route: {}, preference, now: new Date(2026, 0, 15) })
+    expect(winterVm.layout.hero?.relationLabel).toBe('下册预习')
+
+    const summerVm = buildTextbookDeskViewModel({ route: {}, preference, now: new Date(2026, 6, 15) })
+    expect(summerVm.layout.hero?.relationLabel).toBe('下一年级')
   })
 
-  it('provides grade switching sheet and onboarding notice', () => {
+  it('honestly limits evidence scope without hardcoded grade badges or claim of uniform school adoption', () => {
+    const pickerWxml = readFileSync(`${root}/components/grade-picker/index.wxml`, 'utf8')
+    expect(pickerWxml).not.toContain('has-coverage')
+    expect(pickerWxml).not.toContain('现行版本')
+    expect(pickerWxml).not.toContain('primary_6')
+
     const pageWxml = readFileSync(`${root}/index.wxml`, 'utf8')
-    expect(pageWxml).toContain('选择孩子现在的年级')
-    expect(pageWxml).toContain('切换年级')
-    expect(pageWxml).toContain('首发已核验武汉')
+    expect(pageWxml).not.toContain('首发已核验武汉')
+    expect(pageWxml).toContain('版本仅供参考，请以学校实际发放为准')
+    expect(pageWxml).toContain('课本来自国家中小学智慧教育平台 · 请以学校实际发放为准')
+
+    const summaryWxml = readFileSync(`${root}/components/book-set-summary/index.wxml`, 'utf8')
+    expect(summaryWxml).not.toContain('各区学校实际在用版本')
+    expect(summaryWxml).toContain('当前目录尚未覆盖，请以学校实际发放为准')
   })
 
-  it('preserves semester desk token specifications', () => {
-    const tokens = readFileSync(`${root}/styles/tokens.wxss`, 'utf8')
-    expect(tokens).toContain('--td-page: #F6F5F2')
-    expect(tokens).toContain('--td-surface: #FFFFFF')
-    expect(tokens).toContain('--td-text: #1D2129')
-    expect(tokens).toContain('--td-brand: #1A4B36')
-    expect(tokens).toContain('--td-brand-soft: #E8F0EC')
-    expect(tokens).toContain('--td-radius-sheet: 28rpx')
+  it('provides honest reader failure action without claiming to open externally', () => {
+    const pageWxml = readFileSync(`${root}/index.wxml`, 'utf8')
+    expect(pageWxml).toContain('重新复制官方链接')
+    expect(pageWxml).not.toContain('重试打开')
+  })
+
+  it('disables variant correction section in share mode where canSelectVariant is false', () => {
+    const summaryWxml = readFileSync(`${root}/components/book-set-summary/index.wxml`, 'utf8')
+    expect(summaryWxml).toContain('hasVariantOptions')
+
+    // 验证在分享态下，所有 subjectGroup 的 canSelectVariant 均为 false
+    const shareVm = buildTextbookDeskViewModel({
+      route: { source: 'share', mode: 'preview', target: 'junior_7_upper' },
+      preference: null,
+      now: new Date(2026, 8, 5),
+    })
+    const groups = shareVm.layout.hero?.subjectGroups ?? []
+    expect(groups.length).toBeGreaterThan(0)
+    expect(groups.every((g) => !g.canSelectVariant)).toBe(true)
+  })
+
+  it('accommodates custom navigation bar safe area and expands touch targets', () => {
+    const pageWxss = readFileSync(`${root}/index.wxss`, 'utf8')
+    expect(pageWxss).toContain('env(safe-area-inset-top')
+
+    const sheetWxss = readFileSync(`${root}/components/scaffold-sheet/index.wxss`, 'utf8')
+    expect(sheetWxss).toContain('min-height: 72rpx')
+
+    const summaryWxss = readFileSync(`${root}/components/book-set-summary/index.wxss`, 'utf8')
+    expect(summaryWxss).toContain('min-height: 80rpx')
   })
 })

@@ -2,12 +2,10 @@
   <button
     wx:for="{{options}}"
     wx:key="id"
-    class="grade-picker__option {{selected === item.id ? 'is-selected' : ''}} {{item.id === 'primary_6' || item.id === 'junior_7' ? 'has-coverage' : ''}}"
+    class="grade-picker__option {{selected === item.id ? 'is-selected' : ''}}"
     data-grade-id="{{item.id}}"
     bindtap="onSelect"
   >
     <text class="grade-picker__label">{{item.label}}</text>
-    <text wx:if="{{item.id === 'primary_6' || item.id === 'junior_7'}}" class="grade-picker__tag">现行版本</text>
-    <text wx:else class="grade-picker__tag grade-picker__tag--pending">整理中</text>
   </button>
 </view>
