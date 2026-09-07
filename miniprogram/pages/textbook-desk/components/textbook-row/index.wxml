@@ -1,23 +1,26 @@
 <view class="textbook-row" hover-class="textbook-row--hover" bindtap="onCopy">
   <!-- 书签式单字身份锚点 -->
-  <view class="textbook-row__monogram" aria-hidden="true">{{monogram}}</view>
+  <view class="textbook-row__monogram" aria-hidden="true">{{book.monogram}}</view>
 
   <!-- 主要信息区 (两层结构，拥有最大宽度) -->
   <view class="textbook-row__content">
     <!-- 第一层：科目名称与轻量标签 -->
     <view class="textbook-row__title-line">
-      <text class="textbook-row__subject">{{subjectName}}</text>
-      <text wx:if="{{editionTag}}" class="textbook-row__tag">{{editionTag}}</text>
+      <text class="textbook-row__subject">{{book.subjectName}}</text>
+      <text wx:if="{{book.editionTag}}" class="textbook-row__tag">{{book.editionTag}}</text>
     </view>
     <!-- 第二层：出版社与版本 -->
-    <text class="textbook-row__meta">{{publisherLine}}</text>
+    <text class="textbook-row__meta">{{book.publisherLine}}</text>
     <!-- 英语等科目细化说明（如主编/起点） -->
-    <text wx:if="{{subMetaLine}}" class="textbook-row__sub-meta">{{subMetaLine}}</text>
+    <text wx:if="{{book.subMetaLine}}" class="textbook-row__sub-meta">{{book.subMetaLine}}</text>
   </view>
 
   <!-- 右侧轻量动作 -->
-  <view class="textbook-row__action" aria-label="打开课本：{{subjectName}}">
+  <view class="textbook-row__tools">
+  <view class="textbook-row__action" aria-label="打开课本：{{book.subjectName}}">
     <text class="textbook-row__cta-text">打开</text>
     <text class="textbook-row__cta-arrow">→</text>
+  </view>
+  <button wx:if="{{book.canFavorite}}" class="textbook-row__favorite {{book.favorite ? 'is-favorite' : ''}}" catchtap="onFavorite" aria-label="{{book.favorite ? '取消常用' : '设为常用'}}{{book.subjectName}}">{{book.favorite ? '★' : '☆'}}</button>
   </view>
 </view>

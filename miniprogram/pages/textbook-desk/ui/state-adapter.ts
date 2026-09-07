@@ -1,7 +1,9 @@
 import { getProduct, TEXTBOOK_DESK_PRODUCT_ID } from '../../../config/products'
 import type { ProductRouteOptions, ProductSource } from '../../../platform/product-routing'
 import { buildSemesterDeskRecommendations, resolveAcademicPhase, type AcademicPhase } from '../academic-phase'
-import { getBooksForTarget } from '../catalog'
+import { getBooksForTarget, textbookCatalog } from '../catalog'
+import { emptyExperience, type TextbookExperience } from '../experience-storage'
+import { bookPresentation, subjectName } from './book-presentation'
 import { resolveWuhanSelection, wuhanProfile, type RegionSuggestionState } from '../wuhan-profile'
 import { parseTextbookShareState } from '../share'
 import { getTextbookTarget } from '../targets'
@@ -36,7 +38,7 @@ export interface TextbookGradeOptionViewModel {
   label: string
 }
 
-export interface TextbookRowViewModel {
+export interface TextbookRowViewModel extends ReturnType<typeof bookPresentation> {
   id: string
   title: string
   subject: TextbookSubjectId
@@ -48,6 +50,8 @@ export interface TextbookRowViewModel {
   readerAction: { kind: 'copy_official_url'; bookId: string; label: string }
   mayRequireLogin: true
   requiresExternalBrowser: true
+  favorite: boolean
+  canFavorite: boolean
 }
 export interface TextbookSubjectGroupViewModel {
   subject: TextbookSubjectId
@@ -83,6 +87,12 @@ export interface TextbookShareViewModel {
 }
 
 export interface TextbookDeskViewModel {
+  deskHint: string
+  personal: {
+    favorites: TextbookShortcut[]
+    recent: TextbookShortcut[]
+    versions: TextbookSubjectGroupViewModel[]
+  }
   productName: string
   screen: 'first_setup' | 'semester_desk'
   user: {
@@ -107,6 +117,13 @@ export interface BuildTextbookDeskViewModelOptions {
   route: ProductRouteOptions
   preference: TextbookPreference | null
   now: Date
+  experience?: TextbookExperience
+}
+
+export interface TextbookShortcut extends TextbookRowViewModel {
+  target: TextbookTargetId
+  contextLabel: string
+  timeLabel: string
 }
 
 export const textbookGradeOptions: readonly TextbookGradeOptionViewModel[] = TEXTBOOK_GRADE_IDS.map((id) => ({
@@ -114,14 +131,12 @@ export const textbookGradeOptions: readonly TextbookGradeOptionViewModel[] = TEX
   label: gradeLabels[id],
 }))
 
-const subjectLabels: Partial<Record<TextbookSubjectId, string>> = { chinese: '语文', mathematics: '数学', english: '英语', morality_law: '道德与法治', history: '历史', geography: '地理', biology: '生物学', science: '科学', physics: '物理', chemistry: '化学' }
 const selectionLabels: Record<RegionSuggestionState, string> = {
   suggested: '武汉优先版本，请以学校发书为准', pending: '版本待核对，确认实体教材后可选择', unavailable: '推荐版本暂未整理',
   unconfigured: '该年级版本待整理', expired: '地区版本需要重新核对', user_selected: '使用你选择的版本', override_unavailable: '你选择的版本本册暂未整理，请核对后更换',
 }
 function rowViewModel(book: TextbookRecord, state: TextbookRowViewModel['regionSuggestionState']): TextbookRowViewModel {
-  return { id: book.id, title: book.title, subject: book.subject, variantId: book.variant.id, publisherLabel: book.publisher,
-    editionLabel: book.variant.label === '外研社版（主编：刘兆义）' ? 'Join In · 刘兆义主编（三年级起点）' : book.variant.label,
+  return { ...bookPresentation(book), favorite: false, canFavorite: false, id: book.id, title: book.title, subject: book.subject, variantId: book.variant.id, publisherLabel: book.publisher,
     sourceLabel: '国家中小学智慧教育平台', regionSuggestionState: state,
     readerAction: { kind: 'copy_official_url', bookId: book.id, label: '前往国家平台阅读' }, mayRequireLogin: true, requiresExternalBrowser: true }
 }
@@ -132,7 +147,7 @@ function toBookSet(recommendation: TextbookRecommendation, preference: TextbookP
   const subjectGroups = subjects.map((subject): TextbookSubjectGroupViewModel => {
     const options = candidates.filter((book) => book.subject === subject)
     const selection = resolveWuhanSelection(target.grade, subject, options, preference, date)
-    return { subject, label: subjectLabels[subject] ?? subject, state: selection.state, statusLabel: selectionLabels[selection.state],
+    return { subject, label: subjectName(subject), state: selection.state, statusLabel: selectionLabels[selection.state],
       selectedBookId: selection.book?.id ?? null, books: options.map((book) => rowViewModel(book, book.id === selection.book?.id || selection.state === 'pending' ? selection.state : 'alternative')), canSelectVariant: preference !== null }
   })
   const books = subjectGroups.flatMap((group) => group.books.filter((book) => book.id === group.selectedBookId))
@@ -164,6 +179,8 @@ function shareBookSet(mode: TextbookViewMode, targetId: TextbookTargetId, date: 
 
 function emptyViewModel(source: ProductSource): TextbookDeskViewModel {
   return {
+    deskHint: '',
+    personal: { favorites: [], recent: [], versions: [] },
     productName,
     screen: 'first_setup',
     user: { hasHomeGrade: false },
@@ -178,7 +195,7 @@ function emptyViewModel(source: ProductSource): TextbookDeskViewModel {
   }
 }
 
-export function buildTextbookDeskViewModel(options: BuildTextbookDeskViewModelOptions): TextbookDeskViewModel {
+function buildBaseViewModel(options: BuildTextbookDeskViewModelOptions): TextbookDeskViewModel {
   const date = `${options.now.getFullYear()}-${String(options.now.getMonth() + 1).padStart(2, '0')}-${String(options.now.getDate()).padStart(2, '0')}`
   const shared = parseTextbookShareState(options.route)
   if (shared) {
@@ -214,6 +231,8 @@ export function buildTextbookDeskViewModel(options: BuildTextbookDeskViewModelOp
   const nextGrade = sets.find((set) => set.kind === 'next_grade') ?? null
 
   return {
+    deskHint: '',
+    personal: { favorites: [], recent: [], versions: [] },
     productName,
     screen: 'semester_desk',
     user: { hasHomeGrade: true, homeGrade: options.preference.homeGrade },
@@ -230,4 +249,46 @@ export function buildTextbookDeskViewModel(options: BuildTextbookDeskViewModelOp
     },
     share: { kind: 'normal', source, showPreviewSocialHint: false },
   }
+}
+
+function openedTime(timestamp: number, now: Date): string {
+  const date = new Date(timestamp)
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  if (timestamp >= midnight && timestamp <= now.getTime()) return `今天 ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime()
+  if (timestamp >= yesterday && timestamp < midnight) return '昨天'
+  return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`
+}
+
+export function buildTextbookDeskViewModel(options: BuildTextbookDeskViewModelOptions): TextbookDeskViewModel {
+  const vm = buildBaseViewModel(options)
+  if (vm.share.kind !== 'normal' || !vm.user.hasHomeGrade) return vm
+  const experience = options.experience ?? emptyExperience()
+  const sets = [...new Set([vm.current, vm.nextTerm, vm.nextGrade, vm.layout.hero, ...vm.layout.secondary, ...vm.layout.history])].filter((s): s is TextbookBookSetViewModel => s !== null)
+  for (const set of sets) for (const group of set.subjectGroups) for (const book of group.books) {
+    book.favorite = experience.favorites.includes(book.id)
+    book.canFavorite = true
+  }
+  const shortcut = (id: string, timestamp?: number): TextbookShortcut | null => {
+    const book = textbookCatalog.find(b => b.id === id)
+    if (!book) return null
+    return { ...rowViewModel(book, 'alternative'), favorite: experience.favorites.includes(id), canFavorite: true,
+      target: `${book.grade}_${book.term}`, contextLabel: `${gradeLabels[book.grade]}${book.term === 'upper' ? '上册' : '下册'}`,
+      timeLabel: timestamp === undefined ? '' : openedTime(timestamp, options.now) }
+  }
+  vm.personal.favorites = experience.favorites.flatMap(id => {
+    const row = shortcut(id)
+    return row && row.target === vm.current?.key ? [row] : []
+  })
+  vm.personal.recent = experience.recentlyOpened.flatMap(r => {
+    const row = shortcut(r.bookId, r.lastOpenedAt)
+    return row ? [row] : []
+  }).slice(0, 5)
+  vm.personal.versions = (vm.current?.subjectGroups ?? []).map(g => ({ ...g,
+    statusLabel: g.state === 'user_selected' ? '已按你的选择' : g.selectedBookId ? '推荐版本' : '需要确认',
+  }))
+  vm.deskHint = vm.academicPhase === 'winter_break' ? '下册已经替你放好了，按自己的节奏预习。'
+    : vm.academicPhase === 'summer_break' ? (vm.nextGrade ? `${vm.nextGrade.title}已备好，当前年级仍由你确认。` : '本学年的课本还在，随时回来翻一翻。')
+      : vm.academicPhase === 'lower_term' ? '新一页，从这个学期的课本开始。' : '这个学期常用的课本，都放在这里。'
+  return vm
 }

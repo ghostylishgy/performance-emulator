@@ -16,6 +16,9 @@ Component({
     hasVariantOptions: false,
   },
   methods: {
+    onFavorite(this: any, event: any) {
+      this.triggerEvent('favorite', event.detail)
+    },
     expandVariants(this: any) {
       this.setData({ isVariantExpanded: true })
     },

@@ -12,6 +12,8 @@ import {
   resolveTextbookPageState,
   setTextbookHomeGrade,
   shareTextbookBookSet,
+  resolveReadableBookSet,
+  toggleFavoriteForView,
 } from './ui/actions'
 import type { TextbookBookSetViewModel, TextbookDeskViewModel } from './ui/state-adapter'
 
@@ -71,6 +73,7 @@ let activeRoute: ProductRouteOptions = {}
 let activePreference: TextbookPreference | null = null
 let activeViewModel: TextbookDeskViewModel | null = null
 let activeShareSet: TextbookBookSetViewModel | null = null
+let readerRequest = 0
 
 function allBookSets(viewModel: TextbookDeskViewModel): readonly TextbookBookSetViewModel[] {
   const sets = [viewModel.layout.hero, ...viewModel.layout.secondary, ...viewModel.layout.history]
@@ -97,6 +100,8 @@ Page({
     readerBookId: '',
     readerTarget: '',
     gradeSheetOpen: false,
+    versionsSheetOpen: false,
+    versionSubject: '',
   },
   onLoad(options: ProductRouteOptions) {
     activeRoute = options
@@ -127,9 +132,39 @@ Page({
     }
   },
   onShow() {
-    if (this.data.ready) rememberActiveProduct(TEXTBOOK_DESK_PRODUCT_ID)
+    if (this.data.ready) {
+      this.refreshPersonalView()
+      rememberActiveProduct(TEXTBOOK_DESK_PRODUCT_ID)
+    }
+  },
+  refreshPersonalView() {
+    if (!activeViewModel) return
+    activeViewModel = resolveTextbookPageState(activeRoute, activePreference, new Date())
+    activeShareSet = findBookSet(activeViewModel, activeShareSet?.key) ?? activeViewModel.layout.hero
+    this.setData({ viewModel: activeViewModel })
+  },
+  onFavorite(event: { detail: { bookId?: unknown } }) {
+    if (!activeViewModel) return
+    const status = toggleFavoriteForView(event.detail.bookId, activeViewModel)
+    if (status === 'saved') this.refreshPersonalView()
+    else wx.showToast({ title: status === 'limit' ? '最多设为常用5本，请先取消一本' : '常用状态未能保存', icon: 'none' })
+  },
+  onOpenShortcut(event: { currentTarget: { dataset: { bookId?: unknown; target?: unknown } } }) {
+    this.onCopyBook({ detail: event.currentTarget.dataset })
+  },
+  onOpenVersions() {
+    if (!activeViewModel?.user.hasHomeGrade || activeViewModel.share.kind !== 'normal') return
+    this.setData({ versionsSheetOpen: true, gradeSheetOpen: false, versionSubject: '' })
+  },
+  onCloseVersions() { this.setData({ versionsSheetOpen: false, versionSubject: '' }) },
+  onVersionSubject(event: { currentTarget: { dataset: { subject: string } } }) {
+    this.setData({ versionSubject: event.currentTarget.dataset.subject })
+  },
+  onMyVersionSelect(event: { currentTarget: { dataset: { target: string; subject: TextbookSubjectId; variantId: string } } }) {
+    this.onVariantSelect({ detail: event.currentTarget.dataset })
   },
   onUnload() {
+    readerRequest++
     activeRoute = {}
     activePreference = null
     activeViewModel = null
@@ -152,20 +187,24 @@ Page({
       return
     }
     activePreference = nextPreference
+    readerRequest++
     activeRoute = { source: 'normal' }
     const viewModel = resolveTextbookPageState(activeRoute, activePreference, new Date())
     activeViewModel = viewModel
     activeShareSet = viewModel.layout.hero
-    this.setData({ viewModel, currentGradeLabel: resolveGradeLabel(viewModel) })
+    this.setData({ viewModel, currentGradeLabel: resolveGradeLabel(viewModel), reader: null, versionsSheetOpen: false })
     if (viewModel.layout.hero) openTextbookBookSet(viewModel.layout.hero, viewModel)
   },
   onCopyBook(event: { detail: { bookId?: unknown; target?: unknown } }) {
     if (!activeViewModel || typeof event.detail.bookId !== 'string') return
-    const set = findBookSet(activeViewModel, event.detail.target)
+    const set = resolveReadableBookSet(activeViewModel, event.detail.bookId, event.detail.target)
     if (!set) return
+    const request = ++readerRequest
     this.setData({ readerBookId: event.detail.bookId, readerTarget: set.target.id })
     void openTextbookReader(event.detail.bookId, set, activeViewModel).then((reader) => {
+      if (request !== readerRequest) return
       this.setData({ reader })
+      this.refreshPersonalView()
     })
   },
   onReaderRetry() {
@@ -175,6 +214,7 @@ Page({
     this.setData({ reader: textbookReaderState('failure') })
   },
   onReturnToBackpack() {
+    readerRequest++
     this.setData({ reader: null, readerBookId: '', readerTarget: '' })
   },
   onVariantSelect(event: { detail: { target?: unknown; subject?: TextbookSubjectId; variantId?: string } }) {

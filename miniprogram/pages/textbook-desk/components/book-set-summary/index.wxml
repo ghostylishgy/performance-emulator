@@ -14,6 +14,7 @@
       wx:key="id"
       book="{{item}}"
       bind:copy="onCopy"
+      bind:favorite="onFavorite"
     />
   </view>
 

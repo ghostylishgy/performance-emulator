@@ -34,6 +34,26 @@
 
     <share-landing-hint visible="{{viewModel.share.showPreviewSocialHint}}" />
 
+    <view wx:if="{{viewModel.user.hasHomeGrade}}" class="desk-note">
+      <view class="desk-note__paper" aria-hidden="true"><view class="desk-note__bookmark"></view><view class="desk-note__line"></view><view class="desk-note__line desk-note__line--short"></view></view>
+      <view class="desk-note__content">
+        <text class="desk-note__eyebrow">{{viewModel.seasonalLabel}} · 我家的学习案头</text>
+        <text class="desk-note__copy">{{viewModel.deskHint}}</text>
+        <button class="desk-note__versions" bindtap="onOpenVersions">我的教材版本 →</button>
+      </view>
+    </view>
+
+    <view wx:if="{{viewModel.personal.favorites.length}}" class="desk-shortcuts">
+      <text class="desk-shortcuts__label">常用</text>
+      <scroll-view scroll-x class="desk-shortcuts__scroll">
+        <view class="desk-shortcuts__track">
+          <button wx:for="{{viewModel.personal.favorites}}" wx:key="id" class="desk-shortcuts__chip" data-book-id="{{item.id}}" data-target="{{item.target}}" bindtap="onOpenShortcut">
+            <text class="desk-shortcuts__mark">{{item.monogram}}</text><text>{{item.shortcutLabel}}</text>
+          </button>
+        </view>
+      </scroll-view>
+    </view>
+
     <!-- 重点推荐课本集 (Hero) -->
     <view wx:if="{{viewModel.layout.hero}}" class="textbook-desk__hero-section">
       <view class="textbook-desk__section-header">
@@ -44,9 +64,21 @@
         book-set="{{viewModel.layout.hero}}"
         emphasis="hero"
         bind:copy="onCopyBook"
+        bind:favorite="onFavorite"
         bind:selectvariant="onVariantSelect"
         bind:selectshare="onSelectShare"
       />
+    </view>
+
+    <view wx:if="{{viewModel.personal.recent.length}}" class="desk-shortcuts desk-shortcuts--recent">
+      <view class="desk-shortcuts__heading"><text class="desk-shortcuts__label">最近打开</text><text class="desk-shortcuts__hint">记录链接复制，不代表已阅读</text></view>
+      <scroll-view scroll-x class="desk-shortcuts__scroll">
+        <view class="desk-shortcuts__track">
+          <button wx:for="{{viewModel.personal.recent}}" wx:key="id" class="desk-shortcuts__chip desk-shortcuts__chip--recent" data-book-id="{{item.id}}" data-target="{{item.target}}" bindtap="onOpenShortcut">
+            <text>{{item.shortcutLabel}}</text><text class="desk-shortcuts__time">{{item.contextLabel}} · {{item.timeLabel}}</text>
+          </button>
+        </view>
+      </scroll-view>
     </view>
 
     <!-- 次要推荐：下学期预习或准初一预备 (Secondary) -->
@@ -61,6 +93,7 @@
         book-set="{{item}}"
         emphasis="secondary"
         bind:copy="onCopyBook"
+        bind:favorite="onFavorite"
         bind:selectvariant="onVariantSelect"
         bind:selectshare="onSelectShare"
       />
@@ -77,6 +110,7 @@
         book-set="{{item}}"
         emphasis="history"
         bind:copy="onCopyBook"
+        bind:favorite="onFavorite"
         bind:selectvariant="onVariantSelect"
         bind:selectshare="onSelectShare"
       />
@@ -147,12 +181,28 @@
   </scaffold-sheet>
 
   <!-- 切换年级 Sheet -->
+  <scaffold-sheet open="{{versionsSheetOpen}}" title="我的教材版本" bind:close="onCloseVersions">
+    <text class="desk-versions__intro">{{currentGradeLabel}} · 版本以学校实际发放为准</text>
+    <view wx:for="{{viewModel.personal.versions}}" wx:key="subject" wx:for-item="group" class="desk-versions__group">
+      <view class="desk-versions__heading"><text class="desk-versions__subject">{{group.label}}</text><text class="desk-versions__status">{{group.statusLabel}}</text></view>
+      <block wx:for="{{group.books}}" wx:key="id" wx:for-item="book">
+        <text wx:if="{{book.id === group.selectedBookId}}" class="desk-versions__edition">{{book.editionLabel}} · {{book.publisherLabel}}</text>
+      </block>
+      <button wx:if="{{group.books.length}}" class="desk-note__versions" data-subject="{{group.subject}}" bindtap="onVersionSubject">校对这个科目 →</button>
+      <text wx:else class="desk-versions__edition">此册没有可选候选，请以学校发书为准。</text>
+      <view wx:if="{{versionSubject === group.subject}}" class="desk-versions__options">
+        <button wx:for="{{group.books}}" wx:key="id" class="desk-versions__option" data-target="{{viewModel.current.key}}" data-subject="{{group.subject}}" data-variant-id="{{item.variantId}}" bindtap="onMyVersionSelect">{{item.editionLabel}} · {{item.publisherLabel}}</button>
+      </view>
+    </view>
+  </scaffold-sheet>
+
   <scaffold-sheet
     open="{{gradeSheetOpen}}"
     title="选择孩子年级"
     bind:close="onCloseGradeSheet"
   >
     <view class="textbook-desk__grade-sheet-body">
+      <button wx:if="{{viewModel.user.hasHomeGrade}}" class="desk-note__versions" bindtap="onOpenVersions">我的教材版本 →</button>
       <grade-picker
         options="{{viewModel.gradeOptions}}"
         selected="{{viewModel.user.homeGrade}}"

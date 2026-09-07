@@ -12,8 +12,10 @@ const preference: TextbookPreference = {
 }
 
 describe('textbook production UI contract and visual rework', () => {
-  it('applies standard Chinese subject monogram mapping in textbook-row', () => {
-    const rowSource = readFileSync(`${root}/components/textbook-row/index.ts`, 'utf8')
+  it('centralizes subject monograms in the presentation adapter, not components', () => {
+    const rowSource = readFileSync(`${root}/ui/book-presentation.ts`, 'utf8')
+    const component = readFileSync(`${root}/components/textbook-row/index.ts`, 'utf8')
+    expect(component).not.toMatch(/Join In|刘兆义|subjectNameMap|subjectMonogramMap/)
     expect(rowSource).toContain("chinese: '语'")
     expect(rowSource).toContain("mathematics: '数'")
     expect(rowSource).toContain("english: '英'")
