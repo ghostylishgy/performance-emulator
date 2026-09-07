@@ -1,5 +1,21 @@
 # SECOND BACKPACK UI IMPLEMENTATION HANDOFF
 
+## CURRENT STATE · 2026-09-07
+
+武汉 V1 已扩展为小学一年级至初中九年级，18 个 upper/lower target 均有可用书包。正式“学期案头”UI 已实现，不再是等待制作的 Scaffold。SmartEdu 官方公开 JSON 在构建期刷新，运行时仅使用静态 127 条候选；无后台、登录模拟、PDF 或 Preview Reader。
+
+新增年级的体系建议采用 unconfirmed/product-evidence；小学科学（除六上外）、初中物理/化学待家长校对。科学 physical-book/high 证据仍严格只限六年级上册，六下仍 pending。Join In 仅三至六年级；一、二年级无三年级起点英语。九年级人教英语当前上下册 slice 只有上册；不伪造下册，不把全一册转换成上下册。九年级物理教科上下册只作待确认候选，不宣称武汉已经采用。
+
+版本恢复区按 hasCandidates 判断，与 available（已有选中书）分离；expired、override_unavailable 或无默认选择时，只要有候选就可校对。合法分享仍禁止读写接收者教材偏好，需显式设置自己的年级后校对。
+
+Reader 不变：指定教材 → 复制同一本 SmartEdu 官方 detail URL → 外部浏览器指引；copied 不等于阅读或登录成功。新范围的手机端阅读/布局仍需真机验收。
+
+产品切换须在扩容与全量测试通过后独立提交；本阶段尚未切换 registry。
+
+## 历史 Foundation / UI 交付说明
+
+以下保留历史范围与验收记录；其中“六→七”“29 条”“正式 UI 尚未开始”“保持 disabled”等历史状态以 CURRENT STATE 及当前 registry 为准，不是当前 UI 开发任务。
+
 ## 当前交付
 
 产品名称从 registry 的 `textbook_desk.title` 读取；仍为 `enabled=false / featured=false / isDefault=false`。Wuhan-first + SmartEdu-master Foundation 已替换旧 PEP-only 模型，正式 UI 尚未开始。仅做本分包 UI，不改其他产品或默认路由。

@@ -150,9 +150,11 @@ export function ingestSmartedu(records: readonly SourceRecord[], context: Source
 // Launch slice only. Source catalog and Wuhan adoption remain independent.
 export function isLaunchSource(raw: SourceRecord): boolean {
   const tags = raw?.tag_list?.map((tag) => tag.tag_name) ?? []
-  return (tags.includes('六年级') || tags.includes('七年级'))
+  return Object.keys(grades).some((grade) => tags.includes(grade))
     && (tags.includes('小学') || tags.includes('初中'))
     && !tags.some((tag) => /特殊教育|盲校|聋校|培智/.test(tag))
-    && tags.some((tag) => ['语文', '数学', '英语', '道德与法治', '科学', '历史', '地理', '生物学'].includes(tag))
+    && !/五[·•]?四|特殊教育|盲校|聋校|培智/.test(String(raw.title) + tags.join('|'))
+    && tags.some((tag) => ['上册', '下册'].includes(tag))
+    && tags.some((tag) => ['语文', '数学', '英语', '道德与法治', '科学', '历史', '地理', '生物学', '物理', '化学'].includes(tag))
     && tags.some((tag) => ['统编版', '人教版', '外研社版（主编：刘兆义）', '人教版（主编：吴欣）', '人教版（主编：苗兴伟）', '人教版（主编：刘道义）', '教科版', '人教鄂教版'].includes(tag))
 }

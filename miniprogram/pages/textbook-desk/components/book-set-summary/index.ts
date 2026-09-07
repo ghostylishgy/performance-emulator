@@ -1,3 +1,5 @@
+export {}
+
 Component({
   properties: {
     bookSet: {
@@ -14,6 +16,9 @@ Component({
     hasVariantOptions: false,
   },
   methods: {
+    expandVariants(this: any) {
+      this.setData({ isVariantExpanded: true })
+    },
     updateVariantStatus(this: any, bookSet: any) {
       const groups = bookSet?.subjectGroups || []
       const hasVariantOptions = groups.some(

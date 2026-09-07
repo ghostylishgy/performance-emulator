@@ -1,12 +1,17 @@
 {
   "moduleVersion": "1973749793",
-  "checkedAt": "2026-09-05",
-  "snapshotSha256": "140eac6a77de6f9a4b2fd0488e0f0e8d9afe2383b216103c403b8d7ff0ae2b9d",
+  "checkedAt": "2026-09-07",
+  "snapshotSha256": "3c5aa2e4eb9ef1cba75fbbe7e20ac5e18b222953bccfc83b7fe5db768768be52",
   "sourceRecordCount": 3673,
-  "launchInputCount": 32,
-  "canonicalCount": 32,
-  "runtimeCount": 29,
+  "launchInputCount": 143,
+  "canonicalCount": 143,
+  "runtimeCount": 127,
   "anomalies": [
+    {
+      "code": "preview_unusable",
+      "recordId": "33c8d495-9862-4e19-aab9-61d2af08608a",
+      "detail": "Error: Conflicting preview coordinates"
+    },
     {
       "code": "preview_unusable",
       "recordId": "9e2878bf-964d-47fb-85ba-937cf61159a5",
@@ -19,8 +24,78 @@
     },
     {
       "code": "preview_unusable",
+      "recordId": "64e96b25-9c23-498a-91da-c63e1ef531c7",
+      "detail": "Error: Conflicting preview coordinates"
+    },
+    {
+      "code": "preview_unusable",
+      "recordId": "e231dd57-90b2-49c3-a82f-a44a72f8e330",
+      "detail": "Error: Conflicting preview coordinates"
+    },
+    {
+      "code": "preview_unusable",
+      "recordId": "4fefad7e-ded1-4b6e-8798-4c53f7d18fd3",
+      "detail": "Error: Unrecognized preview coordinate"
+    },
+    {
+      "code": "preview_unusable",
+      "recordId": "3908f76e-f017-4002-b675-3007005d3b9a",
+      "detail": "Error: Conflicting preview coordinates"
+    },
+    {
+      "code": "preview_unusable",
+      "recordId": "74252724-0655-41e5-80c0-8d7387eb6fad",
+      "detail": "Error: Conflicting preview coordinates"
+    },
+    {
+      "code": "preview_unusable",
+      "recordId": "5082db8c-82e3-4253-be5a-36a4cc7473a6",
+      "detail": "Error: Unrecognized preview coordinate"
+    },
+    {
+      "code": "preview_unusable",
+      "recordId": "6747ab99-ffe6-4414-a4ba-e8de1e9a6b5f",
+      "detail": "Error: Conflicting preview coordinates"
+    },
+    {
+      "code": "preview_unusable",
+      "recordId": "a27e1141-eb30-4030-a1df-0051cc737afc",
+      "detail": "Error: Conflicting preview coordinates"
+    },
+    {
+      "code": "preview_unusable",
       "recordId": "8b9c7052-add4-4744-ab04-69d6c180d5d9",
       "detail": "Error: Conflicting preview coordinates"
+    },
+    {
+      "code": "preview_unusable",
+      "recordId": "467816b8-e76c-43fc-afc7-91638f97dba8",
+      "detail": "Error: Conflicting preview coordinates"
+    },
+    {
+      "code": "preview_unusable",
+      "recordId": "aa00ab9d-b343-4542-b16d-9c3900b3444b",
+      "detail": "Error: Conflicting preview coordinates"
+    },
+    {
+      "code": "reviewed_resource_selection",
+      "recordId": "compulsory_6_3:primary_4:english:upper:edition_cb54035595ab1e1df06e",
+      "detail": "{\"candidates\":[{\"id\":\"02736c70-9509-438f-8e16-2902feaf5ed8\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"},{\"id\":\"be6e00c8-0068-8453-927f-646f6f753a5a\",\"curriculum\":\"2022\",\"resourceYear\":\"2026\"}],\"decision\":{\"contentId\":\"be6e00c8-0068-8453-927f-646f6f753a5a\",\"reason\":\"2026-09-07 explicit review: Wu Xin edition metadata and 2022 curriculum agree despite PEP title suffix differences. Pin grade 4 upper 2026年度 for this launch as an alternative only.\"}}"
+    },
+    {
+      "code": "reviewed_resource_selection",
+      "recordId": "compulsory_6_3:primary_3:english:lower:edition_cb54035595ab1e1df06e",
+      "detail": "{\"candidates\":[{\"id\":\"10b11234-3b0a-4b3e-b4b4-db3013774529\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"},{\"id\":\"9eb54ff2-1c7b-4441-abff-c44b714a2302\",\"curriculum\":\"2022\",\"resourceYear\":\"2025\"}],\"decision\":{\"contentId\":\"9eb54ff2-1c7b-4441-abff-c44b714a2302\",\"reason\":\"2026-09-07 explicit review: same PEP Wu Xin edition, grade 3 lower and 2022 curriculum. Pin available 2025年度; no 2026 lower candidate. User-selectable alternative only.\"}}"
+    },
+    {
+      "code": "reviewed_resource_selection",
+      "recordId": "compulsory_6_3:primary_3:english:upper:edition_15babe68509693d1838f",
+      "detail": "{\"candidates\":[{\"id\":\"142d5d5c-e3ea-2261-6134-b39199a4e6bc\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"},{\"id\":\"2147a86f-ff8b-dcdb-e1f7-386dd70e66bf\",\"curriculum\":\"2022\",\"resourceYear\":\"2026\"},{\"id\":\"6992d6f3-2f8f-7df1-bd5b-cd18e6a7a149\",\"curriculum\":\"2022\",\"resourceYear\":\"2025\"}],\"decision\":{\"contentId\":\"2147a86f-ff8b-dcdb-e1f7-386dd70e66bf\",\"reason\":\"2026-09-07 explicit review: all three resources identify FLTRP Liu Zhaoyi grade 3 upper and the 2022 curriculum. Pin the 2026年度 resource for the 2026 launch; not evidence of school adoption or content equivalence. Re-review if absent.\"}}"
+    },
+    {
+      "code": "reviewed_resource_selection",
+      "recordId": "compulsory_6_3:primary_3:english:upper:edition_3cf16035fedda1703781",
+      "detail": "{\"candidates\":[{\"id\":\"21dab880-b5f0-b116-1996-9a9e36e4e398\",\"curriculum\":\"2022\",\"resourceYear\":\"2025\"},{\"id\":\"64ddeaff-657a-4662-808b-b9ef2707c899\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"},{\"id\":\"ac983965-a1a1-3393-e994-85c4a5e317b7\",\"curriculum\":\"2022\",\"resourceYear\":\"2026\"}],\"decision\":{\"contentId\":\"ac983965-a1a1-3393-e994-85c4a5e317b7\",\"reason\":\"2026-09-07 explicit review: all three grade 3 upper resources carry the same Miao Xingwei edition and 2022 curriculum, despite the Jingtong title suffix appearing only in 2025. Pin 2026年度 as an alternative, not a Wuhan adoption claim.\"}}"
     },
     {
       "code": "reviewed_resource_selection",
@@ -29,11 +104,317 @@
     },
     {
       "code": "reviewed_resource_selection",
+      "recordId": "compulsory_6_3:primary_4:english:upper:edition_3cf16035fedda1703781",
+      "detail": "{\"candidates\":[{\"id\":\"36d1fc6f-cda4-8ba5-6fb4-424b5381cd05\",\"curriculum\":\"2022\",\"resourceYear\":\"2026\"},{\"id\":\"4648aca1-ef0e-5790-c13d-66b5b4fc06b5\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"}],\"decision\":{\"contentId\":\"36d1fc6f-cda4-8ba5-6fb4-424b5381cd05\",\"reason\":\"2026-09-07 explicit review: same Miao Xingwei edition metadata and 2022 curriculum across grade 4 upper resources; Jingtong title suffix differs. Pin 2026年度 as an explicit alternative resource choice.\"}}"
+    },
+    {
+      "code": "reviewed_resource_selection",
+      "recordId": "compulsory_6_3:primary_3:english:lower:edition_3cf16035fedda1703781",
+      "detail": "{\"candidates\":[{\"id\":\"3bf2b43c-b596-4be5-870d-6f6d811b726f\",\"curriculum\":\"2022\",\"resourceYear\":\"2025\"},{\"id\":\"8f294c09-3fba-4ab3-8cf8-19b6c7d70775\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"}],\"decision\":{\"contentId\":\"3bf2b43c-b596-4be5-870d-6f6d811b726f\",\"reason\":\"2026-09-07 explicit review: same Miao Xingwei edition, grade 3 lower and 2022 curriculum. Pin the available 2025年度 resource; do not invent a 2026 lower volume. Alternative only.\"}}"
+    },
+    {
+      "code": "reviewed_resource_selection",
+      "recordId": "compulsory_6_3:junior_8:english:upper:edition_d399dd144c73d6941e74",
+      "detail": "{\"candidates\":[{\"id\":\"453025ca-58bd-442e-8543-5ef5222d50c6\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"},{\"id\":\"5700edda-c4c1-11ea-29c4-8fe2c1ca7beb\",\"curriculum\":\"2022\",\"resourceYear\":\"2026\"}],\"decision\":{\"contentId\":\"5700edda-c4c1-11ea-29c4-8fe2c1ca7beb\",\"reason\":\"2026-09-07 explicit review: both resources identify PEP grade 8 upper English and the 2022 curriculum. Pin 2026年度 for the current launch; this does not independently verify Wuhan school adoption.\"}}"
+    },
+    {
+      "code": "reviewed_resource_selection",
+      "recordId": "compulsory_6_3:primary_3:english:upper:edition_cb54035595ab1e1df06e",
+      "detail": "{\"candidates\":[{\"id\":\"485d2118-1652-ea90-8da7-5b9eaeb71dc4\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"},{\"id\":\"b3c7d0d5-d148-f4c3-ed2a-ebef1e651fe6\",\"curriculum\":\"2022\",\"resourceYear\":\"2025\"},{\"id\":\"dd6173ba-579a-356e-900c-cb53e152229c\",\"curriculum\":\"2022\",\"resourceYear\":\"2026\"}],\"decision\":{\"contentId\":\"dd6173ba-579a-356e-900c-cb53e152229c\",\"reason\":\"2026-09-07 explicit review: publisher and full Wu Xin edition tags match across three grade 3 upper resources, each claiming the 2022 curriculum; title typography and PEP suffix vary. Pin 2026年度 as a user-selectable alternative, never the Wuhan default.\"}}"
+    },
+    {
+      "code": "reviewed_resource_selection",
+      "recordId": "compulsory_6_3:primary_3:english:lower:edition_15babe68509693d1838f",
+      "detail": "{\"candidates\":[{\"id\":\"4c34b03c-933c-4a67-b211-f5d79fb05001\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"},{\"id\":\"908567fb-3ad3-c299-d075-6129c64f9aa9\",\"curriculum\":\"2022\",\"resourceYear\":\"2025\"}],\"decision\":{\"contentId\":\"908567fb-3ad3-c299-d075-6129c64f9aa9\",\"reason\":\"2026-09-07 explicit review: both resources identify FLTRP Liu Zhaoyi grade 3 lower and the 2022 curriculum. Pin the available 2025年度 resource; no 2026 lower resource is present. Resource selection only, not school adoption.\"}}"
+    },
+    {
+      "code": "reviewed_resource_selection",
       "recordId": "compulsory_6_3:junior_7:english:lower:edition_d399dd144c73d6941e74",
       "detail": "{\"candidates\":[{\"id\":\"5f12c902-f141-4ae2-9dcb-e2c504a7783b\",\"curriculum\":\"2022\",\"resourceYear\":\"2025\"},{\"id\":\"f7a7eb5e-12dc-4c96-a4b8-219ca3bcee19\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"}],\"decision\":{\"contentId\":\"5f12c902-f141-4ae2-9dcb-e2c504a7783b\",\"reason\":\"2026-09-05 reviewed catalog: same PEP edition and explicit 2022 curriculum; choose the available 2025年度 record over 2024年度. Do not invent a 2026 lower-volume resource; re-review when new candidates arrive.\"}}"
+    },
+    {
+      "code": "reviewed_resource_selection",
+      "recordId": "compulsory_6_3:primary_4:english:upper:edition_15babe68509693d1838f",
+      "detail": "{\"candidates\":[{\"id\":\"9d2c353b-1c7f-150b-d59b-9b878d3e8638\",\"curriculum\":\"2022\",\"resourceYear\":\"2026\"},{\"id\":\"cf593196-d7db-8090-2b1a-116a356dfde6\",\"curriculum\":\"2022\",\"resourceYear\":\"2024\"}],\"decision\":{\"contentId\":\"9d2c353b-1c7f-150b-d59b-9b878d3e8638\",\"reason\":\"2026-09-07 explicit review: both resources identify FLTRP Liu Zhaoyi grade 4 upper and the 2022 curriculum. Pin 2026年度 for this launch, preserving the audited alternative in the snapshot. Resource selection only.\"}}"
     }
   ],
   "coverage": [
+    {
+      "target": "primary_1_upper",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_1:chinese:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_1_upper",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_1:morality_law:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_1_upper",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_1:mathematics:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "primary_1_upper",
+      "subject": "science",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "primary_1_lower",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_1:chinese:lower:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_1_lower",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_1:morality_law:lower:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_1_lower",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_1:mathematics:lower:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "primary_1_lower",
+      "subject": "science",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "primary_2_upper",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_2:chinese:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_2_upper",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_2:morality_law:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_2_upper",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_2:mathematics:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "primary_2_upper",
+      "subject": "science",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "primary_2_lower",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_2:chinese:lower:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_2_lower",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_2:morality_law:lower:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_2_lower",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_2:mathematics:lower:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "primary_2_lower",
+      "subject": "science",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "primary_3_upper",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_3:chinese:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_3_upper",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_3:morality_law:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_3_upper",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_3:mathematics:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "primary_3_upper",
+      "subject": "english",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_3:english:upper:edition_15babe68509693d1838f:cs_2022"
+    },
+    {
+      "target": "primary_3_upper",
+      "subject": "science",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "primary_3_lower",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_3:chinese:lower:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_3_lower",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_3:morality_law:lower:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_3_lower",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_3:mathematics:lower:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "primary_3_lower",
+      "subject": "english",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_3:english:lower:edition_15babe68509693d1838f:cs_2022"
+    },
+    {
+      "target": "primary_3_lower",
+      "subject": "science",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "primary_4_upper",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_4:chinese:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_4_upper",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_4:morality_law:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_4_upper",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_4:mathematics:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "primary_4_upper",
+      "subject": "english",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_4:english:upper:edition_15babe68509693d1838f:cs_2022"
+    },
+    {
+      "target": "primary_4_upper",
+      "subject": "science",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "primary_4_lower",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_4:chinese:lower:edition_67f10be7f51a3b6b312d:cs_unspecified"
+    },
+    {
+      "target": "primary_4_lower",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_4:morality_law:lower:edition_67f10be7f51a3b6b312d:cs_unspecified"
+    },
+    {
+      "target": "primary_4_lower",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_4:mathematics:lower:edition_d399dd144c73d6941e74:cs_unspecified"
+    },
+    {
+      "target": "primary_4_lower",
+      "subject": "english",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_4:english:lower:edition_15babe68509693d1838f:cs_2022"
+    },
+    {
+      "target": "primary_4_lower",
+      "subject": "science",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "primary_5_upper",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_5:chinese:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_5_upper",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_5:morality_law:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "primary_5_upper",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_5:mathematics:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "primary_5_upper",
+      "subject": "english",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_5:english:upper:edition_15babe68509693d1838f:cs_2022"
+    },
+    {
+      "target": "primary_5_upper",
+      "subject": "science",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "primary_5_lower",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_5:chinese:lower:edition_67f10be7f51a3b6b312d:cs_unspecified"
+    },
+    {
+      "target": "primary_5_lower",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_5:morality_law:lower:edition_67f10be7f51a3b6b312d:cs_unspecified"
+    },
+    {
+      "target": "primary_5_lower",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_5:mathematics:lower:edition_d399dd144c73d6941e74:cs_unspecified"
+    },
+    {
+      "target": "primary_5_lower",
+      "subject": "english",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:primary_5:english:lower:edition_15babe68509693d1838f:cs_unspecified"
+    },
+    {
+      "target": "primary_5_lower",
+      "subject": "science",
+      "state": "pending",
+      "bookId": null
+    },
     {
       "target": "primary_6_upper",
       "subject": "chinese",
@@ -177,14 +558,236 @@
       "subject": "biology",
       "state": "suggested",
       "bookId": "compulsory_6_3:junior_7:biology:lower:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_8_upper",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:chinese:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "junior_8_upper",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:morality_law:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "junior_8_upper",
+      "subject": "history",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:history:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "junior_8_upper",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:mathematics:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_8_upper",
+      "subject": "english",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:english:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_8_upper",
+      "subject": "geography",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:geography:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_8_upper",
+      "subject": "biology",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:biology:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_8_upper",
+      "subject": "physics",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "junior_8_lower",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:chinese:lower:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "junior_8_lower",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:morality_law:lower:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "junior_8_lower",
+      "subject": "history",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:history:lower:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "junior_8_lower",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:mathematics:lower:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_8_lower",
+      "subject": "english",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:english:lower:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_8_lower",
+      "subject": "geography",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:geography:lower:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_8_lower",
+      "subject": "biology",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_8:biology:lower:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_8_lower",
+      "subject": "physics",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "junior_9_upper",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_9:chinese:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "junior_9_upper",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_9:morality_law:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "junior_9_upper",
+      "subject": "history",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_9:history:upper:edition_67f10be7f51a3b6b312d:cs_2022"
+    },
+    {
+      "target": "junior_9_upper",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_9:mathematics:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_9_upper",
+      "subject": "english",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_9:english:upper:edition_d399dd144c73d6941e74:cs_2022"
+    },
+    {
+      "target": "junior_9_upper",
+      "subject": "physics",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "junior_9_upper",
+      "subject": "chemistry",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "junior_9_lower",
+      "subject": "chinese",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_9:chinese:lower:edition_67f10be7f51a3b6b312d:cs_unspecified"
+    },
+    {
+      "target": "junior_9_lower",
+      "subject": "morality_law",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_9:morality_law:lower:edition_67f10be7f51a3b6b312d:cs_unspecified"
+    },
+    {
+      "target": "junior_9_lower",
+      "subject": "history",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_9:history:lower:edition_67f10be7f51a3b6b312d:cs_unspecified"
+    },
+    {
+      "target": "junior_9_lower",
+      "subject": "mathematics",
+      "state": "suggested",
+      "bookId": "compulsory_6_3:junior_9:mathematics:lower:edition_d399dd144c73d6941e74:cs_unspecified"
+    },
+    {
+      "target": "junior_9_lower",
+      "subject": "physics",
+      "state": "pending",
+      "bookId": null
+    },
+    {
+      "target": "junior_9_lower",
+      "subject": "chemistry",
+      "state": "pending",
+      "bookId": null
     }
   ],
   "previewDiagnostics": [
+    {
+      "contentId": "00af1648-7893-427d-a8e2-ec26cd73da47",
+      "coordinate": {
+        "assetId": "00af1648-7893-427d-a8e2-ec26cd73da47",
+        "timestamp": "1772437175046"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "02736c70-9509-438f-8e16-2902feaf5ed8",
+      "coordinate": {
+        "assetId": "02736c70-9509-438f-8e16-2902feaf5ed8",
+        "timestamp": "1756191650635"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "03d41525-a373-4286-92c3-3f2d7cbe3b79",
+      "coordinate": {
+        "assetId": "03d41525-a373-4286-92c3-3f2d7cbe3b79",
+        "timestamp": "1787023082542"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
     {
       "contentId": "06422d77-21f1-45c3-b409-fa2947eee424",
       "coordinate": {
         "assetId": "06422d77-21f1-45c3-b409-fa2947eee424",
         "timestamp": "1772437268359"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "0d53b423-e9d3-63ae-9a22-0bce900d3b97",
+      "coordinate": {
+        "assetId": "0d53b423-e9d3-63ae-9a22-0bce900d3b97",
+        "timestamp": "1787706860903"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "0f93b83e-b3c2-4a5d-8acd-ea460ab962d4",
+      "coordinate": {
+        "assetId": "0f93b83e-b3c2-4a5d-8acd-ea460ab962d4",
+        "timestamp": "1772437265301"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "10b11234-3b0a-4b3e-b4b4-db3013774529",
+      "coordinate": {
+        "assetId": "10b11234-3b0a-4b3e-b4b4-db3013774529",
+        "timestamp": "1744625046218"
       },
       "status": "metadata-only; production reader disabled"
     },
@@ -202,10 +805,82 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "142d5d5c-e3ea-2261-6134-b39199a4e6bc",
+      "coordinate": {
+        "assetId": "142d5d5c-e3ea-2261-6134-b39199a4e6bc",
+        "timestamp": "1750750413367"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "17edec76-0f9d-451d-a131-8bdc41912684",
+      "coordinate": {
+        "assetId": "17edec76-0f9d-451d-a131-8bdc41912684",
+        "timestamp": "1786433131669"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "18b54350-f833-4b5c-a1b9-ebbf02cf4545",
+      "coordinate": {
+        "assetId": "18b54350-f833-4b5c-a1b9-ebbf02cf4545",
+        "timestamp": "1772441798178"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "1998204c-f017-4f49-9000-0ba0b93d2a4d",
+      "coordinate": {
+        "assetId": "1998204c-f017-4f49-9000-0ba0b93d2a4d",
+        "timestamp": "1772437569761"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "1bdff68f-4558-272a-ef0c-bd2b9558f6a5",
       "coordinate": {
         "assetId": "1bdff68f-4558-272a-ef0c-bd2b9558f6a5",
         "timestamp": "1787125365012"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "1c73b348-e8b6-47d6-84b0-6dbacbe28268",
+      "coordinate": {
+        "assetId": "1c73b348-e8b6-47d6-84b0-6dbacbe28268",
+        "timestamp": "1787022982266"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "1e04e52e-41df-4689-b12a-f3b7315a4243",
+      "coordinate": {
+        "assetId": "1e04e52e-41df-4689-b12a-f3b7315a4243",
+        "timestamp": "1772437269017"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "2147a86f-ff8b-dcdb-e1f7-386dd70e66bf",
+      "coordinate": {
+        "assetId": "2147a86f-ff8b-dcdb-e1f7-386dd70e66bf",
+        "timestamp": "1786426936736"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "21dab880-b5f0-b116-1996-9a9e36e4e398",
+      "coordinate": {
+        "assetId": "21dab880-b5f0-b116-1996-9a9e36e4e398",
+        "timestamp": "1756475802136"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "298c4008-cc8e-4ab4-ba45-a52c346e7a26",
+      "coordinate": {
+        "assetId": "298c4008-cc8e-4ab4-ba45-a52c346e7a26",
+        "timestamp": "1772437270700"
       },
       "status": "metadata-only; production reader disabled"
     },
@@ -218,11 +893,40 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "2ce8f153-7bff-4c97-b6db-9aac414fea19",
+      "coordinate": {
+        "assetId": "2ce8f153-7bff-4c97-b6db-9aac414fea19",
+        "timestamp": "1787022982823"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "2d8172eb-6fda-4c76-bd93-8af135046d9a",
+      "coordinate": {
+        "assetId": "2d8172eb-6fda-4c76-bd93-8af135046d9a",
+        "timestamp": "1772437798842"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "2e3dc199-9c42-486b-bbee-7731bd0ee227",
       "coordinate": {
         "assetId": "2e3dc199-9c42-486b-bbee-7731bd0ee227",
         "timestamp": "1787022985331"
       },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "2e9e59bd-c983-46e2-ad5d-4840ea0a0f5a",
+      "coordinate": {
+        "assetId": "2e9e59bd-c983-46e2-ad5d-4840ea0a0f5a",
+        "timestamp": "1772437271617"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "33c8d495-9862-4e19-aab9-61d2af08608a",
+      "coordinate": null,
       "status": "metadata-only; production reader disabled"
     },
     {
@@ -234,10 +938,76 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "34d65287-2672-d365-e99a-95cbf487de5a",
+      "coordinate": {
+        "assetId": "34d65287-2672-d365-e99a-95cbf487de5a",
+        "timestamp": "1772437552317"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "36d1fc6f-cda4-8ba5-6fb4-424b5381cd05",
+      "coordinate": {
+        "assetId": "36d1fc6f-cda4-8ba5-6fb4-424b5381cd05",
+        "timestamp": "1787125504271"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "3908f76e-f017-4002-b675-3007005d3b9a",
+      "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "3bf2b43c-b596-4be5-870d-6f6d811b726f",
+      "coordinate": {
+        "assetId": "1f96055b-1342-47c6-846c-223a4d7f2aaf",
+        "timestamp": "1771985275843"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "405270eb-9f00-4bba-b0f6-da863340625f",
       "coordinate": {
         "assetId": "405270eb-9f00-4bba-b0f6-da863340625f",
         "timestamp": "1787023040239"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "453025ca-58bd-442e-8543-5ef5222d50c6",
+      "coordinate": {
+        "assetId": "453025ca-58bd-442e-8543-5ef5222d50c6",
+        "timestamp": "1756191701182"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "4648aca1-ef0e-5790-c13d-66b5b4fc06b5",
+      "coordinate": {
+        "assetId": "4648aca1-ef0e-5790-c13d-66b5b4fc06b5",
+        "timestamp": "1756097099367"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "467816b8-e76c-43fc-afc7-91638f97dba8",
+      "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "485d2118-1652-ea90-8da7-5b9eaeb71dc4",
+      "coordinate": {
+        "assetId": "485d2118-1652-ea90-8da7-5b9eaeb71dc4",
+        "timestamp": "1750302011490"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "4c34b03c-933c-4a67-b211-f5d79fb05001",
+      "coordinate": {
+        "assetId": "4c34b03c-933c-4a67-b211-f5d79fb05001",
+        "timestamp": "1750753615330"
       },
       "status": "metadata-only; production reader disabled"
     },
@@ -266,10 +1036,92 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "4e916d49-8495-4606-9a97-672ba6489eb8",
+      "coordinate": {
+        "assetId": "4e916d49-8495-4606-9a97-672ba6489eb8",
+        "timestamp": "1787023057647"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "4f4b95e8-022c-4685-a126-cc3bded02620",
+      "coordinate": {
+        "assetId": "4f4b95e8-022c-4685-a126-cc3bded02620",
+        "timestamp": "1787020645687"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "4f64356a-8df7-4579-9400-e32c9a7f6718",
+      "coordinate": {
+        "assetId": "4f64356a-8df7-4579-9400-e32c9a7f6718",
+        "timestamp": "1787023081439"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "4fefad7e-ded1-4b6e-8798-4c53f7d18fd3",
+      "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "5082db8c-82e3-4253-be5a-36a4cc7473a6",
+      "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "514a37c8-107a-42b4-a4e7-b385debef4f2",
+      "coordinate": {
+        "assetId": "514a37c8-107a-42b4-a4e7-b385debef4f2",
+        "timestamp": "1787020652656"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "53d6315e-5f90-42c4-904f-2d4e95fe99ed",
+      "coordinate": {
+        "assetId": "53d6315e-5f90-42c4-904f-2d4e95fe99ed",
+        "timestamp": "1772437266852"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "540ac93d-67fc-4353-9e49-1ef20d02b5a4",
       "coordinate": {
         "assetId": "540ac93d-67fc-4353-9e49-1ef20d02b5a4",
         "timestamp": "1787023107563"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "5700edda-c4c1-11ea-29c4-8fe2c1ca7beb",
+      "coordinate": {
+        "assetId": "5700edda-c4c1-11ea-29c4-8fe2c1ca7beb",
+        "timestamp": "1787125771023"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "5a29010d-b2f0-4bf0-9e05-e311168cd929",
+      "coordinate": {
+        "assetId": "5a29010d-b2f0-4bf0-9e05-e311168cd929",
+        "timestamp": "1787023040802"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "5a29b928-d6da-4131-a69e-4c54941f7651",
+      "coordinate": {
+        "assetId": "5a29b928-d6da-4131-a69e-4c54941f7651",
+        "timestamp": "1787023083123"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "5cd7e623-5c38-4602-871a-3fba8a551db2",
+      "coordinate": {
+        "assetId": "5cd7e623-5c38-4602-871a-3fba8a551db2",
+        "timestamp": "1787022983961"
       },
       "status": "metadata-only; production reader disabled"
     },
@@ -282,10 +1134,60 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "5f380546-7207-4ac7-b3e0-1f66dc9fd575",
+      "coordinate": {
+        "assetId": "5f380546-7207-4ac7-b3e0-1f66dc9fd575",
+        "timestamp": "1787022989659"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "61a4f9ac-8bc0-437b-bbc2-f2f86d0ae65c",
+      "coordinate": {
+        "assetId": "61a4f9ac-8bc0-437b-bbc2-f2f86d0ae65c",
+        "timestamp": "1787023049106"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "64ddeaff-657a-4662-808b-b9ef2707c899",
+      "coordinate": {
+        "assetId": "64ddeaff-657a-4662-808b-b9ef2707c899",
+        "timestamp": "1750302607838"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "64e96b25-9c23-498a-91da-c63e1ef531c7",
+      "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "654e3d1e-c995-4340-81c5-abd7881d835b",
+      "coordinate": {
+        "assetId": "654e3d1e-c995-4340-81c5-abd7881d835b",
+        "timestamp": "1787023027567"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "6747ab99-ffe6-4414-a4ba-e8de1e9a6b5f",
+      "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "6782eaa6-91c5-4dd7-925e-a8be66aff00e",
       "coordinate": {
         "assetId": "6782eaa6-91c5-4dd7-925e-a8be66aff00e",
         "timestamp": "1787291627435"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "67a740b6-4ebe-4965-82cf-6d0e1772d14b",
+      "coordinate": {
+        "assetId": "67a740b6-4ebe-4965-82cf-6d0e1772d14b",
+        "timestamp": "1772437166593"
       },
       "status": "metadata-only; production reader disabled"
     },
@@ -298,6 +1200,14 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "6992d6f3-2f8f-7df1-bd5b-cd18e6a7a149",
+      "coordinate": {
+        "assetId": "6992d6f3-2f8f-7df1-bd5b-cd18e6a7a149",
+        "timestamp": "1756478270594"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "6b3ec445-9f7b-430c-a246-fc1903ca38b2",
       "coordinate": {
         "assetId": "6b3ec445-9f7b-430c-a246-fc1903ca38b2",
@@ -306,10 +1216,39 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "6bf8ae7e-d987-40b4-8fb3-bbb98fcb50b5",
+      "coordinate": {
+        "assetId": "6bf8ae7e-d987-40b4-8fb3-bbb98fcb50b5",
+        "timestamp": "1772437367206"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "7055a895-2dbd-8b3d-4988-6c357fe5dae1",
+      "coordinate": {
+        "assetId": "7055a895-2dbd-8b3d-4988-6c357fe5dae1",
+        "timestamp": "1787125865626"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "74252724-0655-41e5-80c0-8d7387eb6fad",
+      "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "75de4cf4-9cd3-4e70-8844-cb40ad7c318e",
       "coordinate": {
         "assetId": "75de4cf4-9cd3-4e70-8844-cb40ad7c318e",
         "timestamp": "1772437405934"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "81264e9e-22bc-4289-8389-13b40433b5ba",
+      "coordinate": {
+        "assetId": "81264e9e-22bc-4289-8389-13b40433b5ba",
+        "timestamp": "1787023108645"
       },
       "status": "metadata-only; production reader disabled"
     },
@@ -322,6 +1261,22 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "83339b94-2b33-4a9b-ba0e-026b4fdd4f0e",
+      "coordinate": {
+        "assetId": "83339b94-2b33-4a9b-ba0e-026b4fdd4f0e",
+        "timestamp": "1772437370495"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "837f368e-fd4e-404a-ae3f-342d75bc0227",
+      "coordinate": {
+        "assetId": "837f368e-fd4e-404a-ae3f-342d75bc0227",
+        "timestamp": "1787022983413"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "845136d4-e27b-4e7e-b9a9-00cadf4f9e20",
       "coordinate": {
         "assetId": "845136d4-e27b-4e7e-b9a9-00cadf4f9e20",
@@ -330,10 +1285,42 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "845ceea7-36c6-4db8-b032-998193173585",
+      "coordinate": {
+        "assetId": "845ceea7-36c6-4db8-b032-998193173585",
+        "timestamp": "1772437482687"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "8666a8bd-a0e7-49aa-ba07-bf419ceead24",
+      "coordinate": {
+        "assetId": "8666a8bd-a0e7-49aa-ba07-bf419ceead24",
+        "timestamp": "1772437368975"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "87b8e557-b0b8-4456-ab8d-9d48bbdf302c",
+      "coordinate": {
+        "assetId": "87b8e557-b0b8-4456-ab8d-9d48bbdf302c",
+        "timestamp": "1787022988488"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "89bce7a4-35e0-48a0-a29a-f9b97f14354d",
       "coordinate": {
         "assetId": "89bce7a4-35e0-48a0-a29a-f9b97f14354d",
         "timestamp": "1787020645315"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "8b054c65-f7a3-90a5-d246-9f9f0c4743ac",
+      "coordinate": {
+        "assetId": "8b054c65-f7a3-90a5-d246-9f9f0c4743ac",
+        "timestamp": "1772437554617"
       },
       "status": "metadata-only; production reader disabled"
     },
@@ -351,10 +1338,58 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "8c419b19-b3a9-4dbf-a8b4-546b7d337528",
+      "coordinate": {
+        "assetId": "8c419b19-b3a9-4dbf-a8b4-546b7d337528",
+        "timestamp": "1787023121026"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "8cafb75b-cc59-44b5-ae2f-42892c2413a3",
+      "coordinate": {
+        "assetId": "8cafb75b-cc59-44b5-ae2f-42892c2413a3",
+        "timestamp": "1787023112525"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "8cfc5a2a-425c-4b9a-a97c-e78d4a4c1e3a",
+      "coordinate": {
+        "assetId": "8cfc5a2a-425c-4b9a-a97c-e78d4a4c1e3a",
+        "timestamp": "1787023026468"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "8e107655-5128-451f-84e5-d158725c537b",
+      "coordinate": {
+        "assetId": "8e107655-5128-451f-84e5-d158725c537b",
+        "timestamp": "1772437266029"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "8e650f4c-e616-4699-ac0a-4911b22e2f2e",
       "coordinate": {
         "assetId": "8e650f4c-e616-4699-ac0a-4911b22e2f2e",
         "timestamp": "1772437371296"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "8f294c09-3fba-4ab3-8cf8-19b6c7d70775",
+      "coordinate": {
+        "assetId": "8f294c09-3fba-4ab3-8cf8-19b6c7d70775",
+        "timestamp": "1750313248643"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "8f907d12-14b5-44ba-b042-0ffbc46e085b",
+      "coordinate": {
+        "assetId": "8f907d12-14b5-44ba-b042-0ffbc46e085b",
+        "timestamp": "1772437481149"
       },
       "status": "metadata-only; production reader disabled"
     },
@@ -367,6 +1402,30 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "908567fb-3ad3-c299-d075-6129c64f9aa9",
+      "coordinate": {
+        "assetId": "908567fb-3ad3-c299-d075-6129c64f9aa9",
+        "timestamp": "1772168805231"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "92b96caf-648e-4e33-86b7-8ae0045d6087",
+      "coordinate": {
+        "assetId": "92b96caf-648e-4e33-86b7-8ae0045d6087",
+        "timestamp": "1772437174286"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "937a48c1-de81-4cc6-91b2-617cd859de4b",
+      "coordinate": {
+        "assetId": "937a48c1-de81-4cc6-91b2-617cd859de4b",
+        "timestamp": "1787023108162"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "93aeceec-7684-462b-93d0-4dc12fd4c515",
       "coordinate": {
         "assetId": "93aeceec-7684-462b-93d0-4dc12fd4c515",
@@ -375,8 +1434,85 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "98172dc9-8fba-4da6-9fae-6a3d1166f038",
+      "coordinate": {
+        "assetId": "98172dc9-8fba-4da6-9fae-6a3d1166f038",
+        "timestamp": "1772437267582"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "99186490-5b29-4767-aca5-b6386ec98960",
+      "coordinate": {
+        "assetId": "99186490-5b29-4767-aca5-b6386ec98960",
+        "timestamp": "1737863649837"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "9a2bcf38-3f8e-4835-9466-341207f7d02c",
+      "coordinate": {
+        "assetId": "9a2bcf38-3f8e-4835-9466-341207f7d02c",
+        "timestamp": "1737863651218"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "9a553639-4521-4cce-aa9f-09281b1a653b",
+      "coordinate": {
+        "assetId": "9a553639-4521-4cce-aa9f-09281b1a653b",
+        "timestamp": "1772437797319"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "9d2c353b-1c7f-150b-d59b-9b878d3e8638",
+      "coordinate": {
+        "assetId": "9d2c353b-1c7f-150b-d59b-9b878d3e8638",
+        "timestamp": "1786427249828"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "9d7e48c5-1d0c-4bad-99b6-d30f6f6d5d07",
+      "coordinate": {
+        "assetId": "9d7e48c5-1d0c-4bad-99b6-d30f6f6d5d07",
+        "timestamp": "1772437269831"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "9e2878bf-964d-47fb-85ba-937cf61159a5",
       "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "9eb54ff2-1c7b-4441-abff-c44b714a2302",
+      "coordinate": {
+        "assetId": "67432bc9-6583-48f2-9a4e-0ea769fda248",
+        "timestamp": "1771985216880"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "9f1cda77-2dc7-442b-82f1-97243f7ec39d",
+      "coordinate": {
+        "assetId": "9f1cda77-2dc7-442b-82f1-97243f7ec39d",
+        "timestamp": "1787124796455"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "a27e1141-eb30-4030-a1df-0051cc737afc",
+      "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "a45516ee-78ed-46f0-b88b-671174f2a2fe",
+      "coordinate": {
+        "assetId": "a45516ee-78ed-46f0-b88b-671174f2a2fe",
+        "timestamp": "1772437480457"
+      },
       "status": "metadata-only; production reader disabled"
     },
     {
@@ -388,6 +1524,19 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "a8b13ab7-7eef-4dc7-a3c7-8009ba65ce11",
+      "coordinate": {
+        "assetId": "a8b13ab7-7eef-4dc7-a3c7-8009ba65ce11",
+        "timestamp": "1787023080892"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "aa00ab9d-b343-4542-b16d-9c3900b3444b",
+      "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "aa01baf9-e504-49de-bb89-2d195c1ad391",
       "coordinate": {
         "assetId": "aa01baf9-e504-49de-bb89-2d195c1ad391",
@@ -396,10 +1545,178 @@
       "status": "metadata-only; production reader disabled"
     },
     {
+      "contentId": "aabf2e4a-3ceb-4e86-8804-22c10223cc57",
+      "coordinate": {
+        "assetId": "aabf2e4a-3ceb-4e86-8804-22c10223cc57",
+        "timestamp": "1787022984543"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "ab188631-292c-455e-8082-e09a0ab4001c",
+      "coordinate": {
+        "assetId": "ab188631-292c-455e-8082-e09a0ab4001c",
+        "timestamp": "1772437544560"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "ac983965-a1a1-3393-e994-85c4a5e317b7",
+      "coordinate": {
+        "assetId": "ac983965-a1a1-3393-e994-85c4a5e317b7",
+        "timestamp": "1787125484696"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "aec6de38-33d2-417a-bbdb-e39154a046a9",
+      "coordinate": {
+        "assetId": "aec6de38-33d2-417a-bbdb-e39154a046a9",
+        "timestamp": "1772437563306"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "b0d10d30-4837-452d-9221-599f230d237e",
+      "coordinate": {
+        "assetId": "b0d10d30-4837-452d-9221-599f230d237e",
+        "timestamp": "1772437272298"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "b21d337a-5bd5-4753-a515-013eb789656c",
+      "coordinate": {
+        "assetId": "b21d337a-5bd5-4753-a515-013eb789656c",
+        "timestamp": "1772437411374"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "b3c7d0d5-d148-f4c3-ed2a-ebef1e651fe6",
+      "coordinate": {
+        "assetId": "b3c7d0d5-d148-f4c3-ed2a-ebef1e651fe6",
+        "timestamp": "1756475802115"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "b87e153f-a64c-451a-aa6c-6ed9ac7d6821",
+      "coordinate": {
+        "assetId": "b87e153f-a64c-451a-aa6c-6ed9ac7d6821",
+        "timestamp": "1772437264666"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "bdc00134-465d-454b-a541-dcd0cec4d86e",
+      "coordinate": {
+        "assetId": "bdc00134-465d-454b-a541-dcd0cec4d86e",
+        "timestamp": "1787022987193"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "be6e00c8-0068-8453-927f-646f6f753a5a",
+      "coordinate": {
+        "assetId": "be6e00c8-0068-8453-927f-646f6f753a5a",
+        "timestamp": "1787124972912"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "c1897b18-b302-4e8d-9fd4-40915c4b05c2",
+      "coordinate": {
+        "assetId": "c1897b18-b302-4e8d-9fd4-40915c4b05c2",
+        "timestamp": "1772437368178"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "c1becbb7-300c-4ded-9310-f4444788b998",
+      "coordinate": {
+        "assetId": "c1becbb7-300c-4ded-9310-f4444788b998",
+        "timestamp": "1787023049610"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "c3e06fe4-c6b3-49cb-8727-4f8ff69bbfbc",
+      "coordinate": {
+        "assetId": "c3e06fe4-c6b3-49cb-8727-4f8ff69bbfbc",
+        "timestamp": "1787023025887"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "c5180299-d288-46e2-a0df-9f04c94fd922",
+      "coordinate": {
+        "assetId": "c5180299-d288-46e2-a0df-9f04c94fd922",
+        "timestamp": "1772437793467"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
       "contentId": "c6ce4c92-b125-48cb-9b5b-4d336f28f242",
       "coordinate": {
         "assetId": "c6ce4c92-b125-48cb-9b5b-4d336f28f242",
         "timestamp": "1787022990268"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "c8959f5d-8cb6-4624-aebc-df78b612b332",
+      "coordinate": {
+        "assetId": "c8959f5d-8cb6-4624-aebc-df78b612b332",
+        "timestamp": "1787020644899"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "c91cf483-b7ca-4ab5-a9c8-7e64a90158ac",
+      "coordinate": {
+        "assetId": "c91cf483-b7ca-4ab5-a9c8-7e64a90158ac",
+        "timestamp": "1772437411937"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "cf593196-d7db-8090-2b1a-116a356dfde6",
+      "coordinate": {
+        "assetId": "cf593196-d7db-8090-2b1a-116a356dfde6",
+        "timestamp": "1754883357791"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "cfdc0cbb-d23a-4b1d-ab28-a4d59b991dc6",
+      "coordinate": {
+        "assetId": "cfdc0cbb-d23a-4b1d-ab28-a4d59b991dc6",
+        "timestamp": "1787022987818"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "d0b4fc66-7de6-4e81-b965-7cc6f34a48be",
+      "coordinate": {
+        "assetId": "d0b4fc66-7de6-4e81-b965-7cc6f34a48be",
+        "timestamp": "1787022989082"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "d0d6252f-2233-4f66-9ac9-440638d56fec",
+      "coordinate": {
+        "assetId": "d0d6252f-2233-4f66-9ac9-440638d56fec",
+        "timestamp": "1787023028106"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "d1e7490c-c9e3-42cc-8235-858af14b4a20",
+      "coordinate": {
+        "assetId": "d1e7490c-c9e3-42cc-8235-858af14b4a20",
+        "timestamp": "1772437165821"
       },
       "status": "metadata-only; production reader disabled"
     },
@@ -416,6 +1733,99 @@
       "coordinate": {
         "assetId": "d8309204-6817-4c4f-9e23-6b410a5f55db",
         "timestamp": "1786433021737"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "db713444-7126-4f63-ae46-026c63a7dc9e",
+      "coordinate": {
+        "assetId": "db713444-7126-4f63-ae46-026c63a7dc9e",
+        "timestamp": "1787023112010"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "dc128ba8-658e-4b17-bdc9-f1de1b81d211",
+      "coordinate": {
+        "assetId": "dc128ba8-658e-4b17-bdc9-f1de1b81d211",
+        "timestamp": "1787815538952"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "dd6173ba-579a-356e-900c-cb53e152229c",
+      "coordinate": {
+        "assetId": "dd6173ba-579a-356e-900c-cb53e152229c",
+        "timestamp": "1787124944504"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "de850b37-08a3-40d5-8aa7-7791f08179e0",
+      "coordinate": {
+        "assetId": "de850b37-08a3-40d5-8aa7-7791f08179e0",
+        "timestamp": "1787020645158"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "e231dd57-90b2-49c3-a82f-a44a72f8e330",
+      "coordinate": null,
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "e46d4ba6-c572-4fb0-b77d-d8b0e9d5a026",
+      "coordinate": {
+        "assetId": "e46d4ba6-c572-4fb0-b77d-d8b0e9d5a026",
+        "timestamp": "1787815310472"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "e5618f17-c06e-4c4c-944e-0ee8ced25391",
+      "coordinate": {
+        "assetId": "e5618f17-c06e-4c4c-944e-0ee8ced25391",
+        "timestamp": "1787023118010"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "e91a6f80-2a9a-4452-a47e-b9ec164156ff",
+      "coordinate": {
+        "assetId": "e91a6f80-2a9a-4452-a47e-b9ec164156ff",
+        "timestamp": "1772437545298"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "ea0ee632-314b-40a2-8a58-b745cbfa7960",
+      "coordinate": {
+        "assetId": "df67a779-8b54-4d3f-b437-9224c2be1862",
+        "timestamp": "1771985325108"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "f02521c3-69db-4125-ab18-16e2232863ea",
+      "coordinate": {
+        "assetId": "f02521c3-69db-4125-ab18-16e2232863ea",
+        "timestamp": "1772437431300"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "f1db2a19-2513-4626-8e6c-275cf549bdf2",
+      "coordinate": {
+        "assetId": "f1db2a19-2513-4626-8e6c-275cf549bdf2",
+        "timestamp": "1772437483452"
+      },
+      "status": "metadata-only; production reader disabled"
+    },
+    {
+      "contentId": "f4e7eb1c-2a75-4bc5-8fb9-404a108e1b84",
+      "coordinate": {
+        "assetId": "f4e7eb1c-2a75-4bc5-8fb9-404a108e1b84",
+        "timestamp": "1772437406622"
       },
       "status": "metadata-only; production reader disabled"
     },

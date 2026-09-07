@@ -19,15 +19,6 @@
   transition: background-color 0.15s ease;
 }
 
-.textbook-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 8rpx;
-}
-
-.textbook-row:first-child {
-  padding-top: 8rpx;
-}
-
 .textbook-row--hover {
   background: rgba(0, 0, 0, 0.02);
 }

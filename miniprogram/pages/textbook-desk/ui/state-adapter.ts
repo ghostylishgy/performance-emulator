@@ -67,6 +67,7 @@ export interface TextbookBookSetViewModel {
   title: string
   relationLabel: string
   available: boolean
+  hasCandidates: boolean
   bookCount: number
   books: readonly TextbookRowViewModel[]
   subjectGroups: readonly TextbookSubjectGroupViewModel[]
@@ -127,7 +128,7 @@ function rowViewModel(book: TextbookRecord, state: TextbookRowViewModel['regionS
 function toBookSet(recommendation: TextbookRecommendation, preference: TextbookPreference | null, date: string): TextbookBookSetViewModel {
   const target = getTextbookTarget(recommendation.target)
   const candidates = getBooksForTarget(recommendation.target)
-  const subjects = [...new Set([...wuhanProfile.filter((rule) => rule.grades.includes(target.grade)).flatMap((rule) => rule.subjects), ...candidates.map((book) => book.subject)])]
+  const subjects = [...new Set([...wuhanProfile.filter((rule) => rule.grades.includes(target.grade) && (!rule.term || rule.term === target.term)).flatMap((rule) => rule.subjects), ...candidates.map((book) => book.subject)])]
   const subjectGroups = subjects.map((subject): TextbookSubjectGroupViewModel => {
     const options = candidates.filter((book) => book.subject === subject)
     const selection = resolveWuhanSelection(target.grade, subject, options, preference, date)
@@ -144,6 +145,7 @@ function toBookSet(recommendation: TextbookRecommendation, preference: TextbookP
     title: `${gradeLabels[target.grade]}${termLabel}`,
     relationLabel: recommendationLabels[recommendation.kind],
     available: books.length > 0,
+    hasCandidates: candidates.length > 0,
     bookCount: books.length,
     books,
     subjectGroups,

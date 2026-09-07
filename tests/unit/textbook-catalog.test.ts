@@ -66,8 +66,8 @@ describe('SmartEdu catalog ingestion and identity', () => {
   })
   it('rebuilds checked-in output offline and preserves multiple subject candidates', () => {
     expect(() => buildCatalog(true)).not.toThrow()
-    expect(textbookCatalog).toHaveLength(29)
-    expect(getBooksForTarget('primary_1_upper')).toEqual([])
+    expect(textbookCatalog).toHaveLength(127)
+    expect(getBooksForTarget('primary_1_upper')).toHaveLength(5)
     expect(getBooksForTarget('junior_7_upper')).toHaveLength(7)
     expect(groupBooksBySubject(getBooksForTarget('primary_6_upper')).find((group) => group.subject === 'science')?.books).toHaveLength(2)
     expect(new Set(textbookCatalog.map((book) => book.id)).size).toBe(textbookCatalog.length)

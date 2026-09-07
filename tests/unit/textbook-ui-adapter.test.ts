@@ -57,7 +57,7 @@ describe('textbook UI state adapter', () => {
     expect(vm.nextTerm?.books.find((book) => book.subject === 'science')).toMatchObject({ regionSuggestionState: 'user_selected' })
     expect(vm.current?.books.find((book) => book.subject === 'english')?.editionLabel).toContain('Join In')
     expect(selectTextbookVariant('primary_6', 'english', science.variant.id, preference)).toBeNull()
-    expect(selectTextbookVariant('primary_1', 'science', science.variant.id, preference)).toBeNull()
+    expect(selectTextbookVariant('primary_1', 'science', science.variant.id, preference)).toMatchObject({ selectedVariants: { 'primary_1:science': science.variant.id } })
     ;(globalThis as { wx?: unknown }).wx = { setStorageSync: () => { throw new Error('quota') } }
     expect(selectTextbookVariant('primary_6', 'science', science.variant.id, preference)).toBeNull()
     expect(preference.selectedVariants).toBeUndefined()

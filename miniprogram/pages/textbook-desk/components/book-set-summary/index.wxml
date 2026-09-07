@@ -19,8 +19,8 @@
 
   <!-- 暂无数据空状态 -->
   <view wx:else class="book-set__empty-card">
-    <text class="book-set__empty-title">当前目录尚未覆盖</text>
-    <text class="book-set__empty-desc">当前目录尚未覆盖，请以学校实际发放为准。</text>
+    <text class="book-set__empty-title">{{bookSet.hasCandidates ? '请确认教材版本' : '当前目录尚未覆盖'}}</text>
+    <text class="book-set__empty-desc">{{bookSet.hasCandidates ? '官方候选教材已备好，请在下方校对后选择。' : '当前目录尚未覆盖，请以学校实际发放为准。'}}</text>
   </view>
 
   <!-- 来源背书 (全局单次轻量展示) -->
@@ -29,7 +29,15 @@
   </view>
 
   <!-- 学校版本校对面板 (折叠式，仅在有可调整候选时展示) -->
-  <view wx:if="{{bookSet.available && hasVariantOptions}}" class="book-set__variants">
+  <view wx:for="{{bookSet.subjectGroups}}" wx:key="subject" wx:for-item="group">
+    <view wx:if="{{!group.selectedBookId && group.books.length}}" class="book-set__variant-row-info">
+      <text class="book-set__variant-subject-name">{{group.label}} · 版本需要确认</text>
+      <text class="book-set__variant-status">{{group.statusLabel}}</text>
+      <button wx:if="{{group.canSelectVariant}}" class="book-set__variant-switch-btn" bindtap="expandVariants">校对/换版本</button>
+      <text wx:else class="book-set__variant-status">设置自己的年级后可校对版本</text>
+    </view>
+  </view>
+  <view wx:if="{{bookSet.hasCandidates && hasVariantOptions}}" class="book-set__variants">
     <view class="book-set__variant-trigger" hover-class="book-set__variant-trigger--hover" bindtap="toggleVariantExpand">
       <view class="book-set__variant-trigger-left">
         <text class="book-set__variant-icon">⚙</text>
