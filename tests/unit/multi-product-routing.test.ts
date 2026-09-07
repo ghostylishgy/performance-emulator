@@ -24,13 +24,14 @@ import { performanceSimulator } from '../../miniprogram/config/tests/performance
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  getProduct(TEXTBOOK_DESK_PRODUCT_ID)!.enabled = false
+  getProduct(TEXTBOOK_DESK_PRODUCT_ID)!.enabled = true
+  getProduct(LOVE_ACCIDENT_PRODUCT_ID)!.enabled = false
   getProduct(PERFORMANCE_PRODUCT_ID)!.enabled = false
 })
 
 describe('multi-product routing infrastructure', () => {
   it('prioritizes explicit enabled routes without reading history, then valid history, then default', () => {
-    getProduct(TEXTBOOK_DESK_PRODUCT_ID)!.enabled = true
+    getProduct(LOVE_ACCIDENT_PRODUCT_ID)!.enabled = true
     const getStorageSync = vi.fn(() => JSON.stringify({ schemaVersion: 1, productId: 'textbook_desk' }))
     vi.stubGlobal('wx', { getStorageSync })
     expect(resolveContainerProduct(LOVE_ACCIDENT_PRODUCT_ID)).toMatchObject({ reason: 'requested', product: { product_id: 'love_accident' } })
@@ -38,27 +39,27 @@ describe('multi-product routing infrastructure', () => {
     expect(resolveContainerProduct()).toMatchObject({ reason: 'last_active', product: { product_id: 'textbook_desk' } })
     expect(resolveContainerProduct('unknown')).toMatchObject({ reason: 'last_active', product: { product_id: 'textbook_desk' } })
     expect(resolveContainerProduct(PERFORMANCE_PRODUCT_ID)).toMatchObject({ reason: 'last_active', product: { product_id: 'textbook_desk' } })
-    getProduct(TEXTBOOK_DESK_PRODUCT_ID)!.enabled = false
-    expect(resolveContainerProduct()).toMatchObject({ reason: 'default', product: { product_id: 'love_accident' } })
-    expect(getDefaultProduct().product_id).toBe('love_accident')
+    getStorageSync.mockReturnValue('')
+    expect(resolveContainerProduct()).toMatchObject({ reason: 'default', product: { product_id: 'textbook_desk' } })
+    expect(getDefaultProduct().product_id).toBe('textbook_desk')
   })
   it('fails closed for corrupt, disabled, unknown or future history and swallows storage failures', () => {
-    for (const raw of ['', null, '{broken', [], true, 'textbook_desk', { schemaVersion: 2, productId: 'love_accident' }, { schemaVersion: 1, productId: 'unknown' }, { schemaVersion: 1, productId: 'textbook_desk' }]) expect(inspectLastActiveProduct(raw)).toBeNull()
-    expect(inspectLastActiveProduct({ schemaVersion: 1, productId: 'love_accident' })).toBe('love_accident')
+    for (const raw of ['', null, '{broken', [], true, 'textbook_desk', { schemaVersion: 2, productId: 'love_accident' }, { schemaVersion: 1, productId: 'unknown' }, { schemaVersion: 1, productId: 'love_accident' }]) expect(inspectLastActiveProduct(raw)).toBeNull()
+    expect(inspectLastActiveProduct({ schemaVersion: 1, productId: 'textbook_desk' })).toBe('textbook_desk')
     vi.stubGlobal('wx', { getStorageSync: () => { throw new Error('unavailable') }, setStorageSync: () => { throw new Error('quota') } })
     expect(loadLastActiveProduct()).toBeNull()
     expect(rememberActiveProduct(LOVE_ACCIDENT_PRODUCT_ID)).toBe(false)
-    expect(resolveContainerProduct().product.product_id).toBe('love_accident')
+    expect(resolveContainerProduct().product.product_id).toBe('textbook_desk')
   })
   it('writes only the separate container key and never records disabled entries', () => {
     const setStorageSync = vi.fn()
     vi.stubGlobal('wx', { setStorageSync })
-    expect(rememberActiveProduct(TEXTBOOK_DESK_PRODUCT_ID)).toBe(false)
+    expect(rememberActiveProduct(LOVE_ACCIDENT_PRODUCT_ID)).toBe(false)
     expect(setStorageSync).not.toHaveBeenCalled()
-    expect(rememberActiveProduct(LOVE_ACCIDENT_PRODUCT_ID)).toBe(true)
-    expect(setStorageSync).toHaveBeenCalledExactlyOnceWith(LAST_ACTIVE_PRODUCT_STORAGE_KEY, JSON.stringify({ schemaVersion: 1, productId: 'love_accident' }))
+    expect(rememberActiveProduct(TEXTBOOK_DESK_PRODUCT_ID)).toBe(true)
+    expect(setStorageSync).toHaveBeenCalledExactlyOnceWith(LAST_ACTIVE_PRODUCT_STORAGE_KEY, JSON.stringify({ schemaVersion: 1, productId: 'textbook_desk' }))
   })
-  it('keeps explicit love shares and destination target parameters intact without recording navigation attempts', async () => {
+  it('redirects retired love shares and preserves only accepted textbook target parameters', async () => {
     vi.resetModules()
     let page: { onLoad(options: Record<string, string>): void } | undefined
     const getStorageSync = vi.fn(() => JSON.stringify({ schemaVersion: 1, productId: 'textbook_desk' }))
@@ -71,14 +72,13 @@ describe('multi-product routing infrastructure', () => {
     registry.getProduct('textbook_desk')!.enabled = true
     try {
       page!.onLoad({ product_id: 'love_accident', source: 'share', persona: 'AUDIT' })
-      expect(reLaunch).toHaveBeenLastCalledWith({ url: '/pages/love-result/index?persona=AUDIT&product_id=love_accident&source=share' })
-      expect(getStorageSync).not.toHaveBeenCalled()
+      expect(reLaunch).toHaveBeenLastCalledWith({ url: '/pages/textbook-desk/index?product_id=textbook_desk&source=normal' })
       page!.onLoad({ product_id: 'textbook_desk', source: 'share', mode: 'preview', target: 'junior_7_upper' })
       expect(reLaunch).toHaveBeenLastCalledWith({ url: '/pages/textbook-desk/index?mode=preview&target=junior_7_upper&product_id=textbook_desk&source=share' })
       page!.onLoad({ source: 'share', mode: 'preview', target: 'junior_7_upper' })
       expect(reLaunch).toHaveBeenLastCalledWith({ url: '/pages/textbook-desk/index?product_id=textbook_desk&source=normal' })
       expect(setStorageSync).not.toHaveBeenCalled()
-    } finally { registry.getProduct('textbook_desk')!.enabled = false }
+    } finally { registry.getProduct('textbook_desk')!.enabled = true }
   })
   it('records a direct textbook share only after the enabled page is shown, without reading textbook preferences', async () => {
     vi.resetModules()
@@ -91,36 +91,44 @@ describe('multi-product routing infrastructure', () => {
     await import('../../miniprogram/pages/textbook-desk/index')
     const registry = await import('../../miniprogram/config/products')
     const instance = { ...page, data: { ...page.data }, setData(data: Record<string, unknown>) { Object.assign(this.data, data) } }
+    // Explicitly test the disabled branch without leaving the default disabled.
+    registry.getProduct('textbook_desk')!.enabled = false
+    registry.getProduct('textbook_desk')!.isDefault = false
+    registry.getProduct('love_accident')!.enabled = true
+    registry.getProduct('love_accident')!.isDefault = true
     instance.onLoad({ source: 'share', mode: 'preview', target: 'junior_7_upper' })
     instance.onShow()
     expect(setStorageSync).not.toHaveBeenCalled()
     expect(reLaunch).toHaveBeenCalledTimes(1)
     registry.getProduct('textbook_desk')!.enabled = true
+    registry.getProduct('textbook_desk')!.isDefault = true
+    registry.getProduct('love_accident')!.enabled = false
+    registry.getProduct('love_accident')!.isDefault = false
     try {
       instance.onLoad({ source: 'share', mode: 'preview', target: 'junior_7_upper' })
       expect(setStorageSync).not.toHaveBeenCalled()
       instance.onShow()
       expect(setStorageSync).toHaveBeenCalledExactlyOnceWith(LAST_ACTIVE_PRODUCT_STORAGE_KEY, JSON.stringify({ schemaVersion: 1, productId: 'textbook_desk' }))
       expect(getStorageSync).not.toHaveBeenCalled()
-    } finally { instance.onUnload(); registry.getProduct('textbook_desk')!.enabled = false }
+    } finally { instance.onUnload(); registry.getProduct('textbook_desk')!.enabled = true }
   })
   it('keeps one enabled default and soft-disables performance', () => {
     expect(() => validateProductRegistry(productRegistry)).not.toThrow()
-    expect(getDefaultProduct().product_id).toBe(LOVE_ACCIDENT_PRODUCT_ID)
-    expect(getProduct(LOVE_ACCIDENT_PRODUCT_ID)).toMatchObject({ enabled: true, isDefault: true, featured: true })
+    expect(getDefaultProduct().product_id).toBe(TEXTBOOK_DESK_PRODUCT_ID)
+    expect(getProduct(LOVE_ACCIDENT_PRODUCT_ID)).toMatchObject({ enabled: false, isDefault: false, featured: false })
     expect(getProduct(PERFORMANCE_PRODUCT_ID)).toMatchObject({ enabled: false, isDefault: false, featured: false })
     expect(getProduct(TEXTBOOK_DESK_PRODUCT_ID)).toMatchObject({
-      enabled: false,
-      isDefault: false,
-      featured: false,
+      enabled: true,
+      isDefault: true,
+      featured: true,
       routes: { home: '/pages/textbook-desk/index', test: null, result: null, shareEntry: '/pages/textbook-desk/index' },
     })
   })
 
   it('falls back safely for disabled, unknown, and missing product ids', () => {
-    expect(resolveProduct(PERFORMANCE_PRODUCT_ID)).toMatchObject({ reason: 'disabled', product: { product_id: LOVE_ACCIDENT_PRODUCT_ID } })
-    expect(resolveProduct('retired-product')).toMatchObject({ reason: 'unknown', product: { product_id: LOVE_ACCIDENT_PRODUCT_ID } })
-    expect(resolveProduct()).toMatchObject({ reason: 'default', product: { product_id: LOVE_ACCIDENT_PRODUCT_ID } })
+    expect(resolveProduct(PERFORMANCE_PRODUCT_ID)).toMatchObject({ reason: 'disabled', product: { product_id: TEXTBOOK_DESK_PRODUCT_ID } })
+    expect(resolveProduct('retired-product')).toMatchObject({ reason: 'unknown', product: { product_id: TEXTBOOK_DESK_PRODUCT_ID } })
+    expect(resolveProduct()).toMatchObject({ reason: 'default', product: { product_id: TEXTBOOK_DESK_PRODUCT_ID } })
   })
 
   it('builds stable product-aware home and share paths', () => {

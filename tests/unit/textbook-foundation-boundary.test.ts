@@ -14,12 +14,12 @@ function sizeOf(files: readonly string[]): number {
 }
 
 describe('textbook subpackage foundation boundary', () => {
-  it('registers a separate textbook subpackage and keeps the unfinished product disabled', () => {
+  it('registers a separate textbook subpackage and enables the release product', () => {
     const app = JSON.parse(readFileSync('miniprogram/app.json', 'utf8')) as { subPackages: Array<{ root: string; pages: string[] }> }
     expect(app.subPackages).toContainEqual({ root: 'pages/textbook-desk', pages: ['index'] })
     const products = readFileSync('miniprogram/config/products.ts', 'utf8')
     expect(products).toContain("product_id: TEXTBOOK_DESK_PRODUCT_ID")
-    expect(products).toMatch(/product_id: TEXTBOOK_DESK_PRODUCT_ID,[\s\S]*?enabled: false,[\s\S]*?featured: false/)
+    expect(products).toMatch(/product_id: TEXTBOOK_DESK_PRODUCT_ID,[\s\S]*?enabled: true,[\s\S]*?isDefault: true,[\s\S]*?featured: true/)
   })
 
   it('keeps all textbook-specific runtime modules inside the textbook subpackage', () => {

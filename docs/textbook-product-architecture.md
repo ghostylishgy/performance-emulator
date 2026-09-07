@@ -10,7 +10,7 @@
 
 Reader 不变：指定教材 → 复制同一本 SmartEdu 官方 detail URL → 外部浏览器指引；copied 不等于阅读或登录成功。新范围的手机端阅读/布局仍需真机验收。
 
-产品切换须在扩容与全量测试通过后独立提交；本阶段尚未切换 registry。
+扩容与全量测试通过后已正式切换 registry：textbook_desk 为 enabled/default/featured；love_accident 暂停，performance 保持 disabled。无开发态 fake enable。旧恋爱首页/测试/结果及分享路由均由守卫回到第二书包；容器忽略已关闭的 lastActiveProduct。
 
 ## 历史 Foundation / UI 交付说明
 

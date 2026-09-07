@@ -26,9 +26,9 @@ export const productRegistry: ProductDefinition[] = [
   {
     product_id: LOVE_ACCIDENT_PRODUCT_ID,
     title: '恋爱事故鉴定书',
-    enabled: true,
-    isDefault: true,
-    featured: true,
+    enabled: false,
+    isDefault: false,
+    featured: false,
     routes: {
       home: '/pages/love-accident/index',
       test: '/pages/love-quiz/index',
@@ -56,9 +56,9 @@ export const productRegistry: ProductDefinition[] = [
   {
     product_id: TEXTBOOK_DESK_PRODUCT_ID,
     title: '第二书包',
-    enabled: false,
-    isDefault: false,
-    featured: false,
+    enabled: true,
+    isDefault: true,
+    featured: true,
     routes: {
       home: '/pages/textbook-desk/index',
       test: null,

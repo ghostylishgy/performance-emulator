@@ -19,6 +19,9 @@ type EntryPageDefinition = {
 
 async function loadResultPage(storageValue: unknown = 'receiver-private-progress') {
   vi.resetModules()
+  // Preserve the dormant product's business contract independently of release flags.
+  const registry = await import('../../miniprogram/config/products')
+  registry.getProduct('love_accident')!.enabled = true
   let definition: ResultPageDefinition | undefined
   const getStorageSync = vi.fn(() => storageValue)
   const removeStorageSync = vi.fn()
@@ -39,6 +42,8 @@ async function loadResultPage(storageValue: unknown = 'receiver-private-progress
 
 async function loadEntryPage() {
   vi.resetModules()
+  const registry = await import('../../miniprogram/config/products')
+  registry.getProduct('love_accident')!.enabled = true
   let definition: EntryPageDefinition | undefined
   const reLaunch = vi.fn()
   vi.stubGlobal('wx', {
