@@ -1,5 +1,37 @@
 @import "./styles/tokens.wxss";
 
+/* Personal paper note: decorative only; semester decisions come from the VM. */
+.desk-note { position: relative; display: flex; gap: 22rpx; align-items: center; padding: 24rpx; margin: 8rpx 0 24rpx; background: #eaf0e6; border: 1rpx solid #dce5d7; border-radius: 8rpx 24rpx 24rpx 8rpx; box-sizing: border-box; }
+.desk-note__content { min-width: 0; flex: 1; }
+.desk-note__eyebrow { display: block; font-size: 21rpx; color: #607764; letter-spacing: 1rpx; }
+.desk-note__copy { display: block; margin: 8rpx 0; font-size: 26rpx; line-height: 1.6; color: #304b3c; overflow-wrap: anywhere; }
+.desk-note__paper { position: relative; flex: 0 0 58rpx; height: 74rpx; border: 1rpx solid #c9d5c4; background: #fffdf6; transform: rotate(-6deg); border-radius: 3rpx; }
+.desk-note__bookmark { position: absolute; width: 10rpx; height: 24rpx; right: 10rpx; top: -1rpx; background: #709276; }
+.desk-note__line { height: 2rpx; margin: 35rpx 9rpx 0; background: #d6dfd0; }
+.desk-note__line--short { margin-top: 10rpx; width: 23rpx; }
+.desk-note__versions { display: block; width: fit-content; max-width: 100%; margin: 0; padding: 8rpx 0; min-height: 64rpx; line-height: 1.6; text-align: left; font-size: 24rpx; color: var(--td-brand); background: transparent; border: 0; white-space: normal; }
+.desk-note__versions::after, .desk-shortcuts__chip::after { border: 0; }
+.desk-shortcuts { margin: 0 0 26rpx; min-width: 0; }
+.desk-shortcuts__heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12rpx; }
+.desk-shortcuts__label { display: block; font-size: 24rpx; color: var(--td-text-secondary); margin-bottom: 10rpx; }
+.desk-shortcuts__hint { font-size: 20rpx; color: var(--td-text-muted); }
+.desk-shortcuts__scroll { width: 100%; min-width: 0; white-space: nowrap; }
+.desk-shortcuts__track { display: inline-flex; gap: 12rpx; padding: 2rpx 0 6rpx; }
+.desk-shortcuts__chip { display: flex; align-items: center; gap: 12rpx; margin: 0; padding: 12rpx 20rpx; min-height: 72rpx; box-sizing: border-box; font-size: 25rpx; line-height: 1.5; background: #fffdf6; color: var(--td-text); border: 1rpx solid var(--td-border); border-radius: 12rpx; transition: background 150ms ease; }
+.desk-shortcuts__chip:active { background: #eaf0e6; }
+.desk-shortcuts__mark { color: var(--td-brand); font-weight: 600; border-left: 3rpx solid #9caf98; padding-left: 8rpx; }
+.desk-shortcuts--recent { margin-top: 24rpx; }
+.desk-shortcuts__chip--recent { flex-direction: column; align-items: flex-start; gap: 2rpx; }
+.desk-shortcuts__time { color: var(--td-text-muted); font-size: 20rpx; }
+.desk-versions__intro, .desk-versions__edition { display: block; font-size: 24rpx; color: var(--td-text-secondary); line-height: 1.6; overflow-wrap: anywhere; }
+.desk-versions__group { padding: 24rpx 0; border-bottom: 1rpx solid var(--td-border); }
+.desk-versions__heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12rpx; margin-bottom: 8rpx; }
+.desk-versions__subject { font-size: 28rpx; font-weight: 600; }
+.desk-versions__status { color: var(--td-brand); font-size: 22rpx; }
+.desk-versions__options { animation: desk-reveal 150ms ease; }
+.desk-versions__option { margin: 10rpx 0 0; padding: 18rpx; width: 100%; box-sizing: border-box; white-space: normal; word-break: break-all; font-size: 24rpx; line-height: 1.6; background: #edf2e9; color: #304b3c; text-align: left; }
+@keyframes desk-reveal { from { opacity: 0; } to { opacity: 1; } }
+
 page {
   min-height: 100%;
   background: var(--td-page);
