@@ -13,6 +13,7 @@ export interface ProductRouteOptions {
   source?: string
   persona?: string
   pairCode?: string
+  publicCode?: string
   [key: string]: string | undefined
 }
 

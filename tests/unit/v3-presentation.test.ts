@@ -20,7 +20,7 @@ describe('V3 presentation flow', () => {
     const result = read('miniprogram/pages/result/index.wxml')
     const option = (questionId: string, optionId: string) => definition.questions
       .find((question) => question.id === questionId)!.options.find((item) => item.id === optionId)!.text
-    expect(definition.subtitle).toBe('25题，测测你的工位物种。')
+    expect(definition.subtitle).toBe('2026 年终校准｜25 题，测测你的工位物种。')
     expect(home).toContain('正在确认优秀名额是否存在……')
     expect(home).toContain('看看我是哪路牛马')
     expect(option('Q1', 'B')).toBe('团队的项目，但最难啃的那块，确实是我扛的')
@@ -57,8 +57,8 @@ describe('V3 presentation flow', () => {
     const displaySize = Number((tokens.match(/--text-display:\s*(\d+)rpx/) ?? ['0', '0'])[1] ?? 0)
     const headlineSize = Number((tokens.match(/--text-headline:\s*(\d+)rpx/) ?? ['0', '0'])[1] ?? 0)
     expect(displaySize).toBeGreaterThan(headlineSize)
-    expect(resultCss.replace(/\s/g, '')).toContain('.persona-name{min-width:0;margin-top:var(--space-sm);overflow-wrap:anywhere;color:var(--color-primary-ink);font-size:var(--text-display)')
-    expect(resultCss.replace(/\s/g, '')).toContain('.final-score{margin-top:2rpx;font-size:var(--text-headline)')
+    expect(resultCss.replace(/\s/g, '')).toContain('.persona-name{min-width:0;margin-top:var(--space-sm);overflow-wrap:anywhere;color:var(--color-text);font-size:var(--text-display)')
+    expect(resultCss.replace(/\s/g, '')).toContain('.final-score{margin-top:2rpx;color:#00d4ff;font-size:var(--text-headline)')
     for (const match of resultCss.matchAll(/font-size:(\d{2,4})rpx/g)) {
       expect(Number(match[1])).toBeLessThanOrEqual(headlineSize)
     }

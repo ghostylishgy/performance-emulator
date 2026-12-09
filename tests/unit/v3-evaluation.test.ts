@@ -95,12 +95,12 @@ describe('V3 performance and organization scoring', () => {
 
   it('maps every death cause to an approved record and changes only the visibility label', () => {
     expect(definition.deathCauseRecords).toEqual({
-      strategy_faded: '判定记录：项目按原计划跑完，只是终点线昨晚被连夜拆除了。',
+      strategy_faded: '判定记录：项目按原计划跑完，只是风口昨晚刚换成了下一个大模型。',
       credit_unclear: '判定记录：活主要由你完成，成果经各级汇报稀释后，已被划定为公摊面积。',
-      quota_tight: '判定记录：未发现明显工作缺陷。优秀名额在本周期内发生了物理级收缩。',
+      quota_tight: '判定记录：未发现明显工作缺陷。只是“降本增效”生效后，优秀名额发生了物理级收缩。',
       visibility_lag: '判定记录：事情运行得太顺，组织一度认为这件事本来就会自己发生。',
       civilized_boundary: '判定记录：不抢未认领之功，不甩无主之锅；在本周期的绩效现场里，显得过分体面。',
-      impact_not_enough: '判定记录：工作密度已达 100%，距离让大领导眼前一黑又一亮，还差一次戏剧性机缘。',
+      impact_not_enough: '判定记录：工作密度已达 100%，只是汇报里的“含 AI 量”还差最后一点让大领导眼前一亮的戏剧性。',
       none: '判定记录：本周期未检出致命硬伤。系统建议保持当前姿态，切勿主动加戏。',
     })
     expect(definition.deathCauseLabels.visibility_lag).toBe('成果被当成自然规律')

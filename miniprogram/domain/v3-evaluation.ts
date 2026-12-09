@@ -105,10 +105,14 @@ export function createResultViewModel(definition: V3TestDefinition, result: Eval
   const mascotNote = result.organizationSignals
     .map((signal) => definition.mascotSignalNotes[signal])
     .find((note): note is string => Boolean(note)) ?? ''
+  const bossTalk = definition.bossTranslations[result.finalOutcome]
   return {
     personaId: persona.id, personaName: persona.name, personaCopy: persona.copy,
     deathCause: result.deathCause, deathCauseLabel: definition.deathCauseLabels[result.deathCause],
     deathCauseRecord: definition.deathCauseRecords[result.deathCause],
+    aiReplaceNote: definition.aiReplaceNotes[persona.id],
+    bossSaid: bossTalk.boss,
+    bossTruth: bossTalk.truth,
     evidence: result.evidence, outcome: result.finalOutcome, outcomeSubtitle: definition.outcomeSubtitles[result.finalOutcome],
     baseOutcome: result.baseOutcome, baseScore: result.baseScore, organizationScore: result.organizationScore,
     calibrationDelta: result.calibrationDelta, calibrationSummary, mascotNote,

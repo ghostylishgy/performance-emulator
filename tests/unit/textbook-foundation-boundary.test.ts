@@ -17,9 +17,10 @@ describe('textbook subpackage foundation boundary', () => {
   it('registers a separate textbook subpackage and enables the release product', () => {
     const app = JSON.parse(readFileSync('miniprogram/app.json', 'utf8')) as { subPackages: Array<{ root: string; pages: string[] }> }
     expect(app.subPackages).toContainEqual({ root: 'pages/textbook-desk', pages: ['index'] })
+    expect(app.subPackages).toContainEqual({ root: 'pages/result', pages: ['index'] })
     const products = readFileSync('miniprogram/config/products.ts', 'utf8')
     expect(products).toContain("product_id: TEXTBOOK_DESK_PRODUCT_ID")
-    expect(products).toMatch(/product_id: TEXTBOOK_DESK_PRODUCT_ID,[\s\S]*?enabled: true,[\s\S]*?isDefault: true,[\s\S]*?featured: true/)
+    expect(products).toMatch(/product_id: PERFORMANCE_PRODUCT_ID,[\s\S]*?enabled: true,[\s\S]*?isDefault: true,[\s\S]*?featured: true/)
   })
 
   it('keeps all textbook-specific runtime modules inside the textbook subpackage', () => {
@@ -34,12 +35,15 @@ describe('textbook subpackage foundation boundary', () => {
 
   it('leaves meaningful filesystem headroom in every current package', () => {
     const all = filesUnder('miniprogram')
+    const resultRoot = resolve('miniprogram/pages/result')
     const loveRoot = resolve('miniprogram/pages/love-result')
     const textbookRoot = resolve('miniprogram/pages/textbook-desk')
+    const resultPkg = all.filter((file) => resolve(file).startsWith(resultRoot))
     const love = all.filter((file) => resolve(file).startsWith(loveRoot))
     const textbook = all.filter((file) => resolve(file).startsWith(textbookRoot))
-    const main = all.filter((file) => !love.includes(file) && !textbook.includes(file))
+    const main = all.filter((file) => !resultPkg.includes(file) && !love.includes(file) && !textbook.includes(file))
     expect(sizeOf(main)).toBeLessThan(1.5 * 1024 * 1024)
+    expect(sizeOf(resultPkg)).toBeLessThan(1.75 * 1024 * 1024)
     expect(sizeOf(love)).toBeLessThan(1.5 * 1024 * 1024)
     expect(sizeOf(textbook)).toBeLessThan(0.25 * 1024 * 1024)
   })

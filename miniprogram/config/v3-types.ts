@@ -104,6 +104,9 @@ export interface V3TestDefinition {
   personaTieBreak: PersonaId[]
   deathCauseLabels: Record<DeathCauseId, string>
   deathCauseRecords: Record<DeathCauseId, string>
+  aiReplaceNotes: Record<PersonaId, string>
+  bossTranslations: Record<Outcome, { boss: string; truth: string }>
+  personaShareTitles: Record<PersonaId, string>
   mascotSignalNotes: Partial<Record<DeathCauseId, string>>
   evidenceSynthesisRules: EvidenceSynthesisRule[]
   pairRelationships: PairRelationship[]
@@ -157,6 +160,9 @@ export interface ResultViewModel {
   deathCause: DeathCauseId
   deathCauseLabel: string
   deathCauseRecord: string
+  aiReplaceNote: string
+  bossSaid: string
+  bossTruth: string
   evidence: SelectedEvidence[]
   outcome: Outcome
   outcomeSubtitle: string

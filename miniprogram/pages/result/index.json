@@ -1,8 +1,8 @@
 {
   "navigationBarTitleText": "校准结果",
   "usingComponents": {
+    "ad-slot": "../../components/ad-slot/index",
     "mascot": "../../components/mascot/index",
     "reflection-card": "../../components/reflection-card/index"
   }
 }
-

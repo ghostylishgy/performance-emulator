@@ -95,9 +95,9 @@ describe('local Canvas result cards', () => {
     expect(exportSizes).toEqual([[1500, 2400]])
   })
 
-  it('loads the local result mascot before exporting a single poster', async () => {
+  it('loads the local result mascot and mini-program code before exporting a single poster', async () => {
     const context = fakeContext()
-    let loadedSource = ''
+    const loadedSources: string[] = []
     const canvas = {
       width: 0,
       height: 0,
@@ -106,7 +106,7 @@ describe('local Canvas result cards', () => {
         const image: Record<string, any> = {}
         Object.defineProperty(image, 'src', {
           set: (value: string) => {
-            loadedSource = value
+            loadedSources.push(value)
             queueMicrotask(() => image.onload?.())
           },
         })
@@ -125,8 +125,13 @@ describe('local Canvas result cards', () => {
       canvasToTempFilePath: (options: any) => options.success({ tempFilePath: 'single-with-mascot.png' }),
     }
     await expect(createPosterImage({}, createSinglePosterModel({ outcome: '3.5+' }))).resolves.toBe('single-with-mascot.png')
-    expect(loadedSource).toBe('/assets/mascot/result.png')
+    expect(loadedSources).toContain('/assets/mascot/result.png')
+    expect(loadedSources).toContain('/assets/miniprogram-code.png')
     expect(context.drawImage).toHaveBeenCalled()
+    const mascotCall = context.drawImage.mock.calls[0]
+    expect(mascotCall).toBeDefined()
+    expect(Number(mascotCall?.[1]) + Number(mascotCall?.[3])).toBeLessThanOrEqual(384)
+    expect(Number(mascotCall?.[2]) + Number(mascotCall?.[4])).toBeLessThanOrEqual(384)
   })
 
   it('keeps all configured single and relationship copy inside the poster canvas', () => {

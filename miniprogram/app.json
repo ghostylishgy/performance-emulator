@@ -4,10 +4,15 @@
     "pages/love-accident/index",
     "pages/love-quiz/index",
     "pages/home/index",
-    "pages/quiz/index",
-    "pages/result/index"
+    "pages/quiz/index"
   ],
   "subPackages": [
+    {
+      "root": "pages/result",
+      "pages": [
+        "index"
+      ]
+    },
     {
       "root": "pages/love-result",
       "pages": [
@@ -21,11 +26,19 @@
       ]
     }
   ],
+  "preloadRule": {
+    "pages/quiz/index": {
+      "network": "all",
+      "packages": [
+        "pages/result"
+      ]
+    }
+  },
   "window": {
-    "navigationBarTitleText": "恋爱事故鉴定书",
-    "navigationBarBackgroundColor": "#F4F1EA",
+    "navigationBarTitleText": "大厂绩效模拟器",
+    "navigationBarBackgroundColor": "#E2E8F0",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F4F1EA",
+    "backgroundColor": "#E2E8F0",
     "backgroundTextStyle": "light"
   },
   "style": "v2",

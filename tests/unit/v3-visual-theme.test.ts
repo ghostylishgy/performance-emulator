@@ -16,15 +16,15 @@ function filesUnder(root: string): string[] {
   })
 }
 
-describe('Warm Internal Memo visual system', () => {
-  it('locks berry pink, soft violet, warm yellow and cream paper roles', () => {
+describe('Holo Lanyard Pass visual system', () => {
+  it('locks electric cyan, hyper magenta, IC chip gold and titanium mist roles', () => {
     const tokens = read('miniprogram/styles/tokens.wxss').toLowerCase()
-    expect(tokens).toContain('--color-primary: #e94f87')
-    expect(tokens).toContain('--color-secondary: #89658e')
+    expect(tokens).toContain('--color-primary: #007aff')
+    expect(tokens).toContain('--color-secondary: #ff176b')
     expect(tokens).toContain('--color-accent: #f0ca6a')
-    expect(tokens).toContain('--color-page: #f6f1ea')
-    expect(POSTER_COLORS.primary).toBe('#e94f87')
-    expect(POSTER_COLORS.secondary).toBe('#89658e')
+    expect(tokens).toContain('--color-page: #e2e8f0')
+    expect(POSTER_COLORS.primary).toBe('#007aff')
+    expect(POSTER_COLORS.secondary).toBe('#ff176b')
     expect(POSTER_COLORS.accent).toBe('#f0ca6a')
     const runtimeTheme = [
       read('miniprogram/app.wxss'), read('miniprogram/pages/home/index.wxss'),
@@ -41,15 +41,15 @@ describe('Warm Internal Memo visual system', () => {
       '--color-text-muted-readable:', '--color-focus:',
     ]) expect(tokens).toContain(token)
     const appCss = read('miniprogram/app.wxss')
-    expect(appCss.replace(/\s/g, '')).toContain('.primary-button{color:var(--color-text-inverse);background:var(--color-primary-action)')
-    expect(appCss.replace(/\s/g, '')).toContain('.secondary-button{color:var(--color-primary-ink)')
+    expect(appCss.replace(/\s/g, '')).toContain('.primary-button{color:var(--color-text-inverse);background:linear-gradient(100deg,#0f131c0%,#1e293b100%)')
+    expect(appCss.replace(/\s/g, '')).toContain('.secondary-button{color:var(--color-text);border:3rpxsolid#0f131c;background:linear-gradient(110deg,#00c8ff0%,#0095ff100%)')
     expect(appCss.replace(/\s/g, '')).toContain('.eyebrow{color:var(--color-primary-ink)')
   })
 
   it('routes meaningful small text through the readable muted token on every core page', () => {
     const tokens = read('miniprogram/styles/tokens.wxss')
     const readableMuted = (tokens.match(/--color-text-muted-readable:\s*(#[0-9a-fA-F]{6})/) ?? ['', ''])[1] ?? ''
-    expect(readableMuted.toLowerCase()).toBe('#6e686d')
+    expect(readableMuted.toLowerCase()).toBe('#526075')
     expect(readableMuted.toLowerCase()).not.toBe(
       ((tokens.match(/--color-text-muted:\s*(#[0-9a-fA-F]{6})/) ?? ['', ''])[1] ?? '').toLowerCase(),
     )
@@ -111,7 +111,7 @@ describe('Warm Internal Memo visual system', () => {
     expect(noteRule).toContain('overflow:hidden')
     expect(foldRule).toContain('width:16rpx')
     expect(foldRule).toContain('height:16rpx')
-    expect(foldRule).toContain('var(--color-accent)')
+    expect(foldRule).toContain('var(--color-secondary)')
     expect(foldRule).toContain('var(--color-card)')
     expect(foldRule).not.toContain('box-shadow')
   })
@@ -170,16 +170,16 @@ describe('Warm Internal Memo visual system', () => {
     expect(titleFont).toBeGreaterThanOrEqual(scoreFont)
   })
 
-  it('ships deterministic local 5:4 thumbnails for single and relationship sharing', () => {
+  it('ships deterministic local 5:4 thumbnails for home, persona and relationship sharing', () => {
     for (const name of ['share-single.png', 'share-relationship.png']) {
       const image = readFileSync(`miniprogram/assets/${name}`)
       expect(image.subarray(1, 4).toString()).toBe('PNG')
       expect(image.readUInt32BE(16)).toBe(750)
       expect(image.readUInt32BE(20)).toBe(600)
     }
-    expect(createShareMessage(definition, evaluateComplete(definition, allA))).toEqual(
-      expect.objectContaining({ imageUrl: '/assets/share-single.png' }),
-    )
+    const shareMessage = createShareMessage(definition, evaluateComplete(definition, allA))
+    expect(shareMessage.imageUrl).toMatch(/^\/pages\/result\/assets\/share\/\d{2}_[a-z_]+_friend\.jpg$/)
+    expect(existsSync(`miniprogram${shareMessage.imageUrl}`)).toBe(true)
   })
 
   it('uses one local mascot component in three UI scenes and reuses the result pose in the single poster', () => {
@@ -233,14 +233,16 @@ describe('Warm Internal Memo visual system', () => {
 
   it('keeps both local share thumbnails valid and wired without a network fallback', () => {
     const sharing = read('miniprogram/platform/sharing.ts')
+    const shareAssets = read('miniprogram/platform/performance-share-assets.ts')
     for (const name of ['share-single.png', 'share-relationship.png']) {
       const image = readFileSync(`miniprogram/assets/${name}`)
       expect(image.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
       expect(image.readUInt32BE(16)).toBe(750)
       expect(image.readUInt32BE(20)).toBe(600)
-      expect(sharing).toContain(`imageUrl: '/assets/${name}'`)
+      expect(shareAssets).toContain(`'/assets/${name}'`)
     }
     expect(sharing).not.toMatch(/https?:\/\//)
+    expect(shareAssets).not.toMatch(/https?:\/\//)
   })
 })
 

@@ -41,9 +41,9 @@ export const productRegistry: ProductDefinition[] = [
   {
     product_id: PERFORMANCE_PRODUCT_ID,
     title: '大厂绩效模拟器',
-    enabled: false,
-    isDefault: false,
-    featured: false,
+    enabled: true,
+    isDefault: true,
+    featured: true,
     routes: {
       home: '/pages/home/index',
       test: '/pages/quiz/index',
@@ -56,9 +56,9 @@ export const productRegistry: ProductDefinition[] = [
   {
     product_id: TEXTBOOK_DESK_PRODUCT_ID,
     title: '第二书包',
-    enabled: true,
-    isDefault: true,
-    featured: true,
+    enabled: false,
+    isDefault: false,
+    featured: false,
     routes: {
       home: '/pages/textbook-desk/index',
       test: null,

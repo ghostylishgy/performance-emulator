@@ -7,6 +7,7 @@ import { pairCodeFromShareOptions } from '../../domain/v3-pairing'
 import { showProgressSaveWarning } from '../../platform/progress-recovery'
 import { buildProductPagePath, guardProductAccess, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
 import { clearProgress, loadProgress, savePendingPairCode, saveProgress } from '../../platform/storage'
+import { createHomeShareMessage, createHomeTimelineShareMessage } from '../../platform/sharing'
 
 const definition = getTestDefinition(defaultTestId)
 const product = getProduct(PERFORMANCE_PRODUCT_ID)!
@@ -36,6 +37,7 @@ Page({
     pageSource = normalizeProductSource(options.source)
     accessAllowed = guardProductAccess(product.product_id, options)
     if (!accessAllowed) return
+    try { wx.showShareMenu?.({ menus: ['shareAppMessage', 'shareTimeline'] }) } catch { /* 兼容不支持双菜单的基础库 */ }
     const pairCode = pairCodeFromShareOptions(options)
     if (pairCode) {
       if (savePendingPairCode(pairCode)) this.setData({ pairInviteVisible: true })
@@ -116,5 +118,13 @@ Page({
   restart() {
     analytics.track('retry_click', { product_id: product.product_id, testId: definition.id, source: pageSource })
     this.start()
+  },
+  onShareAppMessage() {
+    analytics.track('share_click', { product_id: product.product_id, testId: definition.id, page: 'home', share_channel: 'friend', source: pageSource })
+    return createHomeShareMessage(definition)
+  },
+  onShareTimeline() {
+    analytics.track('share_click', { product_id: product.product_id, testId: definition.id, page: 'home', share_channel: 'timeline', source: pageSource })
+    return createHomeTimelineShareMessage(definition)
   },
 })

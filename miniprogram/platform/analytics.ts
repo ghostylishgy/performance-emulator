@@ -5,7 +5,7 @@ export type AnalyticsEvent =
   | 'back' | 'chapter_transition' | 'personal_result_view'
   | 'organization_enter' | 'final_result_view' | 'share_tap'
   | 'reflection_view' | 'restart'
-  | 'pair_create' | 'pair_resolve'
+  | 'pair_create' | 'pair_resolve' | 'poster_save'
   | 'ad_request' | 'ad_impression' | 'ad_error' | 'ad_close'
   | 'book_set_open' | 'official_link_copy' | 'offline_interest'
 
@@ -53,7 +53,7 @@ const WECHAT_FIELD_NAMES: Record<string, string> = {
 const WECHAT_ALLOWED_FIELDS = new Set([
   'product_id', 'event', 'question_id', 'option_id', 'duration', 'source', 'timestamp',
   'page', 'test_id', 'test_version', 'stage', 'route_reason', 'answer_action',
-  'outcome', 'persona', 'relation', 'pair_source',
+  'outcome', 'persona', 'relation', 'pair_source', 'share_channel', 'poster_kind',
   'resolution_mode', 'fallback_reason', 'final_persona',
   'mode', 'viewer_grade', 'content_stage', 'content_grade', 'term',
   'subject', 'book_id', 'target', 'reason', 'action_result',

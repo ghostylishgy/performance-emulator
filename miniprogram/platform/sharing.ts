@@ -1,10 +1,21 @@
-import type { EvaluationResult, PairRelationship, V3TestDefinition } from '../config/v3-types'
+import type { EvaluationResult, PairRelationship, PersonaId, V3TestDefinition } from '../config/v3-types'
 import { getProductByTestId } from '../config/products'
-import { buildProductSharePath } from './product-routing'
+import { buildProductSharePath, buildProductShareQuery } from './product-routing'
+import {
+  getPerformanceShareAsset,
+  PERFORMANCE_DEFAULT_SINGLE_SHARE,
+  PERFORMANCE_RELATIONSHIP_SHARE,
+} from './performance-share-assets'
 
 export interface ShareMessage {
   title: string
   path: string
+  imageUrl: string
+}
+
+export interface TimelineShareMessage {
+  title: string
+  query: string
   imageUrl: string
 }
 
@@ -14,16 +25,65 @@ function sharePathFor(definition: V3TestDefinition): string {
   return buildProductSharePath(product.product_id)
 }
 
-export function createShareMessage(definition: V3TestDefinition, result: EvaluationResult): ShareMessage {
-  const personaName = definition.personas.find((item) => item.id === result.primaryPersona)?.name
+function shareQueryFor(definition: V3TestDefinition, extra: Record<string, string | undefined> = {}): string {
+  const product = getProductByTestId(definition.id)
+  if (!product) throw new Error(`No product is registered for test: ${definition.id}`)
+  return buildProductShareQuery(product.product_id, extra)
+}
+
+function resolvePersonaName(definition: V3TestDefinition, personaId: PersonaId): string {
+  const personaName = definition.personas.find((item) => item.id === personaId)?.name
     ?? definition.personas.find((item) => item.id === definition.fallbackPersonaId)?.name
   if (!personaName) throw new Error('Fallback persona display name is missing')
+  return personaName
+}
+
+export function createHomeShareMessage(definition: V3TestDefinition): ShareMessage {
   return {
-    title: definition.share.titleTemplate
-      .replace('{outcome}', result.finalOutcome)
-      .replace('{persona}', personaName),
+    title: '2026 大厂绩效模拟器｜测测你的工位物种和抗替代指数',
     path: sharePathFor(definition),
-    imageUrl: '/assets/share-single.png',
+    imageUrl: PERFORMANCE_DEFAULT_SINGLE_SHARE,
+  }
+}
+
+export function createHomeTimelineShareMessage(definition: V3TestDefinition): TimelineShareMessage {
+  return {
+    title: '2026 大厂绩效模拟器｜25 题测测你的工位物种',
+    query: shareQueryFor(definition),
+    imageUrl: PERFORMANCE_DEFAULT_SINGLE_SHARE,
+  }
+}
+
+function buildPersonaShareTitle(
+  definition: V3TestDefinition,
+  personaId: PersonaId,
+  outcome: string,
+): string {
+  const custom = definition.personaShareTitles?.[personaId]
+  if (custom) return custom.replace('{outcome}', outcome)
+  const personaName = resolvePersonaName(definition, personaId)
+  return definition.share.titleTemplate
+    .replace('{outcome}', outcome)
+    .replace('{persona}', personaName)
+}
+
+export function createShareMessage(definition: V3TestDefinition, result: EvaluationResult): ShareMessage {
+  return {
+    title: buildPersonaShareTitle(definition, result.primaryPersona, result.finalOutcome),
+    path: sharePathFor(definition),
+    imageUrl: getPerformanceShareAsset(result.primaryPersona, 'friend'),
+  }
+}
+
+export function createTimelineShareMessage(
+  definition: V3TestDefinition,
+  result: Pick<EvaluationResult, 'primaryPersona' | 'finalOutcome'>,
+  publicCode?: string,
+): TimelineShareMessage {
+  return {
+    title: buildPersonaShareTitle(definition, result.primaryPersona, result.finalOutcome),
+    query: shareQueryFor(definition, publicCode ? { publicCode } : {}),
+    imageUrl: getPerformanceShareAsset(result.primaryPersona, 'timeline'),
   }
 }
 
@@ -32,9 +92,9 @@ export function createRelationshipShareMessage(
   relationship: PairRelationship,
 ): ShareMessage {
   return {
-    title: `我俩的牛马组合出结果了：「${relationship.title}」`,
+    title: `跟同事对完口径，系统判我俩是「${relationship.title}」`,
     path: sharePathFor(definition),
-    imageUrl: '/assets/share-relationship.png',
+    imageUrl: PERFORMANCE_RELATIONSHIP_SHARE,
   }
 }
 
@@ -42,4 +102,3 @@ export function appendPairCode(path: string, pairCode: string): string {
   const separator = path.includes('?') ? '&' : '?'
   return `${path}${separator}pairCode=${encodeURIComponent(pairCode)}`
 }
-

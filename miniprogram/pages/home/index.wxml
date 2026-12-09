@@ -2,7 +2,7 @@
   <view class="opening-file-id">INTERNAL ONLY</view>
   <view class="opening-mascot"><mascot scene="welcome" /></view>
   <view class="opening-brand">烛龙实验室</view>
-  <view class="opening-product">绩效内测会</view>
+  <view class="opening-product">2026 年度工牌签发处</view>
   <view class="opening-status">
     <view>正在加载年度工作痕迹……</view>
     <view>正在连接组织……</view>
@@ -13,43 +13,66 @@
 </view>
 
 <view class="page-shell home">
-  <view class="brand-row">
-    <view class="brand-fire"></view>
-    <view class="brand-name">烛龙实验室｜绩效内测会</view>
+  <view class="lanyard-rig">
+    <view class="lanyard-strap"></view>
+    <view class="lanyard-clasp"></view>
   </view>
-  <view class="hero">
-    <view class="eyebrow beta-label">绩效季内测中</view>
-    <view class="title">{{title}}</view>
-    <view class="subtitle">{{subtitle}}</view>
-    <view class="hook">
-      <view>你努力了多少，和组织承认你努力了多少，</view>
-      <view class="hook-emphasis">通常不是一回事。</view>
-      <view class="hook-note">判定依据：职场玄学</view>
+
+  <view class="home-pass">
+    <view class="pass-punch-hole"></view>
+    <view class="home-pass-body">
+      <view class="pass-top-meta">
+        <view class="pass-chip-row">
+          <view class="ic-chip"></view>
+          <view class="brand-meta">
+            <view class="brand-name">烛龙实验室｜绩效内测会</view>
+            <view class="brand-sub">2026 年度限定工牌</view>
+          </view>
+        </view>
+        <view class="holo-foil-badge">✦ 2026 限定版</view>
+      </view>
+
+      <view class="hero">
+        <view class="eyebrow beta-label">绩效季内测中</view>
+        <view class="title">{{title}}</view>
+        <view class="subtitle">{{subtitle}}</view>
+        <view class="hook">
+          <view>你努力了多少，和组织承认你努力了多少，</view>
+          <view class="hook-emphasis">通常不是一回事。</view>
+          <view class="hook-note">判定依据：职场玄学 · 纯本机运行</view>
+        </view>
+      </view>
+
+      <view wx:if="{{versionNotice}}" class="notice status-strip">{{versionNotice}}</view>
+      <view wx:if="{{pairInviteVisible}}" class="notice status-strip">
+        <view class="notice-title">有人等你对口径</view>
+        <view>先做完 25 题，看看你们凑一起是什么东西。</view>
+      </view>
+
+      <view class="actions">
+        <block wx:if="{{hasResume}}">
+          <view class="resume panel">
+            <view class="resume-kicker">上次的组织流程还没放过你</view>
+            <view class="resume-label">{{resumeLabel}}</view>
+            <button class="primary-button" bindtap="resume">{{resumeActionLabel}}</button>
+            <button class="text-button" bindtap="restart">重新开始</button>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="cta-prompt">刷工牌入场，测测今年算哪路物种<text class="prompt-arrow">↓</text></view>
+          <button class="secondary-button start" bindtap="start">看看我是哪路牛马</button>
+        </block>
+      </view>
+    </view>
+
+    <view class="mag-stripe">
+      <text>纯本机运行 · 零上传</text>
+      <text class="mag-stripe-accent">● 2026 核准就绪</text>
     </view>
   </view>
 
-  <view wx:if="{{versionNotice}}" class="notice status-strip">{{versionNotice}}</view>
-  <view wx:if="{{pairInviteVisible}}" class="notice status-strip">
-    <view class="notice-title">有人等你对口径</view>
-    <view>先做完 25 题，看看你们凑一起是什么东西。</view>
-  </view>
-
-  <view class="actions">
-    <block wx:if="{{hasResume}}">
-      <view class="resume panel">
-        <view class="resume-kicker">上次的组织流程还没放过你</view>
-        <view class="resume-label">{{resumeLabel}}</view>
-        <button class="primary-button" bindtap="resume">{{resumeActionLabel}}</button>
-        <button class="text-button" bindtap="restart">重新开始</button>
-      </view>
-    </block>
-    <block wx:else>
-      <view class="cta-prompt">不信，但想试试<text class="prompt-arrow">↓</text></view>
-      <button class="primary-button start" bindtap="start">看看我是哪路牛马</button>
-    </block>
-  </view>
-
   <view class="disclaimer">{{disclaimer}}</view>
+
   <view wx:if="{{introVisible}}" class="intro-backdrop" catchtap="closeIntro">
     <view class="intro-card panel" catchtap="noop">
       <view class="intro-kicker">开始之前</view>

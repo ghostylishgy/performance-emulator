@@ -2,7 +2,8 @@ import { defaultTestId, getTestDefinition } from '../../config/test-registry'
 import { getProduct, PERFORMANCE_PRODUCT_ID } from '../../config/products'
 import type { EvaluationResult, PairCodeResult, PairRelationship, PersonaId, ResultViewModel } from '../../config/v3-types'
 import { createResultViewModel, evaluateComplete } from '../../domain/v3-evaluation'
-import { encodePairCode, normalizePairCode, pairCodeErrorMessage, resolvePairRelationship } from '../../domain/v3-pairing'
+import { decodePairCode, encodePairCode, normalizePairCode, pairCodeErrorMessage, resolvePairRelationship } from '../../domain/v3-pairing'
+import { getPerformanceShareAsset } from '../../platform/performance-share-assets'
 import { analytics } from '../../platform/analytics'
 import { rememberActiveProduct } from '../../platform/product-preference'
 import {
@@ -13,7 +14,7 @@ import {
 } from '../../platform/poster'
 import type { PosterModel } from '../../platform/poster'
 import { recoverCorruptProgress } from '../../platform/progress-recovery'
-import { appendPairCode, createRelationshipShareMessage, createShareMessage } from '../../platform/sharing'
+import { appendPairCode, createRelationshipShareMessage, createShareMessage, createTimelineShareMessage } from '../../platform/sharing'
 import { buildProductPagePath, buildProductSharePath, guardProductAccess, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
 import { clearPendingPairCode, clearProgress, loadPendingPairCode, loadProgress } from '../../platform/storage'
 
@@ -30,6 +31,19 @@ let currentCalculationLines: string[] = []
 let hasShownOnce = false
 let pageSource: ProductSource = 'normal'
 let accessAllowed = false
+let publicSharePayload: PairCodeResult | null = null
+let publicShareCode = ''
+
+const PERSONA_STAMPS: Record<PersonaId, string> = {
+  single_point_failure: '✦ AI 连夜拒接',
+  invisible_contributor: '✦ 功劳公摊户',
+  result_captioner: '✦ PPT 炼金术',
+  wild_middleware: '✦ 纯靠私聊救命',
+  reality_patcher: '✦ 临时永久化',
+  desk_firewall: '✦ 双手离键盘',
+  org_weather_station: '✦ 人间风向标',
+  stable_worker: '✦ 比 AI 便宜',
+}
 
 interface RelationshipView extends PairRelationship {
   ownPersonaName: string
@@ -78,10 +92,21 @@ function relationshipView(relationship: PairRelationship, peerPersona: PersonaId
   }
 }
 
+function isWechatSinglePageMode(): boolean {
+  try {
+    return typeof wx !== 'undefined' && Number(wx.getLaunchOptionsSync?.()?.scene) === 1154
+  } catch {
+    return false
+  }
+}
+
 Page({
   data: {
     ready: false,
     loading: true,
+    isPublicResult: false,
+    isSinglePageMode: false,
+    publicResult: null,
     result: {},
     revealStage: 0,
     resultTransition: { lines: [] },
@@ -101,10 +126,56 @@ Page({
     pageSource = normalizeProductSource(options.source)
     accessAllowed = guardProductAccess(product.product_id, options)
     if (!accessAllowed) return
+    try { wx.showShareMenu?.({ menus: ['shareAppMessage', 'shareTimeline'] }) } catch { /* 兼容不支持双菜单的基础库 */ }
+    const singlePageMode = isWechatSinglePageMode()
     clearResultTimers()
     hasShownOnce = false
     evaluation = null
     viewModel = null
+    publicSharePayload = null
+    publicShareCode = ''
+    if (options.publicCode) {
+      const normalizedPublicCode = normalizePairCode(options.publicCode)
+      const decoded = decodePairCode(normalizedPublicCode)
+      if (!decoded.ok) {
+        if (!singlePageMode) wx.reLaunch({ url: buildProductPagePath(product.routes.home, product.product_id, pageSource) })
+        return
+      }
+      const persona = definition.personas.find((item) => item.id === decoded.result.persona)
+        ?? definition.personas.find((item) => item.id === definition.fallbackPersonaId)!
+      publicSharePayload = decoded.result
+      publicShareCode = normalizedPublicCode
+      this.setData({
+        loading: false,
+        ready: true,
+        isPublicResult: true,
+        isSinglePageMode: singlePageMode,
+        publicResult: {
+          personaName: persona.name,
+          personaCopy: persona.copy,
+          outcome: decoded.result.performanceScore,
+          outcomeSubtitle: definition.outcomeSubtitles[decoded.result.performanceScore],
+          deathCauseLabel: definition.deathCauseLabels[decoded.result.deathCause],
+          deathCauseRecord: definition.deathCauseRecords[decoded.result.deathCause],
+          aiReplaceNote: definition.aiReplaceNotes[persona.id],
+          bossSaid: definition.bossTranslations[decoded.result.performanceScore].boss,
+          bossTruth: definition.bossTranslations[decoded.result.performanceScore].truth,
+          stampText: PERSONA_STAMPS[decoded.result.persona] ?? '✦ 2026 限定版',
+          shareImageUrl: getPerformanceShareAsset(decoded.result.persona, 'friend'),
+          comicImageUrl: getPerformanceShareAsset(decoded.result.persona, 'comic'),
+          resultDisclaimer: definition.resultDisclaimer,
+        },
+      })
+      analytics.track('result_view', {
+        product_id: product.product_id,
+        testId: definition.id,
+        testVersion: definition.version,
+        outcome: decoded.result.performanceScore,
+        persona: decoded.result.persona,
+        source: pageSource,
+      })
+      return
+    }
     const stored = loadProgress(definition)
     if (stored.status === 'corrupt') return recoverCorruptProgress(definition)
     if (stored.status !== 'current' || stored.progress.stage !== 'complete') {
@@ -115,6 +186,7 @@ Page({
       evaluation = evaluateComplete(definition, stored.progress.answers)
       viewModel = createResultViewModel(definition, evaluation)
       currentCalculationLines = calculationLines(evaluation)
+      const initialPairCode = encodePairCode(currentPairResult())
       const pendingPairCode = loadPendingPairCode()
       let pairRelationship: RelationshipView | null = null
       let pairMessage = ''
@@ -126,7 +198,20 @@ Page({
           analytics.track('pair_resolve', { product_id: product.product_id, testId: definition.id, relation: resolved.relationship.key, pair_source: 'share', source: pageSource })
         }
       }
-      this.setData({ result: viewModel, resultTransition: { lines: currentCalculationLines }, pairInput: '', pairRelationship, pairMessage })
+      this.setData({
+        isSinglePageMode: singlePageMode,
+        result: {
+          ...viewModel,
+          stampText: PERSONA_STAMPS[evaluation.primaryPersona] ?? '✦ 2026 限定版',
+          shareImageUrl: getPerformanceShareAsset(evaluation.primaryPersona, 'friend'),
+          comicImageUrl: getPerformanceShareAsset(evaluation.primaryPersona, 'comic'),
+        },
+        pairCode: initialPairCode,
+        resultTransition: { lines: currentCalculationLines },
+        pairInput: '',
+        pairRelationship,
+        pairMessage,
+      })
       this.playCalculation()
     } catch {
       recoverCorruptProgress(definition)
@@ -134,11 +219,12 @@ Page({
   },
   onShow() {
     if (!accessAllowed) return
-    if (viewModel) rememberActiveProduct(product.product_id)
+    if (viewModel || publicSharePayload) rememberActiveProduct(product.product_id)
     if (!hasShownOnce) {
       hasShownOnce = true
       return
     }
+    if (this.data.isPublicResult) return
     if (this.data.loading) this.playCalculation()
     else if (this.data.ready && Number(this.data.revealStage) < 4) this.setData({ revealStage: 4 })
   },
@@ -153,6 +239,24 @@ Page({
     currentCalculationLines = []
     accessAllowed = false
     pageSource = 'normal'
+    publicSharePayload = null
+    publicShareCode = ''
+  },
+  startOwnTest() {
+    analytics.track('test_start', { product_id: product.product_id, testId: definition.id, testVersion: definition.version, source: pageSource })
+    // 微信朋友圈单页模式（scene=1154）禁止直接调用路由跳转，提示用户点右下角「前往小程序」
+    if (this.data.isSinglePageMode) {
+      wx.showToast?.({ title: '请点击右下角「前往小程序」开始测试', icon: 'none', duration: 2400 })
+      return
+    }
+    wx.reLaunch({
+      url: buildProductPagePath(
+        product.routes.home,
+        product.product_id,
+        pageSource,
+        publicShareCode ? { pairCode: publicShareCode } : {},
+      ),
+    })
   },
   playCalculation() {
     clearResultTimers()
@@ -224,7 +328,12 @@ Page({
   copyPairCode() {
     const code = String(this.data.pairCode || '')
     if (!code) return
-    wx.setClipboardData({ data: code })
+    wx.setClipboardData({
+      data: code,
+      success: () => {
+        wx.showToast?.({ title: `已复制对口径码 ${code}`, icon: 'none' })
+      },
+    })
   },
   resolvePair() {
     if (!evaluation) return
@@ -249,6 +358,13 @@ Page({
     try {
       const tempFilePath = await createPosterImage(this, model)
       const status = await savePosterToAlbum(tempFilePath)
+      analytics.track('poster_save', {
+        product_id: product.product_id,
+        testId: definition.id,
+        poster_kind: model.kind,
+        action_result: status,
+        source: pageSource,
+      })
       if (status === 'saved') wx.showToast({ title: '已保存到相册', icon: 'success' })
       if (status === 'failed') wx.showToast({ title: '保存失败，请稍后再试', icon: 'none' })
     } catch {
@@ -271,6 +387,13 @@ Page({
     }))
   },
   onShareAppMessage(options: { from?: string; target?: { dataset?: { shareMode?: string } } }) {
+    if (this.data.isPublicResult && publicSharePayload) {
+      const publicMessage = createShareMessage(definition, {
+        primaryPersona: publicSharePayload.persona,
+        finalOutcome: publicSharePayload.performanceScore,
+      } as EvaluationResult)
+      return { ...publicMessage, path: appendPairCode(publicMessage.path, publicShareCode) }
+    }
     this.revealReflection()
     if (!evaluation) return { title: definition.title, path: buildProductSharePath(product.product_id), imageUrl: '/assets/share-single.png' }
     const inviteFromButton = options?.target?.dataset?.shareMode === 'invite'
@@ -281,5 +404,31 @@ Page({
     const pairCode = String(this.data.pairCode || encodePairCode(currentPairResult()))
     if (!this.data.pairCode) this.setData({ pairCode })
     return { ...message, path: appendPairCode(message.path, pairCode) }
+  },
+  onShareTimeline() {
+    analytics.track('share_click', {
+      product_id: product.product_id,
+      testId: definition.id,
+      outcome: evaluation?.finalOutcome ?? publicSharePayload?.performanceScore,
+      persona: evaluation?.primaryPersona ?? publicSharePayload?.persona,
+      share_channel: 'timeline',
+      source: pageSource,
+    })
+    if (this.data.isPublicResult && publicSharePayload) {
+      return createTimelineShareMessage(definition, {
+        primaryPersona: publicSharePayload.persona,
+        finalOutcome: publicSharePayload.performanceScore,
+      }, publicShareCode)
+    }
+    if (!evaluation) {
+      return {
+        title: '2026 大厂绩效模拟器｜测测你的工位物种',
+        query: `product_id=${product.product_id}&source=share`,
+        imageUrl: '/assets/share-single.png',
+      }
+    }
+    const pairCode = String(this.data.pairCode || encodePairCode(currentPairResult()))
+    if (!this.data.pairCode) this.setData({ pairCode })
+    return createTimelineShareMessage(definition, evaluation, pairCode)
   },
 })

@@ -11,6 +11,8 @@ async function pageHarness() {
   vi.stubGlobal('wx', { getStorageSync: (k: string) => storage.get(k), setStorageSync: (k: string, v: string) => storage.set(k, v),
     setClipboardData: vi.fn((o: { success(): void }) => o.success()), showToast: vi.fn(), reLaunch: vi.fn() })
   vi.stubGlobal('Page', (value: unknown) => { definition = value })
+  const registry = await import('../../miniprogram/config/products')
+  registry.getProduct('textbook_desk')!.enabled = true
   await import('../../miniprogram/pages/textbook-desk/index')
   const page = { ...definition, data: { ...definition.data }, setData(data: object) { Object.assign(this.data, data) } }
   page.onLoad({})

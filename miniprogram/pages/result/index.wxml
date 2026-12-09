@@ -1,6 +1,6 @@
 <view wx:if="{{loading}}" class="page-shell result-loading-page">
   <view class="result-loading panel">
-    <view class="loading-kicker">组织内部计算流程</view>
+    <view class="loading-kicker">正在签发 2026 年度工牌</view>
     <view class="loading-mascot"><mascot scene="analysis" /></view>
     <view class="loading-title">正在计算。大概。</view>
     <view class="loading-active-line"><text class="loading-status">●</text><text class="loading-active-copy">{{activeCalculationLine}}</text></view>
@@ -10,37 +10,127 @@
   </view>
 </view>
 
+<view wx:elif="{{ready && isPublicResult}}" class="page-shell result-page public-result-page">
+  <view class="lanyard-rig">
+    <view class="lanyard-strap"></view>
+    <view class="lanyard-clasp"></view>
+  </view>
+
+  <view class="result-dossier public-dossier">
+    <view class="pass-punch-hole"></view>
+    <view class="dossier-body">
+      <view class="dossier-header">
+        <view class="pass-chip-pair">
+          <view class="ic-chip"></view>
+          <text class="dossier-record">好友年度工牌摘录</text>
+        </view>
+        <view class="holo-foil-badge">{{publicResult.stampText}}</view>
+      </view>
+      <image class="public-share-image" src="{{publicResult.comicImageUrl}}" mode="widthFix" />
+      <view class="dossier-copy public-copy">
+        <view class="persona-name">{{publicResult.personaName}}</view>
+        <view class="persona-copy">「{{publicResult.personaCopy}}」</view>
+      </view>
+      <view class="dossier-verdicts">
+        <view class="performance-block is-stamped">
+          <view class="performance-seal"><view class="seal-label">最终绩效</view><view class="final-score">{{publicResult.outcome}}</view></view>
+          <view class="score-subtitle">{{publicResult.outcomeSubtitle}}</view>
+        </view>
+        <view class="death-annotation">
+          <view class="death-kicker">主要绩效死因</view>
+          <view class="death-label">{{publicResult.deathCauseLabel}}</view>
+          <view class="death-record">{{publicResult.deathCauseRecord}}</view>
+        </view>
+      </view>
+      <view class="roast-box">
+        <view class="roast-row">
+          <view class="roast-tag">防替代检测</view>
+          <view class="roast-text">{{publicResult.aiReplaceNote}}</view>
+        </view>
+        <view class="roast-row">
+          <view class="roast-tag roast-tag-boss">老板人话翻译</view>
+          <view class="roast-text">{{publicResult.bossSaid}} → <text class="roast-truth">{{publicResult.bossTruth}}</text></view>
+        </view>
+      </view>
+    </view>
+    <view class="mag-stripe">
+      <text>烛龙实验室 · 2026</text>
+      <text class="mag-stripe-accent">仅展示匿名工牌</text>
+    </view>
+  </view>
+
+  <view class="result-actions public-actions">
+    <view wx:if="{{isSinglePageMode}}" class="single-page-tip">
+      <view class="single-page-tip-title">朋友圈预览模式</view>
+      <view class="single-page-tip-copy">点击屏幕右下角「前往小程序」，测测你的 2026 绩效并解锁你们的职场组合。</view>
+    </view>
+    <button wx:if="{{!isSinglePageMode}}" class="secondary-button" bindtap="startOwnTest">测测我的 2026 年终绩效</button>
+    <view wx:if="{{!isSinglePageMode}}" class="pair-privacy">测完后将自动在本机解码你们的职场组合。</view>
+  </view>
+
+  <ad-slot product-id="performance" slot-id="result_footer" />
+  <view class="disclaimer">{{publicResult.resultDisclaimer}}</view>
+</view>
+
 <view wx:elif="{{ready}}" class="page-shell result-page">
-  <view class="result-head">
-    <view class="result-brand"><text class="brand-dot"></text>烛龙实验室｜绩效内测会</view>
-    <view class="result-file-id">档案 · V3</view>
+  <view class="lanyard-rig">
+    <view class="lanyard-strap"></view>
+    <view class="lanyard-clasp"></view>
   </view>
 
   <view wx:if="{{revealStage >= 1}}" class="result-dossier">
-    <view class="dossier-header"><text class="kicker-pill kicker-pill-brand">CONFIDENTIAL</text><text class="dossier-record">组织内部校准记录</text></view>
-    <view class="dossier-copy">
-      <view class="persona-name">{{result.personaName}}</view>
-      <view class="persona-copy">「{{result.personaCopy}}」</view>
-    </view>
-    <view class="dossier-verdicts">
-      <view class="performance-block {{revealStage >= 2 ? 'is-stamped' : 'is-pending'}}">
-        <view class="performance-seal"><view class="seal-label">最终绩效</view><view class="final-score">{{result.outcome}}</view></view>
-        <view class="score-subtitle">{{result.outcomeSubtitle}}</view>
+    <view class="pass-punch-hole"></view>
+    <view class="dossier-body">
+      <view class="dossier-header">
+        <view class="pass-chip-pair">
+          <view class="ic-chip"></view>
+          <text class="kicker-pill kicker-pill-brand">CONFIDENTIAL</text>
+          <text class="dossier-record">组织内部校准记录</text>
+        </view>
+        <view class="holo-foil-badge">{{result.stampText}}</view>
       </view>
-      <view class="death-annotation">
-        <view class="death-kicker">主要绩效死因</view>
-        <view class="death-label">{{result.deathCauseLabel}}</view>
-        <view class="death-record">{{result.deathCauseRecord}}</view>
-        <view class="death-note">同样是 3.5，死法不同。</view>
+      <view class="dossier-copy">
+        <view class="persona-name">{{result.personaName}}</view>
+        <view class="persona-copy">「{{result.personaCopy}}」</view>
       </view>
+      <view wx:if="{{result.comicImageUrl}}" class="pass-comic-wrap">
+        <image class="pass-comic-image" src="{{result.comicImageUrl}}" mode="widthFix" />
+      </view>
+      <view class="dossier-verdicts">
+        <view class="performance-block {{revealStage >= 2 ? 'is-stamped' : 'is-pending'}}">
+          <view class="performance-seal"><view class="seal-label">最终绩效</view><view class="final-score">{{result.outcome}}</view></view>
+          <view class="score-subtitle">{{result.outcomeSubtitle}}</view>
+        </view>
+        <view class="death-annotation">
+          <view class="death-kicker">主要绩效死因</view>
+          <view class="death-label">{{result.deathCauseLabel}}</view>
+          <view class="death-record">{{result.deathCauseRecord}}</view>
+          <view class="death-note">同样是 3.5，死法不同。</view>
+        </view>
+      </view>
+      <view class="score-meta">{{result.calibrationSummary}}</view>
+      <view wx:if="{{!pairRelationship}}" class="dossier-mascot"><mascot scene="result" /></view>
+      <view wx:if="{{!pairRelationship && result.mascotNote}}" class="dossier-mascot-note">{{result.mascotNote}}</view>
     </view>
-    <view class="score-meta">{{result.calibrationSummary}}</view>
-    <view wx:if="{{!pairRelationship}}" class="dossier-mascot"><mascot scene="result" /></view>
-    <view wx:if="{{!pairRelationship && result.mascotNote}}" class="dossier-mascot-note">{{result.mascotNote}}</view>
+    <view class="mag-stripe" hover-class="text-pressed" bindtap="copyPairCode">
+      <text>对口径码 · {{pairCode}}</text>
+      <text class="mag-stripe-accent">点击复制 · 2026 有效</text>
+    </view>
   </view>
 
   <view wx:if="{{revealStage >= 3}}" class="reveal-card evidence-reveal panel">
-    <view class="section-kicker"><text class="kicker-pill">系统抓包</text></view>
+    <view class="section-kicker"><text class="kicker-pill">2026 毒舌补刀</text><text class="kicker-note">门禁加密备注</text></view>
+    <view class="roast-box">
+      <view class="roast-row">
+        <view class="roast-tag">防替代检测</view>
+        <view class="roast-text">{{result.aiReplaceNote}}</view>
+      </view>
+      <view class="roast-row">
+        <view class="roast-tag roast-tag-boss">老板人话翻译</view>
+        <view class="roast-text">{{result.bossSaid}} → <text class="roast-truth">{{result.bossTruth}}</text></view>
+      </view>
+    </view>
+    <view class="section-kicker roast-evidence-kicker"><text class="kicker-pill">系统抓包</text></view>
     <view class="evidence-item" wx:for="{{result.evidence}}" wx:key="id">
       <view class="evidence-index">{{index + 1}}</view><view class="evidence-text">{{item.text}}</view>
     </view>
@@ -87,6 +177,7 @@
     <view class="result-actions">
       <button class="secondary-button" bindtap="restart">对结果存疑，申请复议</button>
     </view>
+    <ad-slot product-id="performance" slot-id="result_footer" />
     <view class="disclaimer">{{result.resultDisclaimer}}</view>
   </block>
 

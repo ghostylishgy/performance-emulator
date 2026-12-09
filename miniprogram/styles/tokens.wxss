@@ -1,59 +1,63 @@
 page,
 :host {
-  /* Warm paper surfaces */
-  --color-page: #f6f1ea;
-  --color-card: #fffdf9;
-  --color-surface-subtle: #f1ebe4;
+  /* Holo Lanyard Pass — Titanium Mist & Acrylic Surfaces */
+  --color-page: #e2e8f0;
+  --color-card: #ffffff;
+  --color-surface-subtle: #edf2f7;
   --color-surface-raised: #ffffff;
 
-  /* Ink */
-  --color-text: #2b2628;
-  --color-text-secondary: #6b6266;
-  --color-text-muted: #9a9095;
-  --color-text-muted-readable: #6e686d;
-  --color-text-inverse: #fffdfb;
-  --color-dark: #302a2d;
+  /* Mirror Obsidian Ink */
+  --color-text: #0f131c;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94a3b8;
+  --color-text-muted-readable: #526075;
+  --color-text-inverse: #ffffff;
+  --color-dark: #0f131c;
 
-  /* Brand: berry pink */
-  --color-primary: #e94f87;
-  --color-primary-strong: #c9366f;
-  --color-primary-deep: #ad2455;
-  --color-primary-action: #c9366f;
-  --color-primary-ink: #bb2f63;
-  --color-primary-soft: #f5a0bd;
-  --color-primary-pale: #fbe4ed;
+  /* Primary: Electric Cyan / Cobalt Blue (WCAG AA calibrated text ink) */
+  --color-primary: #007aff;
+  --color-primary-cyan: #00c8ff;
+  --color-primary-strong: #005fcc;
+  --color-primary-deep: #004799;
+  --color-primary-action: #0f131c;
+  --color-primary-ink: #005fcc;
+  --color-primary-soft: #7dd3fc;
+  --color-primary-pale: #e8f4ff;
 
-  /* System and relationship: soft violet */
-  --color-secondary: #89658e;
-  --color-secondary-strong: #704f75;
-  --color-secondary-soft: #d7c2da;
-  --color-secondary-pale: #f0e7f1;
+  /* Secondary: Hyper Magenta (Death cause & Roast highlight) */
+  --color-secondary: #ff176b;
+  --color-secondary-strong: #c80e53;
+  --color-secondary-soft: #fda4af;
+  --color-secondary-pale: #ffeaf2;
 
-  /* Notes and review marks: warm yellow */
+  /* Accent: Smart IC Chip Gold & Notes */
   --color-accent: #f0ca6a;
-  --color-accent-strong: #dcae37;
-  --color-accent-soft: #fff3ca;
+  --color-accent-strong: #d4a648;
+  --color-accent-soft: #fff4d1;
 
-  /* Semantic colors are reserved for real states */
-  --color-success: #4f7d68;
-  --color-success-soft: #e2efe8;
-  --color-warning: #a66e29;
-  --color-warning-ink: #765b20;
-  --color-warning-soft: #fae9cf;
-  --color-risk: #b84a57;
-  --color-risk-soft: #f8dfe2;
+  /* Semantic states */
+  --color-success: #0ea572;
+  --color-success-soft: #dff7ee;
+  --color-warning: #b45309;
+  --color-warning-ink: #78350f;
+  --color-warning-soft: #fef3c7;
+  --color-risk: #e11d48;
+  --color-risk-soft: #ffe4e8;
 
-  /* Structure */
-  --color-border: #e4dad4;
-  --color-divider: #ede5df;
-  --color-disabled: #ddd6d1;
-  --color-disabled-text: #aaa19e;
-  --color-focus: #704f75;
-  --radius-card: 24rpx;
-  --radius-control: 18rpx;
-  --radius-tag: 8rpx;
-  --shadow-card: 0 12rpx 32rpx rgba(72, 51, 39, 0.08);
-  --shadow-action: 0 12rpx 28rpx rgba(201, 54, 111, 0.20);
+  /* Structure & Industrial Chrome */
+  --color-border: #cbd5e1;
+  --color-border-strong: #0f131c;
+  --color-divider: #e2e8f0;
+  --color-disabled: #cbd5e1;
+  --color-disabled-text: #94a3b8;
+  --color-focus: #007aff;
+  --radius-card: 28rpx;
+  --radius-pass: 44rpx;
+  --radius-control: 24rpx;
+  --radius-tag: 10rpx;
+  --shadow-card: 0 20rpx 44rpx rgba(15, 19, 28, 0.10);
+  --shadow-pass: 0 28rpx 54rpx rgba(15, 19, 28, 0.16);
+  --shadow-action: 0 14rpx 30rpx rgba(15, 19, 28, 0.24);
 
   /* Spacing scale */
   --space-xs: 12rpx;
@@ -66,15 +70,15 @@ page,
   /* Typography scale */
   --text-caption: 22rpx;
   --text-body: 28rpx;
-  --text-subtitle: 33rpx;
+  --text-subtitle: 32rpx;
   --text-title: 42rpx;
   --text-headline: 60rpx;
-  --text-display: 76rpx;
+  --text-display: 74rpx;
 
   /* Line height */
-  --leading-tight: 1.15;
+  --leading-tight: 1.12;
   --leading-snug: 1.35;
-  --leading-normal: 1.65;
+  --leading-normal: 1.62;
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

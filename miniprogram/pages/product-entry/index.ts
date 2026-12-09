@@ -1,5 +1,6 @@
-import { LOVE_ACCIDENT_PRODUCT_ID } from '../../config/products'
+import { LOVE_ACCIDENT_PRODUCT_ID, PERFORMANCE_PRODUCT_ID } from '../../config/products'
 import { parseLovePublicPersona } from '../../config/tests/love-accident/public-persona'
+import { decodePairCode } from '../../domain/v3-pairing'
 import { analytics } from '../../platform/analytics'
 import {
   buildProductHomePath,
@@ -28,6 +29,20 @@ Page({
       wx.reLaunch({
         url: buildProductPagePath(resolution.product.routes.result, resolution.product.product_id, source, {
           persona: publicPersona,
+        }),
+      })
+      return
+    }
+    const performancePublicCode = resolution.reason === 'requested'
+      && resolution.product.product_id === PERFORMANCE_PRODUCT_ID
+      && source === 'share'
+      && options.publicCode
+      ? decodePairCode(options.publicCode)
+      : null
+    if (performancePublicCode?.ok && resolution.product.routes.result) {
+      wx.reLaunch({
+        url: buildProductPagePath(resolution.product.routes.result, resolution.product.product_id, source, {
+          publicCode: options.publicCode,
         }),
       })
       return

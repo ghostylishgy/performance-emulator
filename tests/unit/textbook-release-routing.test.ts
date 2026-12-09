@@ -16,37 +16,33 @@ async function loadPage(path: string, history?: string) {
   return { instance, reLaunch, getStorageSync, setStorageSync, removeStorageSync }
 }
 
-describe('actual production registry: textbook release, no enable override', () => {
-  it.each([undefined, 'love_accident', 'performance'])('cold launch ignores retired history %s', async (history) => {
+describe('actual production registry: performance 2026 year-end release, no enable override', () => {
+  it.each([undefined, 'love_accident', 'textbook_desk'])('cold launch ignores inactive history %s', async (history) => {
     const { instance, reLaunch } = await loadPage('product-entry', history)
     instance.onLoad({})
-    expect(reLaunch).toHaveBeenCalledExactlyOnceWith({ url: '/pages/textbook-desk/index?product_id=textbook_desk&source=normal' })
+    expect(reLaunch).toHaveBeenCalledExactlyOnceWith({ url: '/pages/home/index?product_id=performance&source=normal' })
   })
-  it.each(['love-accident', 'love-quiz', 'love-result'])('blocks retired direct %s before reading or mutating its progress', async (path) => {
+
+  it.each(['love-accident', 'love-quiz', 'love-result', 'textbook-desk'])('blocks inactive direct %s before mutating progress', async (path) => {
     const { instance, reLaunch, getStorageSync, setStorageSync, removeStorageSync } = await loadPage(path)
-    instance.onLoad({ product_id: 'love_accident', source: 'share', persona: 'AUDIT' })
+    instance.onLoad({ product_id: path === 'textbook-desk' ? 'textbook_desk' : 'love_accident', source: 'share', persona: 'AUDIT' })
     instance.onShow?.()
-    expect(reLaunch).toHaveBeenCalledExactlyOnceWith({ url: '/pages/textbook-desk/index?product_id=textbook_desk&source=share' })
+    expect(reLaunch).toHaveBeenCalledExactlyOnceWith({ url: '/pages/home/index?product_id=performance&source=share' })
     expect(getStorageSync).not.toHaveBeenCalled()
     expect(setStorageSync).not.toHaveBeenCalled()
     expect(removeStorageSync).not.toHaveBeenCalled()
     instance.onUnload?.()
   })
-  it('rejects an old love share without forwarding its payload to the new default', async () => {
+
+  it('rejects an old love share without forwarding its payload to the performance default', async () => {
     const { instance, reLaunch } = await loadPage('product-entry', 'love_accident')
     instance.onLoad({ product_id: 'love_accident', source: 'share', persona: 'AUDIT', target: 'junior_7_upper' })
-    expect(reLaunch).toHaveBeenCalledExactlyOnceWith({ url: '/pages/textbook-desk/index?product_id=textbook_desk&source=normal' })
+    expect(reLaunch).toHaveBeenCalledExactlyOnceWith({ url: '/pages/home/index?product_id=performance&source=normal' })
   })
-  it('opens a textbook share transiently and records history only after onShow', async () => {
-    const { instance, reLaunch, getStorageSync, setStorageSync } = await loadPage('textbook-desk', 'love_accident')
-    instance.onLoad({ product_id: 'textbook_desk', source: 'share', mode: 'preview', target: 'primary_1_upper' })
-    expect(instance.data.ready).toBe(true)
-    expect(instance.data.viewModel.layout.hero.target.id).toBe('primary_1_upper')
-    expect(reLaunch).not.toHaveBeenCalled()
-    expect(getStorageSync).not.toHaveBeenCalled()
-    expect(setStorageSync).not.toHaveBeenCalled()
-    instance.onShow()
-    expect(setStorageSync).toHaveBeenCalledTimes(1)
-    instance.onUnload()
+
+  it('routes a performance pairCode share cleanly to the performance home page', async () => {
+    const { instance, reLaunch } = await loadPage('product-entry', 'textbook_desk')
+    instance.onLoad({ product_id: 'performance', source: 'share', pairCode: '23456' })
+    expect(reLaunch).toHaveBeenCalledExactlyOnceWith({ url: '/pages/home/index?pairCode=23456&product_id=performance&source=share' })
   })
 })
