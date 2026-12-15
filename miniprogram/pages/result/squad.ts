@@ -8,7 +8,6 @@ import {
   combineSquadEntries,
   evaluateSquad,
   extractSquadCodeFromText,
-  generateLocalSquadTag,
   MAX_SQUAD_MEMBERS,
   mergeSquadPeerEntries,
   parseSquadCodes,
@@ -227,10 +226,10 @@ Page({
       this.setData({ feedbackMsg: '这串字里没翻出 5 位码，再核对一眼？', feedbackTone: 'error' })
       return
     }
-    // 手动/剪贴板加人时生成独立匿名短标，确保同码同事可正常入座且不被误去重
+    // 手动/剪贴板加人时不伪造对方本机短标（只存 { code }），待对方点开链接后能精准识别自己并在回流时升级为对方真实短标
     const nextPeers: SquadEntry[] = [
       ...currentPeerEntries,
-      { code: extracted, tag: generateLocalSquadTag() },
+      { code: extracted },
     ]
     const sameTip = extracted === ownCode
       ? '入伙成功！这位同事居然和你测出了一模一样的结果。'

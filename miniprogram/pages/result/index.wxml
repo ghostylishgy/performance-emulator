@@ -282,22 +282,23 @@
         <view class="appeal-close-x" bindtap="closeAppeal">✕</view>
       </view>
 
-      <scroll-view scroll-y class="modal-scroll">
       <block wx:if="{{appealStage === 'pick'}}">
-        <view class="appeal-prompt">评委已上线：请陈述你申请复议的核心理由（30 秒内出终审）</view>
-        <view class="appeal-reasons">
-          <view
-            wx:for="{{appealReasons}}"
-            wx:key="id"
-            class="appeal-reason-btn"
-            hover-class="text-pressed"
-            data-reason="{{item.id}}"
-            bindtap="submitAppealReason"
-          >
-            <text class="appeal-reason-tag">申诉 {{index + 1}}</text>
-            <text class="appeal-reason-text">{{item.label}}</text>
+        <scroll-view scroll-y class="appeal-scroll-pick">
+          <view class="appeal-prompt">评委已上线：请陈述你申请复议的核心理由（30 秒内出终审）</view>
+          <view class="appeal-reasons">
+            <view
+              wx:for="{{appealReasons}}"
+              wx:key="id"
+              class="appeal-reason-btn"
+              hover-class="text-pressed"
+              data-reason="{{item.id}}"
+              bindtap="submitAppealReason"
+            >
+              <text class="appeal-reason-tag">申诉 {{index + 1}}</text>
+              <text class="appeal-reason-text">{{item.label}}</text>
+            </view>
           </view>
-        </view>
+        </scroll-view>
         <button class="text-button appeal-direct-restart" bindtap="restart">懒得扯皮，直接重做 25 题</button>
       </block>
 
@@ -310,19 +311,20 @@
       </block>
 
       <block wx:if="{{appealStage === 'verdict' && appealVerdict}}">
-        <view wx:if="{{appealUserLine}}" class="chat-bubble chat-bubble--user">{{appealUserLine}}</view>
-        <view class="chat-bubble chat-bubble--hr">{{appealVerdict.reply}}</view>
-        <view class="appeal-verdict-seal appeal-verdict-seal--{{appealVerdict.status}}">
-          <view class="appeal-verdict-main">{{appealVerdict.stampText}}</view>
-          <view class="appeal-verdict-sub">{{appealVerdict.stampSub}}</view>
-        </view>
+        <scroll-view scroll-y class="appeal-scroll-verdict">
+          <view wx:if="{{appealUserLine}}" class="chat-bubble chat-bubble--user">{{appealUserLine}}</view>
+          <view class="chat-bubble chat-bubble--hr">{{appealVerdict.reply}}</view>
+          <view class="appeal-verdict-seal appeal-verdict-seal--{{appealVerdict.status}}">
+            <view class="appeal-verdict-main">{{appealVerdict.stampText}}</view>
+            <view class="appeal-verdict-sub">{{appealVerdict.stampSub}}</view>
+          </view>
+        </scroll-view>
         <view class="appeal-actions">
           <button class="primary-button" bindtap="saveAppealPoster">保存带印章工牌发群吐槽</button>
           <button class="secondary-button" bindtap="resetAppealPick">换个理由再狡辩一次</button>
           <button class="text-button appeal-direct-restart" bindtap="restart">认命了，重新做 25 题</button>
         </view>
       </block>
-      </scroll-view>
     </view>
   </view>
 

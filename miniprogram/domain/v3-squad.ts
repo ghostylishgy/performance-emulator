@@ -183,14 +183,15 @@ export function mergeSquadPeerEntries(
   const persisted = cleanList(persistedEntries)
 
   // Step 1: 从 incoming 中过滤“自己”
-  const incomingHasAnyTag = incoming.some((item) => Boolean(item.tag))
+  // 优先按本机匿名短标精准剔除；若未命中本机短标，再剔除至多一条“无短标且等于本机码”的条目（兼容手动贴码加人 & 旧版无短标链接）
+  const matchedOwnTag = Boolean(normalizedOwnTag) && incoming.some((item) => item.tag === normalizedOwnTag)
   let filteredIncoming: SquadEntry[]
-  if (incomingHasAnyTag && normalizedOwnTag) {
+  if (matchedOwnTag) {
     filteredIncoming = incoming.filter((item) => item.tag !== normalizedOwnTag)
   } else {
     filteredIncoming = [...incoming]
-    const selfIdx = filteredIncoming.findIndex((item) => item.code === normalizedOwnCode)
-    if (selfIdx !== -1) filteredIncoming.splice(selfIdx, 1)
+    const untaggedSelfIdx = filteredIncoming.findIndex((item) => !item.tag && item.code === normalizedOwnCode)
+    if (untaggedSelfIdx !== -1) filteredIncoming.splice(untaggedSelfIdx, 1)
   }
 
   // Step 2: 合并 filteredIncoming（新链接优先）与 persisted（本机保留），杜绝重复入座
@@ -209,6 +210,7 @@ export function mergeSquadPeerEntries(
     pushEntry(entry)
   }
 
+  const incomingHasAnyTag = incoming.some((item) => Boolean(item.tag))
   // 多重集并集追踪：记录 persisted 中已遇到的每个无标/已消耗 code 序号
   const persistedSeenByCode = new Map<string, number>()
   const initialIncomingCodeCounts = new Map(mergedCodeCounts)

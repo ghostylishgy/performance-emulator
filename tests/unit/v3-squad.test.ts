@@ -299,5 +299,22 @@ describe('2026 2x2 squad workbench (zero-backend snowball & poster)', () => {
 
     // 工具函数边界：parseSquadTags 清洗非法字符
     expect(parseSquadTags('aa-1, , X9Y2, !')).toEqual(['AA1', '', 'X9Y2', ''])
+
+    // 终审 P1 往返验证：A 贴码拉 B（无短标）-> A 发群 [A(AAAA), B(无标)] -> B 点开只看到自己+A -> B 再转发 [B(BBBB), A(AAAA)] -> A 点开后升级 B 短标且仍只有 2 人
+    const bOpensPastedLink = mergeSquadPeerEntries(
+      codeB,
+      'BBBB',
+      combineSquadEntries([codeA, codeB], ['AAAA', '']),
+      [],
+    )
+    expect(bOpensPastedLink.peers).toEqual([{ code: codeA, tag: 'AAAA' }])
+
+    const aOpensReturnFromB = mergeSquadPeerEntries(
+      codeA,
+      'AAAA',
+      combineSquadEntries([codeB, codeA], ['BBBB', 'AAAA']),
+      [{ code: codeB }],
+    )
+    expect(aOpensReturnFromB.peers).toEqual([{ code: codeB, tag: 'BBBB' }])
   })
 })

@@ -142,9 +142,9 @@
         <view class="intro-copy">你干过的活，经过项目、汇报、老板和名额一通揉搓，年底到底会被算成啥样？</view>
         <view class="intro-emphasis">25 题，凭第一反应点就完事。</view>
         <view class="intro-copy intro-copy-brief">别装体面，想太久反而测不出你的真实牛马味。</view>
-        <button class="primary-button intro-button" bindtap="beginTest">来吧，算算看</button>
-        <view class="intro-footer">免责声明：系统平等创飞每一个打工人，如有雷同纯属工位装监控了。</view>
       </scroll-view>
+      <button class="primary-button intro-button" bindtap="beginTest">来吧，算算看</button>
+      <view class="intro-footer">免责声明：系统平等创飞每一个打工人，如有雷同纯属工位装监控了。</view>
     </view>
   </view>
 </view>
