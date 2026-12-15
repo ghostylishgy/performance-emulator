@@ -210,10 +210,17 @@ export function mergeSquadPeerEntries(
     pushEntry(entry)
   }
 
-  const incomingHasAnyTag = incoming.some((item) => Boolean(item.tag))
-  // 多重集并集追踪：记录 persisted 中已遇到的每个无标/已消耗 code 序号
+  // 多重集并集追踪：区分新链接中无短标条目，既避免无标重复，又允许本机真短标原地补全无标条目
   const persistedSeenByCode = new Map<string, number>()
   const initialIncomingCodeCounts = new Map(mergedCodeCounts)
+  const incomingUntaggedIndices = new Map<string, number[]>()
+  merged.forEach((item, idx) => {
+    if (!item.tag) {
+      const bucket = incomingUntaggedIndices.get(item.code) ?? []
+      bucket.push(idx)
+      incomingUntaggedIndices.set(item.code, bucket)
+    }
+  })
 
   for (const entry of persisted) {
     if (entry.tag && entry.tag === normalizedOwnTag) continue
@@ -221,10 +228,21 @@ export function mergeSquadPeerEntries(
       persistedSeenByCode.set(entry.code, (persistedSeenByCode.get(entry.code) ?? 0) + 1)
       continue
     }
+    // 若新链接里含有一个贴码产生的无标同码条目，而本机已有带真短标的该成员，则原地补全其短标而不重复占座
+    if (entry.tag) {
+      const untaggedBucket = incomingUntaggedIndices.get(entry.code)
+      if (untaggedBucket && untaggedBucket.length > 0) {
+        const upgradeIdx = untaggedBucket.shift()!
+        merged[upgradeIdx] = { code: entry.code, tag: entry.tag }
+        seenTags.add(entry.tag)
+        persistedSeenByCode.set(entry.code, (persistedSeenByCode.get(entry.code) ?? 0) + 1)
+        continue
+      }
+    }
     const nextOrdinal = (persistedSeenByCode.get(entry.code) ?? 0) + 1
     persistedSeenByCode.set(entry.code, nextOrdinal)
-    // 若新链接未带 tag（老链接回流），或本机该条无 tag，用多重集并集避免把同一人拼两遍
-    if ((!entry.tag || !incomingHasAnyTag) && nextOrdinal <= (initialIncomingCodeCounts.get(entry.code) ?? 0)) {
+    // 若本机该条无短标（如曾经手动贴码），用多重集并集避免与新链接里的同码成员拼成两人
+    if (!entry.tag && nextOrdinal <= (initialIncomingCodeCounts.get(entry.code) ?? 0)) {
       continue
     }
     pushEntry(entry)

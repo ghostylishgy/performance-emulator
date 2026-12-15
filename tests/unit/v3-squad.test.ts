@@ -316,5 +316,18 @@ describe('2026 2x2 squad workbench (zero-backend snowball & poster)', () => {
       [{ code: codeB }],
     )
     expect(aOpensReturnFromB.peers).toEqual([{ code: codeB, tag: 'BBBB' }])
+
+    // 隐蔽交叉边界：C 本机已认识带真短标的 B(BBBB)，点开 A 贴码发出含无标 B 的链接 [A(AAAA), B(无标), C(CCCC)]
+    // 必须原地补全 B 的短标为 BBBB，绝不把无标 B 和有标 B 拼成两个人！
+    const cOpensMixedPastedLink = mergeSquadPeerEntries(
+      codeC,
+      'CCCC',
+      combineSquadEntries([codeA, codeB, codeC], ['AAAA', '', 'CCCC']),
+      [{ code: codeB, tag: 'BBBB' }],
+    )
+    expect(cOpensMixedPastedLink.peers).toEqual([
+      { code: codeA, tag: 'AAAA' },
+      { code: codeB, tag: 'BBBB' },
+    ])
   })
 })
