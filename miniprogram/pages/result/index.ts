@@ -16,7 +16,19 @@ import type { PosterModel } from '../../platform/poster'
 import { recoverCorruptProgress } from '../../platform/progress-recovery'
 import { appendPairCode, createRelationshipShareMessage, createShareMessage, createTimelineShareMessage } from '../../platform/sharing'
 import { buildProductPagePath, buildProductSharePath, guardProductAccess, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
-import { clearPendingPairCode, clearProgress, loadPendingPairCode, loadProgress } from '../../platform/storage'
+import { clearPendingPairCode, clearProgress, loadBadgePreferences, loadPendingPairCode, loadPendingSquadCodes, loadProgress, saveBadgePreferences } from '../../platform/storage'
+import { parseSquadCodes } from '../../domain/v3-squad'
+import { isSoundMuted, playSound, toggleSoundMuted } from '../../platform/sound'
+import {
+  APPEAL_REASONS,
+  BADGE_SKINS,
+  pickNextNickname,
+  resolveAppealOutcome,
+  sanitizeBadgeNickname,
+  type AppealReasonId,
+  type AppealVerdict,
+  type BadgeSkinId,
+} from '../../config/tests/performance-simulator/creative-extras'
 
 const definition = getTestDefinition(defaultTestId)
 const product = getProduct(PERFORMANCE_PRODUCT_ID)!
@@ -33,6 +45,12 @@ let pageSource: ProductSource = 'normal'
 let accessAllowed = false
 let publicSharePayload: PairCodeResult | null = null
 let publicShareCode = ''
+let nicknameStep = 0
+let appealTimer: ReturnType<typeof setTimeout> | undefined
+let flipTimer: ReturnType<typeof setTimeout> | undefined
+let holoListenerActive = false
+let lastHoloUpdateAt = 0
+let holoMotionHandler: ((res: { x?: number; y?: number }) => void) | null = null
 
 const PERSONA_STAMPS: Record<PersonaId, string> = {
   single_point_failure: '✦ AI 连夜拒接',
@@ -70,6 +88,14 @@ function currentPairResult(): PairCodeResult {
 function clearResultTimers(): void {
   resultTimers.forEach((timer) => clearTimeout(timer))
   resultTimers = []
+  if (appealTimer) clearTimeout(appealTimer)
+  appealTimer = undefined
+  if (flipTimer) clearTimeout(flipTimer)
+  flipTimer = undefined
+}
+
+function vibrate(type: 'light' | 'medium' | 'heavy' = 'light'): void {
+  try { wx.vibrateShort?.({ type }) } catch { /* 忽略不支持短震动的运行环境 */ }
 }
 
 function schedule(callback: () => void, delay: number): void {
@@ -121,6 +147,25 @@ Page({
     manualPairExpanded: false,
     pairRelationship: null,
     posterSaving: false,
+    // 刷闸机状态 & 陀螺仪实时全息反光样式 & 3D 翻面 & 音效静音
+    gateSwiping: false,
+    gateUnlocked: false,
+    cardFlipped: false,
+    cardFlipping: false,
+    soundMuted: false,
+    holoStyle: '--holo-x: 50%; --holo-y: 35%; --holo-angle: 118deg;',
+    // 工牌 DIY：花名 + 3 套限定皮肤
+    badgeNickname: '',
+    badgeSkin: 'holo' as BadgeSkinId,
+    badgeSkins: BADGE_SKINS,
+    // 绩效复议 30 秒听证会彩蛋
+    appealVisible: false,
+    appealStage: 'pick' as 'pick' | 'typing' | 'verdict',
+    appealReasons: APPEAL_REASONS,
+    appealUserLine: '',
+    appealVerdict: null as AppealVerdict | null,
+    // 2~4 人草台班子待空降人数
+    pendingSquadCount: 0,
   },
   onLoad(options: ProductRouteOptions) {
     pageSource = normalizeProductSource(options.source)
@@ -188,6 +233,7 @@ Page({
       currentCalculationLines = calculationLines(evaluation)
       const initialPairCode = encodePairCode(currentPairResult())
       const pendingPairCode = loadPendingPairCode()
+      const pendingSquadCount = parseSquadCodes(loadPendingSquadCodes()).filter((code) => code !== initialPairCode).length
       let pairRelationship: RelationshipView | null = null
       let pairMessage = ''
       if (pendingPairCode) {
@@ -198,8 +244,11 @@ Page({
           analytics.track('pair_resolve', { product_id: product.product_id, testId: definition.id, relation: resolved.relationship.key, pair_source: 'share', source: pageSource })
         }
       }
+      const savedBadgePrefs = loadBadgePreferences()
       this.setData({
         isSinglePageMode: singlePageMode,
+        badgeNickname: savedBadgePrefs.nickname,
+        badgeSkin: savedBadgePrefs.skin,
         result: {
           ...viewModel,
           stampText: PERSONA_STAMPS[evaluation.primaryPersona] ?? '✦ 2026 限定版',
@@ -211,6 +260,7 @@ Page({
         pairInput: '',
         pairRelationship,
         pairMessage,
+        pendingSquadCount,
       })
       this.playCalculation()
     } catch {
@@ -220,6 +270,8 @@ Page({
   onShow() {
     if (!accessAllowed) return
     if (viewModel || publicSharePayload) rememberActiveProduct(product.product_id)
+    this.setData({ soundMuted: isSoundMuted() })
+    this.startHoloSensor()
     if (!hasShownOnce) {
       hasShownOnce = true
       return
@@ -230,9 +282,11 @@ Page({
   },
   onHide() {
     clearResultTimers()
+    this.stopHoloSensor()
   },
   onUnload() {
     clearResultTimers()
+    this.stopHoloSensor()
     hasShownOnce = false
     evaluation = null
     viewModel = null
@@ -241,6 +295,168 @@ Page({
     pageSource = 'normal'
     publicSharePayload = null
     publicShareCode = ''
+  },
+  startHoloSensor() {
+    if (holoListenerActive || typeof wx === 'undefined' || typeof wx.onAccelerometerChange !== 'function') return
+    holoListenerActive = true
+    holoMotionHandler = (res: { x?: number; y?: number }) => {
+      const now = Date.now()
+      if (now - lastHoloUpdateAt < 85) return
+      lastHoloUpdateAt = now
+      const gx = Math.max(-0.8, Math.min(0.8, Number(res?.x) || 0))
+      const gy = Math.max(-0.8, Math.min(0.8, Number(res?.y) || 0))
+      const px = Math.round(50 + gx * 48)
+      const py = Math.round(45 - gy * 42)
+      const angle = Math.round(118 + gx * 45)
+      this.setData({ holoStyle: `--holo-x: ${px}%; --holo-y: ${py}%; --holo-angle: ${angle}deg;` })
+    }
+    try {
+      wx.startAccelerometer?.({ interval: 'ui' })
+      wx.onAccelerometerChange(holoMotionHandler)
+    } catch {
+      holoListenerActive = false
+      holoMotionHandler = null
+    }
+  },
+  stopHoloSensor() {
+    if (!holoListenerActive) return
+    holoListenerActive = false
+    try {
+      if (holoMotionHandler && typeof wx !== 'undefined') wx.offAccelerometerChange?.(holoMotionHandler)
+      if (typeof wx !== 'undefined') wx.stopAccelerometer?.()
+    } catch { /* 忽略传感器停止异常 */ }
+    holoMotionHandler = null
+  },
+  toggleSound() {
+    const muted = toggleSoundMuted()
+    this.setData({ soundMuted: muted })
+    if (!muted) playSound('click')
+  },
+  toggleCardFlip() {
+    if (this.data.cardFlipping) return
+    playSound('click')
+    vibrate('light')
+    this.setData({ cardFlipping: true })
+    if (flipTimer) clearTimeout(flipTimer)
+    flipTimer = setTimeout(() => {
+      flipTimer = undefined
+      this.setData({
+        cardFlipped: !this.data.cardFlipped,
+        cardFlipping: false,
+      })
+    }, 150)
+  },
+  completeGateUnlock() {
+    if (!this.data.loading) return
+    clearResultTimers()
+    playSound('beep')
+    vibrate('medium')
+    this.setData({ gateSwiping: false, gateUnlocked: true })
+    schedule(() => {
+      this.revealDossierNow()
+    }, 180)
+  },
+  startGateSwipe() {
+    if (!this.data.loading || this.data.gateUnlocked) return
+    vibrate('light')
+    this.setData({ gateSwiping: true })
+    schedule(() => {
+      if (this.data.gateSwiping && this.data.loading) this.completeGateUnlock()
+    }, 420)
+  },
+  endGateSwipe() {
+    if (this.data.gateSwiping && !this.data.gateUnlocked) this.setData({ gateSwiping: false })
+  },
+  tapGateSwipe() {
+    if (!this.data.loading || this.data.gateUnlocked) return
+    this.completeGateUnlock()
+  },
+  revealDossierNow() {
+    this.setData({ loading: false, ready: true, revealStage: 1, gateSwiping: false, gateUnlocked: false })
+    analytics.track('result_view', {
+      product_id: product.product_id,
+      testId: definition.id,
+      testVersion: definition.version,
+      outcome: evaluation?.finalOutcome,
+      persona: evaluation?.primaryPersona,
+      source: pageSource,
+    })
+    schedule(() => {
+      vibrate('light')
+      this.setData({ revealStage: 2 })
+    }, SCORE_STAMP_DELAY_MS)
+    schedule(() => this.setData({ revealStage: 3 }), EVIDENCE_REVEAL_DELAY_MS)
+    schedule(() => this.setData({ revealStage: 4 }), ACTIONS_REVEAL_DELAY_MS)
+  },
+  onNicknameInput(event: any) {
+    const nickname = sanitizeBadgeNickname(String(event?.detail?.value ?? ''))
+    this.setData({ badgeNickname: nickname })
+    saveBadgePreferences({ nickname, skin: this.data.badgeSkin as BadgeSkinId })
+  },
+  rollRandomNickname() {
+    playSound('click')
+    vibrate('light')
+    nicknameStep += 1
+    const nextName = pickNextNickname(String(this.data.badgeNickname ?? ''), nicknameStep + String(this.data.pairCode ?? '').length)
+    this.setData({ badgeNickname: nextName })
+    saveBadgePreferences({ nickname: nextName, skin: this.data.badgeSkin as BadgeSkinId })
+  },
+  selectBadgeSkin(event: any) {
+    const skin = String(event?.currentTarget?.dataset?.skin ?? 'holo') as BadgeSkinId
+    if (!BADGE_SKINS.some((item) => item.id === skin)) return
+    playSound('click')
+    vibrate('light')
+    this.setData({ badgeSkin: skin })
+    saveBadgePreferences({ nickname: String(this.data.badgeNickname ?? ''), skin })
+  },
+  openAppeal() {
+    vibrate('light')
+    this.setData({
+      appealVisible: true,
+      appealStage: this.data.appealVerdict ? 'verdict' : 'pick',
+    })
+  },
+  closeAppeal() {
+    if (appealTimer) clearTimeout(appealTimer)
+    appealTimer = undefined
+    this.setData({ appealVisible: false })
+  },
+  submitAppealReason(event: any) {
+    const reasonId = String(event?.currentTarget?.dataset?.reason ?? 'overtime') as AppealReasonId
+    const reason = APPEAL_REASONS.find((item) => item.id === reasonId) ?? APPEAL_REASONS[0]!
+    vibrate('light')
+    if (appealTimer) clearTimeout(appealTimer)
+    this.setData({
+      appealStage: 'typing',
+      appealUserLine: reason.userLine,
+    })
+    const code = String(this.data.pairCode || '00000')
+    const outcome = String(evaluation?.finalOutcome || '3.5')
+    appealTimer = setTimeout(() => {
+      appealTimer = undefined
+      const verdict = resolveAppealOutcome(reason.id, code, outcome)
+      playSound('stamp')
+      vibrate('heavy')
+      this.setData({
+        appealStage: 'verdict',
+        appealVerdict: verdict,
+      })
+    }, 900)
+  },
+  resetAppealPick() {
+    this.setData({ appealStage: 'pick' })
+  },
+  saveAppealPoster() {
+    this.closeAppeal()
+    return this.saveSinglePoster()
+  },
+  openSquadWorkbench() {
+    playSound('click')
+    vibrate('light')
+    const nick = String(this.data.badgeNickname ?? '').trim()
+    wx.navigateTo({
+      url: buildProductPagePath('/pages/result/squad', product.product_id, pageSource, nick ? { nick } : {}),
+    })
   },
   startOwnTest() {
     analytics.track('test_start', { product_id: product.product_id, testId: definition.id, testVersion: definition.version, source: pageSource })
@@ -267,6 +483,8 @@ Page({
       loading: true,
       ready: false,
       revealStage: 0,
+      gateSwiping: false,
+      gateUnlocked: false,
       resultLineIndex: 0,
       activeCalculationLine: lines[0] ?? '',
     })
@@ -274,18 +492,9 @@ Page({
       schedule(() => this.setData({ resultLineIndex: offset + 1, activeCalculationLine: line }), interval * (offset + 1))
     })
     schedule(() => {
-      this.setData({ loading: false, ready: true, revealStage: 1 })
-      analytics.track('result_view', {
-        product_id: product.product_id,
-        testId: definition.id,
-        testVersion: definition.version,
-        outcome: evaluation?.finalOutcome,
-        persona: evaluation?.primaryPersona,
-        source: pageSource,
-      })
-      schedule(() => this.setData({ revealStage: 2 }), SCORE_STAMP_DELAY_MS)
-      schedule(() => this.setData({ revealStage: 3 }), EVIDENCE_REVEAL_DELAY_MS)
-      schedule(() => this.setData({ revealStage: 4 }), ACTIONS_REVEAL_DELAY_MS)
+      playSound('beep')
+      vibrate('medium')
+      this.revealDossierNow()
     }, definition.calculation.durationMs)
   },
   shareIntent() {
@@ -319,7 +528,7 @@ Page({
     if (!evaluation) return
     try {
       const pairCode = encodePairCode(currentPairResult())
-      this.setData({ pairCode, pairMessage: '匿名码已在本机生成。', pairMessageTone: 'success' })
+      this.setData({ pairCode, pairMessage: '匿名码印好了，直接甩去摸鱼群。', pairMessageTone: 'success' })
       analytics.track('pair_create', { product_id: product.product_id, testId: definition.id, source: pageSource })
     } catch (error) {
       this.setData({ pairMessage: error instanceof Error ? error.message : '生成失败，请稍后再试。', pairMessageTone: 'error' })
@@ -365,17 +574,25 @@ Page({
         action_result: status,
         source: pageSource,
       })
-      if (status === 'saved') wx.showToast({ title: '已保存到相册', icon: 'success' })
-      if (status === 'failed') wx.showToast({ title: '保存失败，请稍后再试', icon: 'none' })
+      if (status === 'saved') wx.showToast({ title: '工牌已存进相册', icon: 'success' })
+      if (status === 'failed') wx.showToast({ title: '相册没接住，再点一次试试', icon: 'none' })
     } catch {
-      wx.showToast({ title: '生成结果卡失败', icon: 'none' })
+      wx.showToast({ title: '画布打了个盹，麻烦再戳一下', icon: 'none' })
     } finally {
       this.setData({ posterSaving: false })
     }
   },
   saveSinglePoster() {
     if (!viewModel) return
-    return this.savePoster(createSinglePosterModel(viewModel))
+    const comicAsset = evaluation ? getPerformanceShareAsset(evaluation.primaryPersona, 'comic') : undefined
+    const appeal = this.data.appealVerdict as AppealVerdict | null
+    return this.savePoster(createSinglePosterModel({
+      ...viewModel,
+      comicImageUrl: comicAsset,
+      nickname: String(this.data.badgeNickname ?? ''),
+      skin: this.data.badgeSkin as BadgeSkinId,
+      appealStamp: appeal?.stampText ?? '',
+    }))
   },
   saveRelationshipPoster() {
     const relationship = this.data.pairRelationship as RelationshipView | null
@@ -384,6 +601,7 @@ Page({
       relationship,
       ownPersonaName: relationship.ownPersonaName,
       peerPersonaName: relationship.peerPersonaName,
+      skin: this.data.badgeSkin as BadgeSkinId,
     }))
   },
   onShareAppMessage(options: { from?: string; target?: { dataset?: { shareMode?: string } } }) {

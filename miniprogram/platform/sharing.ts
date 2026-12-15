@@ -40,7 +40,7 @@ function resolvePersonaName(definition: V3TestDefinition, personaId: PersonaId):
 
 export function createHomeShareMessage(definition: V3TestDefinition): ShareMessage {
   return {
-    title: '2026 大厂绩效模拟器｜测测你的工位物种和抗替代指数',
+    title: 'MBTI 过时了，快来测 2026 大厂绩效模拟器，看你算哪路工位牛马！',
     path: sharePathFor(definition),
     imageUrl: PERFORMANCE_DEFAULT_SINGLE_SHARE,
   }
@@ -48,7 +48,7 @@ export function createHomeShareMessage(definition: V3TestDefinition): ShareMessa
 
 export function createHomeTimelineShareMessage(definition: V3TestDefinition): TimelineShareMessage {
   return {
-    title: '2026 大厂绩效模拟器｜25 题测测你的工位物种',
+    title: 'MBTI 退下！25 题测出你的 2026 职场工位物种与真实绩效',
     query: shareQueryFor(definition),
     imageUrl: PERFORMANCE_DEFAULT_SINGLE_SHARE,
   }
@@ -92,7 +92,7 @@ export function createRelationshipShareMessage(
   relationship: PairRelationship,
 ): ShareMessage {
   return {
-    title: `跟同事对完口径，系统判我俩是「${relationship.title}」`,
+    title: `笑死，跟同事对完口径，系统判我俩是「${relationship.title}」！`,
     path: sharePathFor(definition),
     imageUrl: PERFORMANCE_RELATIONSHIP_SHARE,
   }

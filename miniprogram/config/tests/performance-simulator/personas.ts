@@ -8,7 +8,7 @@ export const personas: PersonaDefinition[] = [
   {
     id: 'single_point_failure',
     name: '单点故障型',
-    copy: '组织运行时未必写了你的名字，但真出问题时，大家的通讯录会自动想到你。',
+    copy: '平时架构图查无此人，一旦线上炸锅，全公司通讯录三秒内自动把你顶到置顶。',
     signals: {
       C: { Q4A: 3, Q4B: 2, Q4C: -3, Q4D: 1, Q5D: 1, Q18A: 2, Q18B: 1, Q18C: -3, Q18D: 3, Q22A: 2 },
       D: { Q5A: 3, Q5B: 2, Q17A: 1, Q22A: 2, Q22B: 2 },
@@ -24,7 +24,7 @@ export const personas: PersonaDefinition[] = [
   {
     id: 'invisible_contributor',
     name: '隐形苦劳型',
-    copy: '活确实干了，结果也确实有了；只是在组织记忆里，你偶尔被压缩成了“团队”。',
+    copy: '活是你扛的，火是你救的；年底发喜报时，你被压缩进了“感谢团队”四个字里。',
     signals: {
       C: contributionSignals,
       V: { Q13A: -3, Q13B: 2, Q13C: 1, Q13D: 3, Q16A: -3, Q16B: 2, Q16C: 3, Q16D: 3 },
@@ -40,7 +40,7 @@ export const personas: PersonaDefinition[] = [
   {
     id: 'result_captioner',
     name: '成果字幕师',
-    copy: '你做的不是 PPT，是把埋头苦干的散装现场，重新排版成合乎大盘逻辑的汇报奇迹。',
+    copy: '你做的哪是 PPT，你是在把散装烂摊子现场炼金成大老板眼里的战略奇迹。',
     signals: {
       C: contributionSignals,
       T: { Q12A: 3, Q13A: 3, Q16A: 3, Q14C: 1, Q13D: -3, Q16D: -3 },
@@ -56,7 +56,7 @@ export const personas: PersonaDefinition[] = [
   {
     id: 'wild_middleware',
     name: '野生中间件',
-    copy: '组织架构图里不一定有这条线，但人、信息和事情经常通过你才能真正接起来。',
+    copy: '正式流程压根没画你这条线，但全公司的人、锅和救急进度，全靠你微信私聊硬连着。',
     signals: {
       R: { Q5C: 3, Q9B: 3, Q10B: 3, Q2B: 1, Q10D: 2, Q15B: 1 },
       L: { Q5C: 2, Q9B: 1, Q10B: 3, Q2C: 2, Q10C: 3, Q10D: 2, Q15B: 2 },
@@ -73,7 +73,7 @@ export const personas: PersonaDefinition[] = [
   {
     id: 'reality_patcher',
     name: '现实补丁师',
-    copy: '别人还在等正式方案，你已经用最野的路子把现场先跑通了，临了还不忘提醒同事：“先别声张。”',
+    copy: '别人还在拉会对齐方案，你已经用胶带糊出了能跑的线上版本，临了还比了个“嘘”。',
     signals: {
       W: { Q10D: 3, Q15C: 3, Q17C: 2, Q2A: 1, Q9A: 1 },
       E: { Q17C: 3, Q9A: 1 },
@@ -89,7 +89,7 @@ export const personas: PersonaDefinition[] = [
   {
     id: 'desk_firewall',
     name: '工位防火墙',
-    copy: '想把活塞给你，手续必须比报销还齐全。没有明确拍板人和对齐邮件，谁也别想踏进你工位半步。',
+    copy: '想顺手往你桌上塞黑锅？手续必须比报销还齐全，没邮件没拍板人谁也别想近身。',
     signals: {
       S: { Q2C: 3, Q6A: 3, Q6D: 3, Q7A: 2, Q7D: 2, Q8B: 3, Q15A: 3, Q17A: 2, Q17B: 2, Q17D: 1 },
       T: { Q2C: 1, Q8B: 2, Q17B: 2, Q17D: 3 },
@@ -108,7 +108,7 @@ export const personas: PersonaDefinition[] = [
   {
     id: 'org_weather_station',
     name: '组织气象台',
-    copy: '领导的邮件还没发，你已经从他今天关会议室门的声音里，听懂了下季度的预算。',
+    copy: '全员通知还没发，你光听老板关会议室门那一下的力道，就已经算出了下季度裁员名单。',
     signals: {
       S: { Q12B: 3, Q17B: 2, Q20C: 2, Q3A: 1, Q3B: 1, Q3C: 2, Q3D: 1, Q11A: 1, Q11B: 2, Q11C: 2, Q11D: 1, Q25A: 1, Q25B: 2, Q25C: 2, Q25D: 1 },
       I: { Q12B: 3, Q17B: 3, Q20C: 2, Q3A: 1, Q3B: 2, Q3C: 2, Q3D: 1, Q11A: 2, Q11B: 2, Q11C: 1, Q11D: 2, Q25A: 1, Q25B: 2, Q25C: 2, Q25D: 1 },
@@ -126,7 +126,7 @@ export const personas: PersonaDefinition[] = [
   {
     id: 'stable_worker',
     name: '稳定牛马型',
-    copy: '没有特别离谱的单一属性，胜在稳定、耐用，放进大多数组织环境里都能正常运行。',
+    copy: '你没什么致命短板，唯一的缺点是：既不够贵到被裁，也不够疯到被提拔，完美卡在 3.5 的舒适区。',
     signals: {},
     criteria: [{ kind: 'axisMin', axis: '__fallback_only__', min: 1 }],
     coreEvidenceAnswers: [],

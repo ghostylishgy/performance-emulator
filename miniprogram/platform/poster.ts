@@ -1,4 +1,5 @@
 import type { PairRelationship, ResultViewModel } from '../config/v3-types'
+import type { BadgeSkinId } from '../config/tests/performance-simulator/creative-extras'
 
 export interface PosterModel {
   kind: 'single' | 'relationship'
@@ -11,15 +12,27 @@ export interface PosterModel {
   evidence: string[]
   participants?: string[]
   footer: string
+  comicImageUrl?: string
+  nickname?: string
+  skin?: BadgeSkinId
+  appealStamp?: string
+}
+
+export interface SinglePosterInput extends Partial<ResultViewModel> {
+  comicImageUrl?: string
+  nickname?: string
+  skin?: BadgeSkinId
+  appealStamp?: string
 }
 
 export interface RelationshipPosterInput {
   relationship: Pick<PairRelationship, 'title' | 'copy'>
   ownPersonaName: string
   peerPersonaName: string
+  skin?: BadgeSkinId
 }
 
-export function createSinglePosterModel(result: Partial<ResultViewModel>): PosterModel {
+export function createSinglePosterModel(result: SinglePosterInput): PosterModel {
   const available = (result.evidence ?? []).filter((item) => Boolean(item?.text))
   const pickedEvidence = [
     ...available.filter((item) => item.source === 'synthesis'),
@@ -33,7 +46,11 @@ export function createSinglePosterModel(result: Partial<ResultViewModel>): Poste
     score: result.outcome ?? '—', title: result.personaName ?? '待识别职场本体',
     subtitle: `主要死因：${result.deathCauseLabel ?? '暂无明显死因'}`,
     quote: result.personaCopy ?? '系统暂时没有形成稳定判断。', evidence,
-    footer: '同样是3.5，死法各不相同。\n大厂绩效模拟器',
+    footer: '同样是 3.5，死法各不相同。\n大厂绩效模拟器',
+    comicImageUrl: result.comicImageUrl,
+    nickname: result.nickname?.trim() || undefined,
+    skin: result.skin ?? 'holo',
+    appealStamp: result.appealStamp?.trim() || undefined,
   }
 }
 
@@ -44,6 +61,7 @@ export function createRelationshipPosterModel(input: Partial<RelationshipPosterI
     quote: input.relationship?.copy ?? '系统暂时没能读懂这组关系。', evidence: [],
     participants: [input.peerPersonaName ?? '对方人格', input.ownPersonaName ?? '我的人格'],
     footer: '你俩凑一起，系统是这么看的。\n大厂绩效模拟器',
+    skin: input.skin ?? 'holo',
   }
 }
 
@@ -120,42 +138,103 @@ function withRotation(context: any, x: number, y: number, angle: number, draw: (
   context.restore()
 }
 
-function drawSinglePaper(context: any): void {
-  context.fillStyle = POSTER_COLORS.page
+interface PosterSkinPalette {
+  outerBg: string
+  frameBorder: string
+  cardBg: string
+  scanline: string
+  titleInk: string
+  bodyInk: string
+  accent: string
+  footerBg: string
+  footerText: string
+  footerAccent: string
+  quoteBg: string
+}
+
+function resolvePosterSkin(skin?: BadgeSkinId): PosterSkinPalette {
+  if (skin === 'obsidian_gold') {
+    return {
+      outerBg: '#0d1017',
+      frameBorder: '#f0ca6a',
+      cardBg: '#161b26',
+      scanline: '#1f2636',
+      titleInk: '#fdf4d7',
+      bodyInk: '#cbd5e1',
+      accent: '#f0ca6a',
+      footerBg: '#d4a648',
+      footerText: '#0f131c',
+      footerAccent: '#0f131c',
+      quoteBg: '#1f2533',
+    }
+  }
+  if (skin === 'cyber_lime') {
+    return {
+      outerBg: '#0b110d',
+      frameBorder: '#a3ff12',
+      cardBg: '#131b16',
+      scanline: '#1b2720',
+      titleInk: '#f0fdf4',
+      bodyInk: '#bbf7d0',
+      accent: '#a3ff12',
+      footerBg: '#a3ff12',
+      footerText: '#0f131c',
+      footerAccent: '#0f131c',
+      quoteBg: '#1a271f',
+    }
+  }
+  return {
+    outerBg: POSTER_COLORS.page,
+    frameBorder: POSTER_COLORS.paperEdge,
+    cardBg: POSTER_COLORS.card,
+    scanline: POSTER_COLORS.paperFiber,
+    titleInk: POSTER_COLORS.primaryStrong,
+    bodyInk: POSTER_COLORS.ink,
+    accent: POSTER_COLORS.tape,
+    footerBg: POSTER_COLORS.paperEdge,
+    footerText: '#e2e8f0',
+    footerAccent: POSTER_COLORS.tape,
+    quoteBg: POSTER_COLORS.primaryPale,
+  }
+}
+
+function drawSinglePaper(context: any, skin: PosterSkinPalette): void {
+  context.fillStyle = skin.outerBg
   context.fillRect(0, 0, 375, 600)
-  // Metallic lanyard pass outer obsidian border & crisp white acrylic body
-  fillRoundedRect(context, 10, 10, 355, 580, 22, POSTER_COLORS.paperEdge)
-  fillRoundedRect(context, 13, 13, 349, 574, 19, POSTER_COLORS.card)
+  // Metallic lanyard pass outer border & crisp body
+  fillRoundedRect(context, 10, 10, 355, 580, 22, skin.frameBorder)
+  fillRoundedRect(context, 13, 13, 349, 574, 19, skin.cardBg)
   // Top badge slot punch hole
-  fillRoundedRect(context, 157, 20, 61, 10, 5, POSTER_COLORS.paperEdge)
-  fillRoundedRect(context, 159, 22, 57, 6, 3, POSTER_COLORS.paperLayer)
+  fillRoundedRect(context, 157, 20, 61, 10, 5, skin.frameBorder)
+  fillRoundedRect(context, 159, 22, 57, 6, 3, skin.outerBg)
   // Subtle titanium scanline accents
-  context.fillStyle = POSTER_COLORS.paperFiber
+  context.fillStyle = skin.scanline
   for (let index = 0; index < 36; index += 1) {
     context.fillRect(16, 40 + index * 14, 343, 1)
   }
 }
 
-function drawPosterHeader(context: any, model: PosterModel, spineColor: string): void {
+function drawPosterHeader(context: any, model: PosterModel, spineColor: string, skin: PosterSkinPalette): void {
   if (model.kind === 'single') {
     // Smart IC Chip (gold)
     fillRoundedRect(context, 24, 36, 30, 22, 5, POSTER_COLORS.paperEdge)
     fillRoundedRect(context, 26, 38, 26, 18, 4, POSTER_COLORS.accent)
-    context.fillStyle = POSTER_COLORS.ink
+    context.fillStyle = skin.bodyInk
     context.font = '900 11px sans-serif'
     context.fillText(model.brand, 62, 39)
 
     withRotation(context, 314, 48, -0.04, () => {
-      fillRoundedRect(context, 274, 34, 80, 26, 6, POSTER_COLORS.paperEdge)
-      fillRoundedRect(context, 276, 36, 76, 22, 5, POSTER_COLORS.primaryPale)
-      context.fillStyle = POSTER_COLORS.primaryStrong
+      fillRoundedRect(context, 274, 34, 80, 26, 6, skin.frameBorder)
+      fillRoundedRect(context, 276, 36, 76, 22, 5, skin.quoteBg)
+      context.fillStyle = skin.accent === POSTER_COLORS.tape ? POSTER_COLORS.primaryStrong : skin.accent
       context.font = '900 10px sans-serif'
       context.fillText('2026 PASS', 286, 42)
     })
 
-    context.fillStyle = POSTER_COLORS.primaryStrong
+    context.fillStyle = skin.accent === POSTER_COLORS.tape ? POSTER_COLORS.primaryStrong : skin.accent
     context.font = '800 11px sans-serif'
-    context.fillText('HOLO LANYARD PASS · V3', 28, 67)
+    const headerSub = model.nickname ? `持牌花名 · ${model.nickname}` : 'HOLO LANYARD PASS · V3'
+    context.fillText(headerSub, 28, 67)
     return
   }
 
@@ -164,7 +243,7 @@ function drawPosterHeader(context: any, model: PosterModel, spineColor: string):
   // 与单人海报对齐的全息工牌头部（避开顶部 y=20..30 挂孔）
   fillRoundedRect(context, 24, 36, 30, 22, 5, POSTER_COLORS.paperEdge)
   fillRoundedRect(context, 26, 38, 26, 18, 4, POSTER_COLORS.accent)
-  context.fillStyle = POSTER_COLORS.ink
+  context.fillStyle = skin.bodyInk
   context.font = '900 11px sans-serif'
   context.fillText(model.brand, 62, 39)
   context.fillStyle = POSTER_COLORS.secondaryStrong
@@ -200,6 +279,7 @@ const SINGLE_POSTER_LAYOUT = {
 
 interface PosterDrawAssets {
   mascot?: any
+  comic?: any
   qrCode?: any
 }
 
@@ -288,18 +368,18 @@ function drawEvidenceMemo(context: any, model: PosterModel, y: number): void {
   }
 }
 
-function drawSingleFooter(context: any, model: PosterModel, assets: PosterDrawAssets): void {
+function drawSingleFooter(context: any, model: PosterModel, assets: PosterDrawAssets, skin: PosterSkinPalette): void {
   const y = 532
-  // Brushed obsidian magnetic stripe footer
-  fillRoundedRect(context, 13, y, 349, 55, 16, POSTER_COLORS.paperEdge)
-  context.fillStyle = POSTER_COLORS.paperEdge
+  // Brushed obsidian / gold / lime magnetic stripe footer
+  fillRoundedRect(context, 13, y, 349, 55, 16, skin.footerBg)
+  context.fillStyle = skin.footerBg
   context.fillRect(13, y, 349, 20)
 
   const footerLines = String(model.footer).split('\n')
-  context.fillStyle = '#e2e8f0'
+  context.fillStyle = skin.footerText
   context.font = '700 11px sans-serif'
   context.fillText(footerLines[0] ?? '', 28, y + 13)
-  context.fillStyle = POSTER_COLORS.tape
+  context.fillStyle = skin.footerAccent
   context.font = '900 12px sans-serif'
   context.fillText(footerLines[1] ?? '', 28, y + 32)
 
@@ -320,8 +400,45 @@ function drawSingleFooter(context: any, model: PosterModel, assets: PosterDrawAs
   context.fillText('烛', 324, y + 20)
 }
 
-function drawSinglePoster(context: any, model: PosterModel, assets: PosterDrawAssets): void {
-  context.fillStyle = POSTER_COLORS.primaryStrong
+function drawAppealOverlayStamp(context: any, stampText: string, x: number, y: number): void {
+  const isGold = stampText.includes('精神股东')
+  withRotation(context, x + 64, y + 18, -0.1, () => {
+    fillRoundedRect(context, x, y, 134, 34, 8, isGold ? POSTER_COLORS.accent : POSTER_COLORS.secondary)
+    fillRoundedRect(context, x + 2.5, y + 2.5, 129, 29, 6, isGold ? POSTER_COLORS.paperEdge : '#fff1f2')
+    context.fillStyle = isGold ? POSTER_COLORS.accent : POSTER_COLORS.secondaryStrong
+    context.font = '900 11px sans-serif'
+    context.fillText(stampText.slice(0, 11), x + 10, y + 11)
+  })
+}
+
+function drawComicShowcase(context: any, comic: any, x: number, y: number, width: number, height: number, skin: PosterSkinPalette): void {
+  fillRoundedRect(context, x, y, width, height, 12, skin.frameBorder)
+  try {
+    const srcW = Number(comic.width) || 520
+    const srcH = Number(comic.height) || 364
+    const innerW = width - 4
+    const innerH = height - 4
+    const dstRatio = innerW / innerH
+    const srcRatio = srcW / srcH
+    let sx = 0
+    let sy = 0
+    let sw = srcW
+    let sh = srcH
+    if (srcRatio > dstRatio) {
+      sw = Math.round(srcH * dstRatio)
+      sx = Math.round((srcW - sw) / 2)
+    } else {
+      sh = Math.round(srcW / dstRatio)
+      sy = Math.round((srcH - sh) * 0.45)
+    }
+    context.drawImage(comic, sx, sy, sw, sh, x + 2, y + 2, innerW, innerH)
+  } catch {
+    // Keep poster rendering resilient if the comic image fails to decode.
+  }
+}
+
+function drawSinglePoster(context: any, model: PosterModel, assets: PosterDrawAssets, skin: PosterSkinPalette): void {
+  context.fillStyle = skin.titleInk
   context.font = '900 36px sans-serif'
   const titleLines = wrapCanvasText(context, model.title, SINGLE_POSTER_LAYOUT.titleWidth, 2)
   const titleEnd = drawLines(
@@ -335,32 +452,53 @@ function drawSinglePoster(context: any, model: PosterModel, assets: PosterDrawAs
   drawSingleUnderline(context, underlineY)
   drawSingleMascot(context, assets.mascot)
 
-  const quote = `“${model.quote}”`
-  context.font = '700 13px sans-serif'
-  let quoteLines = wrapCanvasText(context, quote, SINGLE_POSTER_LAYOUT.quoteWidth - SINGLE_POSTER_LAYOUT.quotePaddingX * 2, 20)
-  if (quoteLines.length > SINGLE_POSTER_LAYOUT.quoteMaxLines) {
+  let factY: number
+  if (assets.comic && typeof context.drawImage === 'function') {
+    // 完整视觉爆点版：在全息工牌大海报中嵌入高清讽刺漫画神图
+    const comicY = Math.max(146, underlineY + 10)
+    const comicHeight = 140
+    drawComicShowcase(context, assets.comic, SINGLE_POSTER_LAYOUT.quoteX, comicY, SINGLE_POSTER_LAYOUT.quoteWidth, comicHeight, skin)
+    if (model.appealStamp) {
+      drawAppealOverlayStamp(context, model.appealStamp, SINGLE_POSTER_LAYOUT.quoteX + SINGLE_POSTER_LAYOUT.quoteWidth - 144, comicY + comicHeight - 40)
+    }
+    const compactQuoteY = comicY + comicHeight + 8
+    fillRoundedRect(context, SINGLE_POSTER_LAYOUT.quoteX, compactQuoteY, SINGLE_POSTER_LAYOUT.quoteWidth, 44, 10, skin.quoteBg)
+    context.fillStyle = skin.bodyInk
     context.font = '700 12px sans-serif'
-    quoteLines = wrapCanvasText(context, quote, SINGLE_POSTER_LAYOUT.quoteWidth - SINGLE_POSTER_LAYOUT.quotePaddingX * 2, 20)
+    const compactLines = wrapCanvasText(context, `“${model.quote}”`, SINGLE_POSTER_LAYOUT.quoteWidth - 28, 2)
+    drawLines(context, compactLines, SINGLE_POSTER_LAYOUT.quoteX + 14, compactQuoteY + 8, 15)
+    factY = compactQuoteY + 52
+  } else {
+    const quote = `“${model.quote}”`
+    context.font = '700 13px sans-serif'
+    let quoteLines = wrapCanvasText(context, quote, SINGLE_POSTER_LAYOUT.quoteWidth - SINGLE_POSTER_LAYOUT.quotePaddingX * 2, 20)
+    if (quoteLines.length > SINGLE_POSTER_LAYOUT.quoteMaxLines) {
+      context.font = '700 12px sans-serif'
+      quoteLines = wrapCanvasText(context, quote, SINGLE_POSTER_LAYOUT.quoteWidth - SINGLE_POSTER_LAYOUT.quotePaddingX * 2, 20)
+    }
+    quoteLines = quoteLines.slice(0, SINGLE_POSTER_LAYOUT.quoteMaxLines)
+    const quoteY = Math.max(SINGLE_POSTER_LAYOUT.quoteMinY, underlineY + 13)
+    const quoteHeight = Math.max(96, SINGLE_POSTER_LAYOUT.quoteTopPadding + quoteLines.length * SINGLE_POSTER_LAYOUT.quoteLineHeight + 18)
+    drawQuotePaper(context, SINGLE_POSTER_LAYOUT.quoteX, quoteY, SINGLE_POSTER_LAYOUT.quoteWidth, quoteHeight)
+    context.fillStyle = POSTER_COLORS.secondary
+    context.font = '900 27px sans-serif'
+    context.fillText('“', 38, quoteY + 9)
+    context.fillText('”', 316, quoteY + quoteHeight - 34)
+    context.fillStyle = POSTER_COLORS.ink
+    drawLines(
+      context,
+      quoteLines,
+      SINGLE_POSTER_LAYOUT.quoteX + SINGLE_POSTER_LAYOUT.quotePaddingX,
+      quoteY + SINGLE_POSTER_LAYOUT.quoteTopPadding,
+      SINGLE_POSTER_LAYOUT.quoteLineHeight,
+    )
+    if (model.appealStamp) {
+      drawAppealOverlayStamp(context, model.appealStamp, 212, quoteY + quoteHeight - 38)
+    }
+    factY = quoteY + quoteHeight + SINGLE_POSTER_LAYOUT.factsGap
   }
-  quoteLines = quoteLines.slice(0, SINGLE_POSTER_LAYOUT.quoteMaxLines)
-  const quoteY = Math.max(SINGLE_POSTER_LAYOUT.quoteMinY, underlineY + 13)
-  const quoteHeight = Math.max(96, SINGLE_POSTER_LAYOUT.quoteTopPadding + quoteLines.length * SINGLE_POSTER_LAYOUT.quoteLineHeight + 18)
-  drawQuotePaper(context, SINGLE_POSTER_LAYOUT.quoteX, quoteY, SINGLE_POSTER_LAYOUT.quoteWidth, quoteHeight)
-  context.fillStyle = POSTER_COLORS.secondary
-  context.font = '900 27px sans-serif'
-  context.fillText('“', 38, quoteY + 9)
-  context.fillText('”', 316, quoteY + quoteHeight - 34)
-  context.fillStyle = POSTER_COLORS.ink
-  drawLines(
-    context,
-    quoteLines,
-    SINGLE_POSTER_LAYOUT.quoteX + SINGLE_POSTER_LAYOUT.quotePaddingX,
-    quoteY + SINGLE_POSTER_LAYOUT.quoteTopPadding,
-    SINGLE_POSTER_LAYOUT.quoteLineHeight,
-  )
 
-  const factY = quoteY + quoteHeight + SINGLE_POSTER_LAYOUT.factsGap
-  context.fillStyle = POSTER_COLORS.muted
+  context.fillStyle = skin.accent === POSTER_COLORS.tape ? POSTER_COLORS.muted : skin.bodyInk
   context.font = '800 11px sans-serif'
   context.fillText('FINAL RESULT', 28, factY)
   context.fillStyle = POSTER_COLORS.accent
@@ -371,17 +509,20 @@ function drawSinglePoster(context: any, model: PosterModel, assets: PosterDrawAs
   context.fillStyle = POSTER_COLORS.accent
   context.fillRect(295, factY + 5, 47, 1)
 
-  const scoreY = factY + 18
+  const scoreY = factY + 16
   drawScoreStamp(context, model, scoreY)
   drawCauseMemo(context, model, scoreY)
 
-  const evidenceY = scoreY + SINGLE_POSTER_LAYOUT.evidenceGap
-  drawEvidenceMemo(context, model, evidenceY)
-  drawSingleFooter(context, model, assets)
+  const evidenceY = Math.min(448, scoreY + SINGLE_POSTER_LAYOUT.evidenceGap - (assets.comic ? 6 : 0))
+  const compactModel = assets.comic
+    ? { ...model, evidence: model.evidence.slice(0, 1) }
+    : model
+  drawEvidenceMemo(context, compactModel, evidenceY)
+  drawSingleFooter(context, model, assets, skin)
 }
 
-function drawRelationshipPoster(context: any, model: PosterModel): void {
-  context.fillStyle = POSTER_COLORS.secondaryStrong
+function drawRelationshipPoster(context: any, model: PosterModel, skin: PosterSkinPalette): void {
+  context.fillStyle = skin.titleInk === POSTER_COLORS.primaryStrong ? POSTER_COLORS.secondaryStrong : skin.titleInk
   context.font = '900 38px sans-serif'
   const titleEnd = drawLines(context, wrapCanvasText(context, model.title, 319, 2), 28, 86, 45)
   const quoteY = Math.max(182, titleEnd + 14)
@@ -394,7 +535,7 @@ function drawRelationshipPoster(context: any, model: PosterModel): void {
   const participants = model.participants ?? ['对方人格', '我的人格']
   for (const [index, name] of participants.slice(0, 2).entries()) {
     const x = index === 0 ? 28 : 193
-    fillRoundedRect(context, x, participantsY, 154, 66, 13, POSTER_COLORS.paperEdge)
+    fillRoundedRect(context, x, participantsY, 154, 66, 13, skin.frameBorder)
     fillRoundedRect(context, x + 2, participantsY + 2, 150, 62, 11, index === 0 ? POSTER_COLORS.primaryPale : POSTER_COLORS.secondaryPale)
     context.fillStyle = index === 0 ? POSTER_COLORS.primaryStrong : POSTER_COLORS.secondaryStrong
     context.font = '900 11px sans-serif'
@@ -419,17 +560,17 @@ export function drawPoster(
   const context = canvas.getContext('2d')
   context.scale(dpr, dpr)
   context.__posterPixelRatio = dpr
-  context.fillStyle = POSTER_COLORS.page
+  const skin = resolvePosterSkin(model.skin)
+  context.fillStyle = skin.outerBg
   context.fillRect(0, 0, width, height)
   context.textBaseline = 'top'
-  if (model.kind === 'single') drawSinglePaper(context)
-  else drawSinglePaper(context)
-  drawPosterHeader(context, model, model.kind === 'single' ? POSTER_COLORS.primary : POSTER_COLORS.secondary)
-  if (model.kind === 'single') drawSinglePoster(context, model, assets)
-  else drawRelationshipPoster(context, model)
+  drawSinglePaper(context, skin)
+  drawPosterHeader(context, model, model.kind === 'single' ? POSTER_COLORS.primary : POSTER_COLORS.secondary, skin)
+  if (model.kind === 'single') drawSinglePoster(context, model, assets, skin)
+  else drawRelationshipPoster(context, model, skin)
 
   if (model.kind === 'relationship') {
-    drawSingleFooter(context, model, assets)
+    drawSingleFooter(context, model, assets, skin)
   }
   return { width, height }
 }
@@ -452,11 +593,12 @@ export function createPosterImage(page: any, model: PosterModel): Promise<string
       try {
         const rawPixelRatio = wx.getWindowInfo?.().pixelRatio ?? wx.getSystemInfoSync?.().pixelRatio ?? 2
         const pixelRatio = Math.max(1, Math.min(4, Number(rawPixelRatio) || 1))
-        const [mascot, qrCode] = await Promise.all([
+        const [mascot, comic, qrCode] = await Promise.all([
           model.kind === 'single' ? loadLocalCanvasImage(canvas, '/assets/mascot/result.png') : Promise.resolve(null),
+          model.kind === 'single' && model.comicImageUrl ? loadLocalCanvasImage(canvas, model.comicImageUrl) : Promise.resolve(null),
           loadLocalCanvasImage(canvas, '/assets/miniprogram-code.png'),
         ])
-        const size = drawPoster(canvas, model, pixelRatio, { mascot, qrCode })
+        const size = drawPoster(canvas, model, pixelRatio, { mascot, comic, qrCode })
         wx.canvasToTempFilePath({
           canvas, x: 0, y: 0, width: size.width, height: size.height,
           destWidth: size.width * pixelRatio, destHeight: size.height * pixelRatio,
@@ -485,7 +627,7 @@ export async function savePosterToAlbum(tempFilePath: string): Promise<'saved' |
     if (!isAlbumPermissionError(error)) return 'failed'
   }
   const decision = await callWx('showModal', {
-    title: '需要相册权限', content: '结果卡只保存在你的手机相册，不会上传。可以在设置里重新授权。',
+    title: '需要相册权限', content: '工牌只存进你手机相册，绝不乱传。点「去设置」给一下相册权限就行。',
     confirmText: '去设置', cancelText: '暂不保存',
   }).catch(() => ({ confirm: false }))
   if (!decision.confirm) return 'cancelled'

@@ -1,14 +1,24 @@
 <view class="page-shell quiz">
+  <view wx:if="{{peekAlert}}" class="peek-toast peek-toast--{{peekAlert.tone}}" bindtap="dismissPeekAlert">
+    <view class="peek-toast-head">
+      <view class="peek-toast-sender"><text class="peek-toast-dot"></text>{{peekAlert.sender}}</view>
+      <view class="peek-toast-badge">{{peekAlert.badge}}</view>
+    </view>
+    <view class="peek-toast-msg">{{peekAlert.message}}</view>
+  </view>
   <view class="header">
-    <view class="quiz-system-label">绩效内测进行中</view>
+    <view class="header-top-row">
+      <view class="quiz-system-label">绩效内测进行中</view>
+      <view class="sfx-toggle" hover-class="back-pressed" bindtap="toggleSound">{{soundMuted ? '🔇 静音' : '🔊 音效'}}</view>
+    </view>
     <quiz-progress current="{{questionNumber}}" total="{{total}}" />
   </view>
   <view class="question-wrap">
-    <question-card question="{{question}}" selected="{{selectedId}}" disabled="{{interactionLocked}}" bind:choose="selectOption" />
+    <question-card question="{{question}}" questionNumber="{{questionNumber}}" total="{{total}}" selected="{{selectedId}}" disabled="{{interactionLocked}}" bind:choose="selectOption" />
   </view>
   <view wx:if="{{canGoBack}}" class="back-row">
     <view class="back" hover-class="back-pressed" bindtap="goBack">← 上一题</view>
   </view>
-  <view class="quiz-footnote"><text class="record-dot"></text>答案仅保存在本机</view>
+  <view class="quiz-footnote"><text class="record-dot"></text>放心点，答案只留你手机里，老板看不见</view>
   <view wx:if="{{leavingQuiz}}" class="quiz-exit-mask" aria-hidden="true"></view>
 </view>

@@ -175,7 +175,7 @@ describe('local Canvas result cards', () => {
     expect(labels.indexOf(model.title)).toBeLessThan(labels.indexOf('3.5+'))
     expect(labels.indexOf('3.5+')).toBeLessThan(labels.indexOf('SYSTEM CAPTURE / 系统抓包'))
     for (const call of drawnText) {
-      if (!['同样是3.5，死法各不相同。', '大厂绩效模拟器', '烛'].includes(call[0])) expect(Number(call[2])).toBeLessThan(548)
+      if (!['同样是 3.5，死法各不相同。', '大厂绩效模拟器', '烛'].includes(call[0])) expect(Number(call[2])).toBeLessThan(548)
     }
   })
 

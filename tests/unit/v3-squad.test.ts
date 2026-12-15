@@ -1,0 +1,142 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { performanceSimulator as definition } from '../../miniprogram/config/tests/performance-simulator'
+import { createProgress, serializeProgress } from '../../miniprogram/domain/session'
+import { encodePairCode } from '../../miniprogram/domain/v3-pairing'
+import {
+  buildSquadRoster,
+  evaluateSquad,
+  extractSquadCodeFromText,
+  parseSquadCodes,
+  serializeSquadCodes,
+} from '../../miniprogram/domain/v3-squad'
+import { drawSquadPoster } from '../../miniprogram/pages/result/squad-poster'
+import { allA } from '../fixtures'
+
+function fakeContext() {
+  return {
+    scale: vi.fn(), fillRect: vi.fn(), fillText: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(),
+    lineTo: vi.fn(), quadraticCurveTo: vi.fn(), closePath: vi.fn(), fill: vi.fn(),
+    save: vi.fn(), restore: vi.fn(), translate: vi.fn(), rotate: vi.fn(), drawImage: vi.fn(),
+    measureText: (text: string) => ({ width: [...text].length * 8 }),
+    fillStyle: '', font: '', textBaseline: '',
+  }
+}
+
+const makeCode = (persona: any, performanceScore: any = '3.5') =>
+  encodePairCode({ algorithmVersion: 3, persona, performanceScore, deathCause: 'quota_tight' })
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.resetModules()
+})
+
+describe('2026 2x2 squad workbench (zero-backend snowball & poster)', () => {
+  it('parses, deduplicates, caps at 4 valid squad codes and extracts codes from chat text', () => {
+    const c1 = makeCode('result_captioner', '3.75')
+    const c2 = makeCode('invisible_contributor', '3.5-')
+    const c3 = makeCode('desk_firewall', '3.5')
+    const c4 = makeCode('org_weather_station', '3.5')
+    const c5 = makeCode('stable_worker', '3.5')
+    expect(parseSquadCodes(`${c1}, ${c2}, ${c1}, INVALID, ${c3}, ${c4}, ${c5}`)).toEqual([c1, c2, c3, c4])
+    expect(serializeSquadCodes([c1, c2, c1])).toBe(`${c1},${c2}`)
+    expect(extractSquadCodeFromText(`兄弟们快来组队！我的对口径码是 ${c3}，测完直接占坑`)).toBe(c3)
+    expect(extractSquadCodeFromText('这里没有任何合法码')).toBeNull()
+  })
+
+  it('assigns distinct role titles even when multiple colleagues share the same persona', () => {
+    const c1 = makeCode('desk_firewall', '3.5')
+    const c2 = makeCode('desk_firewall', '3.5+')
+    const c3 = makeCode('desk_firewall', '3.75')
+    const roster = buildSquadRoster(definition, c1, [c2, c3], '防锅小王')
+    expect(roster).toHaveLength(3)
+    expect(roster[0]?.isSelf).toBe(true)
+    expect(roster[0]?.displayName).toBe('我 · 防锅小王')
+    const roles = new Set(roster.map((m) => m.roleTitle))
+    expect(roles.size).toBe(3)
+  })
+
+  it('supports elastic 2-to-4 diagnosis and upgrades to full-squad titles at 4 members', () => {
+    const c1 = makeCode('result_captioner', '3.75')
+    const c2 = makeCode('invisible_contributor', '3.5-')
+    const c3 = makeCode('desk_firewall', '3.5')
+    const c4 = makeCode('org_weather_station', '3.5')
+
+    expect(evaluateSquad(buildSquadRoster(definition, c1, []))).toBeNull()
+
+    const duo = evaluateSquad(buildSquadRoster(definition, c1, [c2]))
+    expect(duo?.isFull).toBe(false)
+    expect(duo?.title).toBe('前厂画饼后厂硬扛搭子')
+
+    const full = evaluateSquad(buildSquadRoster(definition, c1, [c2, c3, c4]))
+    expect(full?.isFull).toBe(true)
+    expect(full?.title).toBe('三张嘴吹牛一人累死联合体')
+    expect(full?.survivalDays).toMatch(/天$/)
+    expect(full?.hypeRatio).toMatch(/%$/)
+    expect(full?.aiBudgetSave).toMatch(/%$/)
+
+    const dodgeFull = evaluateSquad(buildSquadRoster(
+      definition,
+      makeCode('desk_firewall', '3.5'),
+      [makeCode('org_weather_station', '3.5'), makeCode('desk_firewall', '3.5+'), makeCode('org_weather_station', '3.75')],
+    ))
+    expect(dodgeFull?.title).toBe('全员防锅零人干活有限公司')
+  })
+
+  it('renders 2x2 squad poster cleanly for both partial (2/4) and full (4/4) teams within canvas bounds', () => {
+    const c1 = makeCode('result_captioner', '3.75')
+    const c2 = makeCode('invisible_contributor', '3.5-')
+    const c3 = makeCode('desk_firewall', '3.5')
+    const c4 = makeCode('org_weather_station', '3.5')
+
+    for (const peers of [[c2], [c2, c3, c4]]) {
+      const members = buildSquadRoster(definition, c1, peers, '汇报狂魔')
+      const diagnosis = evaluateSquad(members)
+      const context = fakeContext()
+      const canvas = { width: 0, height: 0, getContext: () => context }
+      const size = drawSquadPoster(canvas, { members, diagnosis }, 2, {
+        comics: members.map(() => ({ width: 520, height: 364 })),
+        qrCode: { width: 280, height: 280 },
+      })
+      expect(size).toEqual({ width: 375, height: 660 })
+      expect(context.drawImage).toHaveBeenCalledTimes(members.length + 1)
+      for (const call of context.fillText.mock.calls) {
+        expect(Number(call[2])).toBeGreaterThanOrEqual(0)
+        expect(Number(call[2])).toBeLessThan(650)
+      }
+    }
+  })
+
+  it('routes completed users directly to squad workbench and new users to home with pending squad codes', async () => {
+    const c1 = makeCode('single_point_failure', '3.5+')
+    const c2 = makeCode('reality_patcher', '3.5')
+
+    // Case 1: new user (no completed progress) -> goes to home carrying squad
+    vi.resetModules()
+    let entryPage: any
+    const reLaunch = vi.fn()
+    vi.stubGlobal('wx', { reLaunch, getStorageSync: vi.fn(() => ''), setStorageSync: vi.fn() })
+    vi.stubGlobal('Page', (page: unknown) => { entryPage = page })
+    await import('../../miniprogram/pages/product-entry/index')
+    entryPage.onLoad({ product_id: 'performance', source: 'share', squad: `${c1},${c2}` })
+    expect(reLaunch).toHaveBeenCalledExactlyOnceWith({
+      url: `/pages/home/index?squad=${encodeURIComponent(`${c1},${c2}`)}&product_id=performance&source=share`,
+    })
+
+    // Case 2: already completed user -> lands straight into /pages/result/squad
+    vi.resetModules()
+    const reLaunch2 = vi.fn()
+    const completedPayload = serializeProgress({
+      ...createProgress(definition),
+      stage: 'complete',
+      currentQuestionIndex: definition.questions.length - 1,
+      answers: allA,
+    })
+    vi.stubGlobal('wx', { reLaunch: reLaunch2, getStorageSync: vi.fn(() => completedPayload), setStorageSync: vi.fn() })
+    vi.stubGlobal('Page', (page: unknown) => { entryPage = page })
+    await import('../../miniprogram/pages/product-entry/index')
+    entryPage.onLoad({ product_id: 'performance', source: 'share', squad: `${c1},${c2}` })
+    expect(reLaunch2).toHaveBeenCalledExactlyOnceWith({
+      url: `/pages/result/squad?squad=${encodeURIComponent(`${c1},${c2}`)}&product_id=performance&source=share`,
+    })
+  })
+})

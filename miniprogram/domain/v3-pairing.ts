@@ -127,8 +127,8 @@ export function resolvePairRelationship(
 }
 
 export function pairCodeErrorMessage(error: PairCodeError): string {
-  if (error === 'checksum_mismatch') return '对口径码校验失败，请检查是否输错。'
-  if (error === 'unsupported_version') return '这个对口径码来自暂不支持的版本。'
-  if (error === 'invalid_character') return '对口径码包含无效字符。'
-  return '对口径码格式无效。'
+  if (error === 'checksum_mismatch') return '这 5 位码没对上号，是不是同事手抖抄错了？'
+  if (error === 'unsupported_version') return '这码像是上个财年的老古董，让他重测一版 2026 的吧。'
+  if (error === 'invalid_character') return '里面混了怪字符，只认 5 位大写字母和数字哦。'
+  return '得输满 5 位对口径码，少一位真猜不出来。'
 }

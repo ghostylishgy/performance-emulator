@@ -5,7 +5,7 @@ export function recoverCorruptProgress(definition: V3TestDefinition): void {
   clearProgress(definition.id)
   wx.showModal({
     title: '答题记录有点乱',
-    content: '本地记录没能完整恢复。旧记录已经清理，可以从头再来。',
+    content: '上次的草稿被工位玄学吞了，已经帮你清干净，重开一把不亏。',
     showCancel: false,
     confirmText: '重新开始',
     complete: () => wx.reLaunch({ url: '/pages/home/index' }),
@@ -13,5 +13,5 @@ export function recoverCorruptProgress(definition: V3TestDefinition): void {
 }
 
 export function showProgressSaveWarning(): void {
-  wx.showToast({ title: '本地保存失败，本次仍可继续作答', icon: 'none', duration: 2200 })
+  wx.showToast({ title: '手机空间有点紧，先放心往下答，不算白答', icon: 'none', duration: 2200 })
 }

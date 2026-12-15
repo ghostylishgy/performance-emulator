@@ -10,7 +10,8 @@
     {
       "root": "pages/result",
       "pages": [
-        "index"
+        "index",
+        "squad"
       ]
     },
     {

@@ -1,12 +1,28 @@
 import { defaultTestId, getTestDefinition } from '../../config/test-registry'
 import { getProduct, PERFORMANCE_PRODUCT_ID } from '../../config/products'
+import {
+  BADGE_SKINS,
+  pickNextNickname,
+  sanitizeBadgeNickname,
+  type BadgeSkinId,
+} from '../../config/tests/performance-simulator/creative-extras'
 import { createProgress } from '../../domain/session'
 import { analytics } from '../../platform/analytics'
 import { rememberActiveProduct } from '../../platform/product-preference'
 import { pairCodeFromShareOptions } from '../../domain/v3-pairing'
+import { parseSquadCodes } from '../../domain/v3-squad'
 import { showProgressSaveWarning } from '../../platform/progress-recovery'
 import { buildProductPagePath, guardProductAccess, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
-import { clearProgress, loadProgress, savePendingPairCode, saveProgress } from '../../platform/storage'
+import { playSound } from '../../platform/sound'
+import {
+  clearProgress,
+  loadBadgePreferences,
+  loadProgress,
+  saveBadgePreferences,
+  savePendingPairCode,
+  savePendingSquadCodes,
+  saveProgress,
+} from '../../platform/storage'
 import { createHomeShareMessage, createHomeTimelineShareMessage } from '../../platform/sharing'
 
 const definition = getTestDefinition(defaultTestId)
@@ -17,6 +33,11 @@ let openingShown = false
 let openingTimer: ReturnType<typeof setTimeout> | undefined
 let pageSource: ProductSource = 'normal'
 let accessAllowed = false
+let nicknameRollStep = Math.floor(Date.now() / 1000) % 29
+
+function vibrateLight(): void {
+  try { wx.vibrateShort?.({ type: 'light' }) } catch { /* 忽略不支持短震动的运行环境 */ }
+}
 
 Page({
   data: {
@@ -29,19 +50,38 @@ Page({
     disclaimer: definition.disclaimer,
     hasResume: false,
     resumeLabel: '',
-    resumeActionLabel: '接着打',
+    resumeActionLabel: '接着测完',
     versionNotice: '',
     pairInviteVisible: false,
+    squadInviteCount: 0,
+    badgeNickname: '',
+    badgeSkin: 'holo' as BadgeSkinId,
+    badgeSkins: BADGE_SKINS,
   },
   onLoad(options: ProductRouteOptions) {
     pageSource = normalizeProductSource(options.source)
     accessAllowed = guardProductAccess(product.product_id, options)
     if (!accessAllowed) return
     try { wx.showShareMenu?.({ menus: ['shareAppMessage', 'shareTimeline'] }) } catch { /* 兼容不支持双菜单的基础库 */ }
+    // 读取本机已存的工牌偏好；若首次入场无花名，自动随机派发一个爆笑花名印在工牌上
+    const savedPrefs = loadBadgePreferences()
+    const initialNickname = savedPrefs.nickname || pickNextNickname('', nicknameRollStep)
+    if (!savedPrefs.nickname) {
+      saveBadgePreferences({ nickname: initialNickname, skin: savedPrefs.skin })
+    }
+    this.setData({
+      badgeNickname: initialNickname,
+      badgeSkin: savedPrefs.skin,
+    })
     const pairCode = pairCodeFromShareOptions(options)
     if (pairCode) {
       if (savePendingPairCode(pairCode)) this.setData({ pairInviteVisible: true })
       else wx.showToast({ title: '对口径邀请暂存失败，可稍后手动输码', icon: 'none' })
+    }
+    const squadCodes = parseSquadCodes(options.squad)
+    if (squadCodes.length > 0) {
+      savePendingSquadCodes(squadCodes.join(','))
+      this.setData({ squadInviteCount: squadCodes.length })
     }
     if (openingShown) {
       this.setData({ openingVisible: false, openingLeaving: false })
@@ -60,24 +100,35 @@ Page({
     if (!accessAllowed) return
     rememberActiveProduct(product.product_id)
     analytics.track('page_view', { product_id: product.product_id, testId: definition.id, testVersion: definition.version, page: 'home', source: pageSource })
+    // 从结果页返回时同步最新定制的花名与皮肤
+    const latestPrefs = loadBadgePreferences()
+    const prefUpdate: Record<string, unknown> = {}
+    if (latestPrefs.nickname && latestPrefs.nickname !== this.data.badgeNickname) {
+      prefUpdate.badgeNickname = latestPrefs.nickname
+    }
+    if (latestPrefs.skin !== this.data.badgeSkin) {
+      prefUpdate.badgeSkin = latestPrefs.skin
+    }
     const stored = loadProgress(definition)
     if (stored.status === 'current') {
       const answered = Object.keys(stored.progress.answers).length
       this.setData({
+        ...prefUpdate,
         hasResume: true,
         resumeLabel: stored.progress.stage === 'complete'
           ? '上次结果已经算完'
-          : `上次打分进行到 ${answered} / ${definition.questions.length}`,
-        resumeActionLabel: stored.progress.stage === 'complete' ? '查看绩效' : '接着打',
+          : `上次答到第 ${answered} / ${definition.questions.length} 题，工牌还没印完`,
+        resumeActionLabel: stored.progress.stage === 'complete' ? '查看绩效' : '接着测完',
         versionNotice: '',
       })
       return
     }
     this.setData({
+      ...prefUpdate,
       hasResume: false,
       resumeLabel: '',
-      resumeActionLabel: '接着打',
-      versionNotice: stored.status === 'version-mismatch' ? '测试版本已经更新，请重新开始。' : '',
+      resumeActionLabel: '接着测完',
+      versionNotice: stored.status === 'version-mismatch' ? '2026 新考纲上线了，旧卷作废，咱们重开一局。' : '',
     })
   },
   dismissOpening() {
@@ -92,10 +143,35 @@ Page({
   skipOpening() {
     this.dismissOpening()
   },
+  onNicknameInput(event: { detail?: { value?: string } }) {
+    const nickname = sanitizeBadgeNickname(String(event?.detail?.value ?? ''))
+    this.setData({ badgeNickname: nickname })
+    saveBadgePreferences({ nickname, skin: this.data.badgeSkin as BadgeSkinId })
+  },
+  rollRandomNickname() {
+    playSound('click')
+    vibrateLight()
+    nicknameRollStep += 1
+    const nextName = pickNextNickname(String(this.data.badgeNickname ?? ''), nicknameRollStep)
+    this.setData({ badgeNickname: nextName })
+    saveBadgePreferences({ nickname: nextName, skin: this.data.badgeSkin as BadgeSkinId })
+  },
+  selectBadgeSkin(event: { currentTarget?: { dataset?: { skin?: string } } }) {
+    const skin = String(event?.currentTarget?.dataset?.skin ?? 'holo') as BadgeSkinId
+    if (!BADGE_SKINS.some((item) => item.id === skin)) return
+    playSound('click')
+    vibrateLight()
+    this.setData({ badgeSkin: skin })
+    saveBadgePreferences({ nickname: String(this.data.badgeNickname ?? ''), skin })
+  },
   noop() {
-    // Keep taps inside the intro card from closing it.
+    // 防止点击规则弹窗内部时误触关闭
   },
   start() {
+    saveBadgePreferences({
+      nickname: sanitizeBadgeNickname(String(this.data.badgeNickname ?? '')),
+      skin: this.data.badgeSkin as BadgeSkinId,
+    })
     this.setData({ introVisible: true })
   },
   closeIntro() {

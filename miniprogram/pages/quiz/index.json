@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "绩效校准中",
+  "navigationBarTitleText": "工位现形测试中",
   "disableScroll": false,
   "usingComponents": {
     "quiz-progress": "../../components/progress/index",

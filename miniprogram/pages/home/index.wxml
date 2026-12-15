@@ -4,16 +4,23 @@
   <view class="opening-brand">烛龙实验室</view>
   <view class="opening-product">2026 年度工牌签发处</view>
   <view class="opening-status">
-    <view>正在加载年度工作痕迹……</view>
-    <view>正在连接组织……</view>
+    <view>正在翻你今年的摸鱼与救火记录……</view>
+    <view>正在打听大老板的真实脾气……</view>
     <view>正在确认优秀名额是否存在……</view>
   </view>
-  <view class="opening-punchline"><view>员工档案未找到。</view><view>问题不大，系统一般也不看这个。</view></view>
+  <view class="opening-punchline"><view>员工档案没找着。</view><view>问题不大，老板平时也不看这个。</view></view>
   <button class="opening-skip" hover-class="opening-skip-pressed" bindtap="skipOpening">跳过开场</button>
 </view>
 
 <view class="page-shell home">
-  <view class="lanyard-rig">
+  <view class="home-stage skin-{{badgeSkin}}">
+  <view class="masthead">
+    <view class="masthead-pill">✦ 烛龙实验室 · 2026 年度特供</view>
+    <view class="masthead-title">{{title}}</view>
+    <view class="masthead-subtitle">{{subtitle}}</view>
+  </view>
+
+  <view class="lanyard-rig home-lanyard">
     <view class="lanyard-strap"></view>
     <view class="lanyard-clasp"></view>
   </view>
@@ -25,22 +32,34 @@
         <view class="pass-chip-row">
           <view class="ic-chip"></view>
           <view class="brand-meta">
-            <view class="brand-name">烛龙实验室｜绩效内测会</view>
-            <view class="brand-sub">2026 年度限定工牌</view>
+            <view class="brand-name">2026 现形通行证</view>
+            <view class="brand-sub">工位物种鉴定局 · 正式签发</view>
           </view>
         </view>
-        <view class="holo-foil-badge">✦ 2026 限定版</view>
+        <view class="holo-foil-badge">✦ 2026 限定</view>
       </view>
 
-      <view class="hero">
-        <view class="eyebrow beta-label">绩效季内测中</view>
-        <view class="title">{{title}}</view>
-        <view class="subtitle">{{subtitle}}</view>
-        <view class="hook">
-          <view>你努力了多少，和组织承认你努力了多少，</view>
-          <view class="hook-emphasis">通常不是一回事。</view>
-          <view class="hook-note">判定依据：职场玄学 · 纯本机运行</view>
+      <view class="holder-plate" hover-class="text-pressed" bindtap="rollRandomNickname">
+        <view class="holder-plate-main">
+          <view class="holder-plate-kicker">持牌花名 · 点我换一个</view>
+          <view class="holder-plate-name">{{badgeNickname || '匿名在逃牛马'}}</view>
         </view>
+        <view class="holder-stamp">
+          <view class="holder-stamp-top">待现形</view>
+          <view class="holder-stamp-sub">2026</view>
+        </view>
+      </view>
+
+      <view class="hook">
+        <view class="hook-kicker">年终暗箱警告</view>
+        <view>你干成牛马，和老板觉得你干成牛马，</view>
+        <view class="hook-emphasis">中间通常差着十张 PPT。</view>
+        <view class="hook-note">平等创飞所有人 · 25 题速测 · 纯本机运行</view>
+      </view>
+
+      <view class="pass-barcode-row">
+        <view class="pass-barcode-bars"></view>
+        <text class="pass-barcode-label">编号 2026-0096</text>
       </view>
 
       <view wx:if="{{versionNotice}}" class="notice status-strip">{{versionNotice}}</view>
@@ -48,40 +67,76 @@
         <view class="notice-title">有人等你对口径</view>
         <view>先做完 25 题，看看你们凑一起是什么东西。</view>
       </view>
-
-      <view class="actions">
-        <block wx:if="{{hasResume}}">
-          <view class="resume panel">
-            <view class="resume-kicker">上次的组织流程还没放过你</view>
-            <view class="resume-label">{{resumeLabel}}</view>
-            <button class="primary-button" bindtap="resume">{{resumeActionLabel}}</button>
-            <button class="text-button" bindtap="restart">重新开始</button>
-          </view>
-        </block>
-        <block wx:else>
-          <view class="cta-prompt">刷工牌入场，测测今年算哪路物种<text class="prompt-arrow">↓</text></view>
-          <button class="secondary-button start" bindtap="start">看看我是哪路牛马</button>
-        </block>
+      <view wx:if="{{squadInviteCount > 0}}" class="notice status-strip">
+        <view class="notice-title">草台班子招募中（已有 {{squadInviteCount}} 位同事入伙）</view>
+        <view>先测完 25 题，马上空降 2×2 架构图占领空工位！</view>
       </view>
     </view>
 
-    <view class="mag-stripe">
+    <view class="mag-stripe home-mag-stripe">
       <text>纯本机运行 · 零上传</text>
-      <text class="mag-stripe-accent">● 2026 核准就绪</text>
+      <text class="mag-stripe-accent">● 领牌就绪</text>
+    </view>
+  </view>
+
+  <view class="setup-deck">
+    <view class="setup-header">
+      <text class="setup-kicker">入场先领工牌</text>
+      <text class="setup-hint">花名与配色直接印进最终结果</text>
+    </view>
+
+    <view class="setup-nick-row">
+      <input
+        class="setup-nick-input"
+        maxlength="10"
+        value="{{badgeNickname}}"
+        placeholder="输入你的职场发疯花名（选填）"
+        bindinput="onNicknameInput"
+      />
+      <button class="setup-roll-btn" hover-class="text-pressed" bindtap="rollRandomNickname">随机摇号</button>
+    </view>
+
+    <view class="setup-skin-row">
+      <view
+        wx:for="{{badgeSkins}}"
+        wx:key="id"
+        class="setup-skin-chip {{badgeSkin === item.id ? 'is-active' : ''}}"
+        data-skin="{{item.id}}"
+        bindtap="selectBadgeSkin"
+      >
+        <text class="setup-skin-dot" style="background: {{item.previewColor}};"></text>
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+
+    <view class="actions">
+      <block wx:if="{{hasResume}}">
+        <view class="resume panel">
+          <view class="resume-kicker">上次的组织流程还没放过你</view>
+          <view class="resume-label">{{resumeLabel}}</view>
+          <button class="primary-button" bindtap="resume">{{resumeActionLabel}}</button>
+          <button class="text-button" bindtap="restart">重新开始</button>
+        </view>
+      </block>
+      <block wx:else>
+        <button class="primary-button start" bindtap="start">看看我是哪路牛马</button>
+        <view class="cta-prompt">刷工牌进考场 · 预计耗时 90 秒</view>
+      </block>
     </view>
   </view>
 
   <view class="disclaimer">{{disclaimer}}</view>
+  </view>
 
   <view wx:if="{{introVisible}}" class="intro-backdrop" catchtap="closeIntro">
     <view class="intro-card panel" catchtap="noop">
       <view class="intro-kicker">开始之前</view>
-      <view class="intro-title">先说好，这不是考试。</view>
-      <view class="intro-copy">你干过的活，经过项目、汇报、领导和名额，最后会被系统算成什么样。</view>
-      <view class="intro-emphasis">25 题，凭第一反应。</view>
-      <view class="intro-copy intro-copy-brief">哪个像你就点哪个，想太久也没用。</view>
+      <view class="intro-title">先说好，这不是考试，是精神状态体检。</view>
+      <view class="intro-copy">你干过的活，经过项目、汇报、老板和名额一通揉搓，年底到底会被算成啥样？</view>
+      <view class="intro-emphasis">25 题，凭第一反应点就完事。</view>
+      <view class="intro-copy intro-copy-brief">别装体面，想太久反而测不出你的真实牛马味。</view>
       <button class="primary-button intro-button" bindtap="beginTest">来吧，算算看</button>
-      <view class="intro-footer">系统没参加过你们公司的绩效会。</view>
+      <view class="intro-footer">免责声明：系统平等创飞每一个打工人，如有雷同纯属工位装监控了。</view>
     </view>
   </view>
 </view>

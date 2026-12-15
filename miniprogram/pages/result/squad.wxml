@@ -1,0 +1,101 @@
+<view wx:if="{{ready}}" class="page-shell squad-page">
+  <view class="lanyard-rig">
+    <view class="lanyard-strap"></view>
+    <view class="lanyard-clasp"></view>
+  </view>
+
+  <view class="squad-card">
+    <view class="pass-punch-hole"></view>
+    <view class="squad-head">
+      <view class="squad-brand">
+        <view class="ic-chip"></view>
+        <view class="squad-brand-copy">
+          <view class="squad-title-main">2026 草台班子架构图</view>
+          <view class="squad-title-sub">零后端接龙 · 复盘你们有多离谱</view>
+        </view>
+      </view>
+      <view class="squad-foil {{isFull ? 'is-full' : ''}}">{{isFull ? '✦ 4/4 满编封神' : '✦ ' + memberCount + '/4 招募中'}}</view>
+    </view>
+
+    <view class="grid-2x2">
+      <block wx:for="{{slots}}" wx:key="index">
+        <view wx:if="{{item.member}}" class="slot-card {{item.member.isSelf ? 'is-self' : ''}} slot-tone-{{item.index}}">
+          <view class="slot-img-wrap">
+            <image class="slot-img" src="{{item.member.comicImageUrl}}" mode="aspectFill" />
+            <view wx:if="{{item.member.isSelf}}" class="slot-self-tag">班主 · 我</view>
+            <view wx:else class="slot-rm" hover-class="text-pressed" data-index="{{item.index}}" bindtap="removeMember">×</view>
+            <view class="slot-role-pill">{{item.member.roleTitle}}</view>
+          </view>
+          <view class="slot-foot">
+            <view class="slot-foot-info">
+              <view class="slot-name">{{item.member.displayName}}</view>
+              <view class="slot-persona">{{item.member.personaName}}</view>
+            </view>
+            <view class="slot-score">{{item.member.score}}</view>
+          </view>
+        </view>
+
+        <view wx:else class="slot-empty" hover-class="text-pressed" bindtap="focusCodeInput">
+          <view class="empty-plus">+</view>
+          <view class="empty-title">通缉 {{item.seatNo}} 号冤种</view>
+          <view class="empty-sub">戳这里贴 TA 的 5 位码，或发群摇人占坑</view>
+        </view>
+      </block>
+    </view>
+
+    <view class="verdict-box">
+      <block wx:if="{{diagnosis}}">
+        <view class="verdict-kicker">
+          <text class="verdict-kicker-main">草台班子成立批文</text>
+          <text class="verdict-badge">{{diagnosis.statusBadge}}</text>
+        </view>
+        <view class="verdict-title">《{{diagnosis.title}}》</view>
+        <view class="metrics-row">
+          <view class="metric">
+            <view class="metric-val metric-val--cyan">{{diagnosis.survivalDays}}</view>
+            <view class="metric-lbl">预计存活</view>
+          </view>
+          <view class="metric">
+            <view class="metric-val metric-val--gold">{{diagnosis.hypeRatio}}</view>
+            <view class="metric-lbl">汇报吹牛率</view>
+          </view>
+          <view class="metric">
+            <view class="metric-val metric-val--pink">{{diagnosis.aiBudgetSave}}</view>
+            <view class="metric-lbl">AI 可省预算</view>
+          </view>
+        </view>
+        <view class="verdict-roast"><text class="verdict-roast-head">✦ 烛龙终审：</text>{{diagnosis.roast}}</view>
+      </block>
+      <view wx:else class="verdict-locked">
+        <view class="verdict-locked-title">现在就你一个光杆司令</view>
+        <view class="verdict-locked-copy">随便拽 1 个同事进来就能先出班子批文，凑齐 4 个直接封神！</view>
+      </view>
+    </view>
+
+    <view class="mag-stripe">
+      <text>接龙码 · {{serializedCodes}}</text>
+      <text class="mag-stripe-accent">纯本机解码</text>
+    </view>
+  </view>
+
+  <view class="add-panel panel">
+    <view class="section-kicker">
+      <text class="kicker-pill">拉同事占坑</text>
+      <text class="kicker-note">支持发群滚雪球，也可直接贴 5 位码</text>
+    </view>
+    <view class="add-row">
+      <input class="add-input" maxlength="5" focus="{{inputFocused}}" value="{{codeInput}}" placeholder="输入同事 5 位码" bindinput="onCodeInput" />
+      <button class="add-btn" hover-class="text-pressed" bindtap="submitManualCode">拉入伙</button>
+    </view>
+    <button class="text-button paste-btn" hover-class="text-pressed" bindtap="pasteFromClipboard">从剪贴板自动识别同事 5 位码</button>
+    <view wx:if="{{feedbackMsg}}" class="feedback-msg {{feedbackTone}}">{{feedbackMsg}}</view>
+  </view>
+
+  <view class="squad-actions">
+    <button class="secondary-button" open-type="share">{{isFull ? '发群晒出这份 4 人草台班子' : '发群滚雪球摇人（还差 ' + missingCount + ' 位冤种）'}}</button>
+    <button class="primary-button" loading="{{posterSaving}}" disabled="{{posterSaving}}" bindtap="saveSquadPoster">保存 2×2 草台班子大海报</button>
+    <button class="text-button back-result-btn" bindtap="backToResult">返回我的个人全息工牌</button>
+  </view>
+
+  <canvas type="2d" id="squadPosterCanvas" class="squad-poster-canvas"></canvas>
+</view>

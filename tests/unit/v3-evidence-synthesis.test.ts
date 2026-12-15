@@ -73,7 +73,7 @@ describe('cross-question evidence synthesis', () => {
     const stableAnswers = withAnswers(repeatedAnswers('A'), { Q4: 'C', Q18: 'C' })
     const stable = rankSynthesisEvidence(definition, stableAnswers, 'stable_worker', 'none')
     expect(stable.some((item) => item.id === 'stable-transferable')).toBe(true)
-    expect(stable.find((item) => item.id === 'stable-transferable')?.text).toContain('交接能跑')
+    expect(stable.find((item) => item.id === 'stable-transferable')?.text).toContain('交接体面')
   })
 
   it('keeps 28 special-persona rules plus 3 stable fallback rules and locks the approved copy', () => {
@@ -83,10 +83,10 @@ describe('cross-question evidence synthesis', () => {
     expect(specialRules).toHaveLength(28)
     expect(stableRules).toHaveLength(3)
     expect(definition.evidenceSynthesisRules.find((rule) => rule.id === 'patcher-problem-to-trial')?.text)
-      .toBe('群里还在争论可不可行，你已经先糊了个能跑的版本出来：“先试一下，不行再说。”')
+      .toBe('大群还在为可行性吵得面红耳赤，你已经把能跑的成品甩桌上了：“先用，炸了再说。”')
     expect(definition.evidenceSynthesisRules.find((rule) => rule.id === 'captioner-memory-builder')?.text)
-      .toBe('你很清楚组织的短期记忆只有两周，所以每次交差，都会把数据、结论和“谁干的”一起加粗。')
+      .toBe('你比谁都懂老板的金鱼记忆只有两周，所以每次交差，必须把数据和署名拉满高亮。')
     expect(definition.evidenceSynthesisRules.find((rule) => rule.id === 'weather-adjust-not-panic')?.text)
-      .toBe('看到群里的气压骤降，你没有跟着发“收到”，而是先私聊两个关键的人探探水温。')
+      .toBe('别人看见老板发问号直接心率飙升，你反手私聊两个核心眼线，三分钟摸清真实水温。')
   })
 })

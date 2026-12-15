@@ -1,11 +1,16 @@
 <view wx:if="{{loading}}" class="page-shell result-loading-page">
-  <view class="result-loading panel">
-    <view class="loading-kicker">正在签发 2026 年度工牌</view>
+  <view class="result-loading panel {{gateSwiping ? 'is-swiping' : ''}} {{gateUnlocked ? 'is-unlocked' : ''}}">
+    <view class="loading-kicker">{{gateUnlocked ? '滴——门禁已放行！' : '正在签发 2026 年度工牌'}}</view>
     <view class="loading-mascot"><mascot scene="analysis" /></view>
     <view class="loading-title">正在计算。大概。</view>
     <view class="loading-active-line"><text class="loading-status">●</text><text class="loading-active-copy">{{activeCalculationLine}}</text></view>
     <view class="loading-progress" aria-label="计算进度">
       <view class="loading-progress-dot {{index <= resultLineIndex ? 'active' : ''}}" wx:for="{{resultTransition.lines}}" wx:key="index"></view>
+    </view>
+    <view class="gate-pad" bindtouchstart="startGateSwipe" bindtouchend="endGateSwipe" bindtouchcancel="endGateSwipe" bindtap="tapGateSwipe">
+      <view class="gate-scan-beam"></view>
+      <view class="gate-pad-led"></view>
+      <view class="gate-pad-copy">{{gateUnlocked ? '闸机已放行，正在出卡……' : (gateSwiping ? '正在感应工牌芯片……' : '戳这里“滴”一下，提前刷卡出绩效')}}</view>
     </view>
   </view>
 </view>
@@ -72,15 +77,20 @@
   <view class="disclaimer">{{publicResult.resultDisclaimer}}</view>
 </view>
 
-<view wx:elif="{{ready}}" class="page-shell result-page">
+<view wx:elif="{{ready}}" class="page-shell result-page skin-{{badgeSkin}}" style="{{holoStyle}}">
   <view class="lanyard-rig">
     <view class="lanyard-strap"></view>
     <view class="lanyard-clasp"></view>
   </view>
 
   <view wx:if="{{revealStage >= 1}}" class="result-dossier">
+    <view class="holo-sheen" aria-hidden="true"></view>
     <view class="pass-punch-hole"></view>
-    <view class="dossier-body">
+    <view class="pass-utility-bar">
+      <view class="pass-flip-btn" hover-class="text-pressed" bindtap="toggleCardFlip">{{cardFlipped ? '↻ 翻回工牌正面' : '↻ 翻面看机密背面'}}</view>
+      <view class="pass-sfx-btn" hover-class="text-pressed" bindtap="toggleSound">{{soundMuted ? '🔇 静音' : '🔊 音效'}}</view>
+    </view>
+    <view class="dossier-body dossier-face-front {{cardFlipping ? 'is-flipping' : ''}}" hidden="{{cardFlipped}}">
       <view class="dossier-header">
         <view class="pass-chip-pair">
           <view class="ic-chip"></view>
@@ -89,12 +99,20 @@
         </view>
         <view class="holo-foil-badge">{{result.stampText}}</view>
       </view>
+      <view wx:if="{{badgeNickname}}" class="pass-holder-bar">
+        <text class="pass-holder-label">持牌花名</text>
+        <text class="pass-holder-name">{{badgeNickname}}</text>
+      </view>
       <view class="dossier-copy">
         <view class="persona-name">{{result.personaName}}</view>
         <view class="persona-copy">「{{result.personaCopy}}」</view>
       </view>
       <view wx:if="{{result.comicImageUrl}}" class="pass-comic-wrap">
         <image class="pass-comic-image" src="{{result.comicImageUrl}}" mode="widthFix" />
+        <view wx:if="{{appealVerdict}}" class="appeal-stamp-badge appeal-stamp-badge--{{appealVerdict.status}}">
+          <view class="appeal-stamp-main">{{appealVerdict.stampText}}</view>
+          <view class="appeal-stamp-sub">{{appealVerdict.stampSub}}</view>
+        </view>
       </view>
       <view class="dossier-verdicts">
         <view class="performance-block {{revealStage >= 2 ? 'is-stamped' : 'is-pending'}}">
@@ -112,9 +130,36 @@
       <view wx:if="{{!pairRelationship}}" class="dossier-mascot"><mascot scene="result" /></view>
       <view wx:if="{{!pairRelationship && result.mascotNote}}" class="dossier-mascot-note">{{result.mascotNote}}</view>
     </view>
-    <view class="mag-stripe" hover-class="text-pressed" bindtap="copyPairCode">
-      <text>对口径码 · {{pairCode}}</text>
-      <text class="mag-stripe-accent">点击复制 · 2026 有效</text>
+
+    <view wx:if="{{cardFlipped}}" class="dossier-face-back {{cardFlipping ? 'is-flipping' : ''}}">
+      <view class="back-kicker-row">
+        <text class="back-pill">2026 组织内部加密背签</text>
+        <text class="back-id">编号 {{pairCode}}</text>
+      </view>
+      <view class="back-block">
+        <view class="back-block-label">防替代检测警报</view>
+        <view class="back-block-copy">{{result.aiReplaceNote}}</view>
+      </view>
+      <view class="back-block back-block--boss">
+        <view class="back-block-label back-block-label--boss">老板人话翻译机</view>
+        <view class="back-block-copy">{{result.bossSaid}} → <text class="back-block-truth">{{result.bossTruth}}</text></view>
+      </view>
+      <view class="back-barcode-card" hover-class="text-pressed" bindtap="copyPairCode">
+        <view class="back-barcode-bars"></view>
+        <view class="back-barcode-meta">
+          <text class="back-barcode-code">对口径码 · {{pairCode}}</text>
+          <text class="back-barcode-tip">📋 点击一键复制给同事</text>
+        </view>
+      </view>
+      <view class="back-return-btn" hover-class="text-pressed" bindtap="toggleCardFlip">↻ 点击翻回工牌正面</view>
+    </view>
+
+    <view class="mag-stripe pair-mag-stripe" hover-class="text-pressed" bindtap="copyPairCode">
+      <view class="pair-mag-code-row">
+        <text class="pair-mag-label">对口径码</text>
+        <text class="pair-mag-code">{{pairCode}}</text>
+      </view>
+      <view class="pair-mag-copy-pill">点击复制，拉同事对口径</view>
     </view>
   </view>
 
@@ -137,10 +182,42 @@
   </view>
 
   <block wx:if="{{revealStage >= 4}}">
+    <view class="diy-panel panel">
+      <view class="section-kicker">
+        <text class="kicker-pill">工牌临时微调</text>
+        <text class="kicker-note">已同步入场花名与皮肤 · 可随时再换</text>
+      </view>
+      <view class="diy-nick-row">
+        <input class="diy-nick-input" maxlength="10" value="{{badgeNickname}}" placeholder="起个发疯花名印工牌上（选填）" bindinput="onNicknameInput" />
+        <button class="diy-roll-btn" hover-class="text-pressed" bindtap="rollRandomNickname">随机摇号</button>
+      </view>
+      <view class="diy-skin-row">
+        <view
+          wx:for="{{badgeSkins}}"
+          wx:key="id"
+          class="diy-skin-chip {{badgeSkin === item.id ? 'is-active' : ''}}"
+          data-skin="{{item.id}}"
+          bindtap="selectBadgeSkin"
+        >
+          <text class="diy-skin-dot" style="background: {{item.previewColor}};"></text>
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
     <view wx:if="{{!pairRelationship}}" class="result-actions lead-actions">
       <button class="primary-button" loading="{{posterSaving}}" disabled="{{posterSaving}}" bindtap="saveSinglePoster">保存这份校准单（留底备查）</button>
       <button class="secondary-button" hover-class="text-pressed" open-type="share" bindtap="shareIntent" data-share-mode="invite">看看 TA 是哪路牛马</button>
-      <view class="pair-privacy">只分享 5 位匿名码，不含答题记录。</view>
+      <view class="pair-privacy">放心甩群里：只带 5 位匿名码，绝不泄露你选了啥。</view>
+    </view>
+
+    <view class="squad-entry-card panel" hover-class="text-pressed" bindtap="openSquadWorkbench">
+      <view class="squad-entry-top">
+        <text class="squad-entry-pill">✦ 2×2 拼图新玩法</text>
+        <text class="squad-entry-tag">{{pendingSquadCount > 0 ? '已有 ' + pendingSquadCount + ' 位同事等你空降' : '2~4 人弹性成团'}}</text>
+      </view>
+      <view class="squad-entry-title">{{pendingSquadCount > 0 ? '立刻空降同事的 2026 草台班子 →' : '拉 1~3 位同事，组建 2026 草台班子 →'}}</view>
+      <view class="squad-entry-copy">把你们凑成一张 2×2 漫画架构图，算算这破项目几天黄摊、PPT 能吹几倍</view>
     </view>
 
     <view class="pairing panel">
@@ -174,14 +251,64 @@
       </block>
     </view>
 
-    <view class="result-actions">
-      <button class="secondary-button" bindtap="restart">对结果存疑，申请复议</button>
+    <view class="result-actions appeal-entry-actions">
+      <button class="secondary-button" bindtap="openAppeal">对结果存疑，申请复议</button>
     </view>
-    <ad-slot product-id="performance" slot-id="result_footer" />
+    <ad-slot class="result-ad-slot" product-id="performance" slot-id="result_footer" />
     <view class="disclaimer">{{result.resultDisclaimer}}</view>
   </block>
 
   <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
+
+  <view wx:if="{{appealVisible}}" class="appeal-backdrop" catchtap="closeAppeal" catchtouchmove="noop">
+    <view class="appeal-modal" catchtap="noop">
+      <view class="reflection-accent"></view>
+      <view class="appeal-header">
+        <view class="kicker-pill">绩效复议极速听证会</view>
+        <view class="appeal-close-x" bindtap="closeAppeal">✕</view>
+      </view>
+
+      <block wx:if="{{appealStage === 'pick'}}">
+        <view class="appeal-prompt">评委已上线：请陈述你申请复议的核心理由（30 秒内出终审）</view>
+        <view class="appeal-reasons">
+          <view
+            wx:for="{{appealReasons}}"
+            wx:key="id"
+            class="appeal-reason-btn"
+            hover-class="text-pressed"
+            data-reason="{{item.id}}"
+            bindtap="submitAppealReason"
+          >
+            <text class="appeal-reason-tag">申诉 {{index + 1}}</text>
+            <text class="appeal-reason-text">{{item.label}}</text>
+          </view>
+        </view>
+        <button class="text-button appeal-direct-restart" bindtap="restart">懒得扯皮，直接重做 25 题</button>
+      </block>
+
+      <block wx:if="{{appealStage === 'typing'}}">
+        <view class="chat-bubble chat-bubble--user">{{appealUserLine}}</view>
+        <view class="chat-bubble chat-bubble--hr typing-bubble">
+          <text class="typing-dot"></text><text class="typing-dot"></text><text class="typing-dot"></text>
+          <text class="typing-label">人事评委正在对齐口径……</text>
+        </view>
+      </block>
+
+      <block wx:if="{{appealStage === 'verdict' && appealVerdict}}">
+        <view wx:if="{{appealUserLine}}" class="chat-bubble chat-bubble--user">{{appealUserLine}}</view>
+        <view class="chat-bubble chat-bubble--hr">{{appealVerdict.reply}}</view>
+        <view class="appeal-verdict-seal appeal-verdict-seal--{{appealVerdict.status}}">
+          <view class="appeal-verdict-main">{{appealVerdict.stampText}}</view>
+          <view class="appeal-verdict-sub">{{appealVerdict.stampSub}}</view>
+        </view>
+        <view class="appeal-actions">
+          <button class="primary-button" bindtap="saveAppealPoster">保存带印章工牌发群吐槽</button>
+          <button class="secondary-button" bindtap="resetAppealPick">换个理由再狡辩一次</button>
+          <button class="text-button appeal-direct-restart" bindtap="restart">认命了，重新做 25 题</button>
+        </view>
+      </block>
+    </view>
+  </view>
 
   <view wx:if="{{reflectionVisible}}" class="reflection-backdrop" catchtap="noop" catchtouchmove="noop">
     <view class="reflection-modal" catchtap="noop">

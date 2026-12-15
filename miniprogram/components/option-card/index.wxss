@@ -1,14 +1,17 @@
 @import "../../styles/tokens.wxss";
 
-.option { position:relative; display:flex; align-items:flex-start; gap:22rpx; min-height:98rpx; box-sizing:border-box; padding:26rpx 58rpx 26rpx 24rpx; border:2.5rpx solid rgba(15,19,28,.22); border-radius:var(--radius-card); background:rgba(255,255,255,.86); box-shadow:0 8rpx 20rpx rgba(15,19,28,.06); overflow:hidden; transition:transform .14s ease, border-color .14s ease, background .14s ease, box-shadow .14s ease; }
-.option:active { transform:scale(.985); }
-.option.selected { border-color:#00c8ff; background:#0f131c; box-shadow:0 12rpx 28rpx rgba(0,168,255,.28); transform:translateX(6rpx); }
-.option.selected::before { content:""; position:absolute; left:0; top:0; bottom:0; width:10rpx; background:linear-gradient(180deg,#00d4ff 0%,#ff176b 100%); }
+/* 方案 A：实体机械打卡键 (Tactile Access Key) */
+.option { position:relative; display:flex; align-items:flex-start; gap:24rpx; min-height:110rpx; box-sizing:border-box; padding:26rpx 28rpx 28rpx 24rpx; border:3rpx solid #0f131c; border-radius:28rpx 28rpx 12rpx 28rpx; background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%); box-shadow:0 9rpx 0 #0f131c,0 16rpx 26rpx rgba(15,19,28,.09); overflow:hidden; transition:transform .1s ease,box-shadow .1s ease,background .14s ease,border-color .14s ease; }
+.option:active { transform:translateY(7rpx); box-shadow:0 2rpx 0 #0f131c; }
+.option.selected { transform:translateY(7rpx); border-color:#0f131c; background:linear-gradient(135deg,#141b28 0%,#0b0f17 100%); box-shadow:0 2rpx 0 #0f131c,0 0 34rpx rgba(0,200,255,.32); }
+.option.selected::before { content:""; position:absolute; left:0; right:0; top:0; height:8rpx; background:linear-gradient(90deg,#ff8ac4 0%,#00d4ff 36%,#f0ca6a 68%,#c792ff 100%); }
 .option.disabled { pointer-events:none; }
-.option.disabled .text { opacity:.65; }
+.option.disabled .text { opacity:.68; }
 .option.selected.disabled .text { opacity:1; }
-.letter { flex:0 0 46rpx; width:46rpx; height:46rpx; border-radius:12rpx; border:2rpx solid rgba(15,19,28,.2); color:var(--color-text); background:var(--color-surface-subtle); font-family:monospace; font-size:23rpx; line-height:42rpx; text-align:center; font-weight:900; }
-.selected .letter { border-color:#00c8ff; color:#0f131c; background:#00c8ff; }
-.text { flex:1; min-width:0; overflow-wrap:anywhere; white-space:normal; color:var(--color-text); font-size:29rpx; font-weight:600; line-height:1.54; text-align:left; }
-.selected .text { color:#ffffff; font-weight:700; }
-.check { position:absolute; top:50%; right:22rpx; width:34rpx; height:34rpx; margin-top:-17rpx; border-radius:50%; color:#0f131c; background:#00d4ff; font-size:20rpx; font-weight:900; line-height:34rpx; text-align:center; }
+.letter { flex:0 0 56rpx; width:56rpx; height:56rpx; margin-top:2rpx; border-radius:14rpx; border:3rpx solid #0f131c; color:#0f131c; background:linear-gradient(180deg,#f8fafc 0%,#dbe4f0 100%); box-shadow:inset 0 3rpx 0 #ffffff,0 5rpx 0 #0f131c; font-family:monospace; font-size:26rpx; line-height:50rpx; text-align:center; font-weight:900; transition:transform .12s ease,background .14s ease,box-shadow .12s ease; }
+.selected .letter { border-color:#0f131c; color:#0f131c; background:linear-gradient(135deg,#fae7a6 0%,#d4a648 60%,#fdf1c4 100%); box-shadow:inset 0 2rpx 0 #ffffff,0 2rpx 0 #000000; transform:translateY(3rpx); }
+.text { flex:1; min-width:0; overflow-wrap:anywhere; white-space:normal; padding-top:4rpx; color:var(--color-text); font-size:29rpx; font-weight:700; line-height:1.54; text-align:left; }
+.selected .text { padding-right:84rpx; color:#ffffff; font-weight:800; }
+.check { position:absolute; right:18rpx; bottom:14rpx; padding:4rpx 12rpx; border:2.5rpx solid #00d4ff; border-radius:10rpx; color:#00d4ff; background:rgba(0,212,255,.14); font-size:19rpx; font-weight:900; line-height:1.2; letter-spacing:1rpx; transform:rotate(-5deg); animation:stamp-pop .16s cubic-bezier(.16,1,.3,1) both; }
+@keyframes stamp-pop { from { opacity:0; transform:rotate(-5deg) scale(.65); } to { opacity:1; transform:rotate(-5deg) scale(1); } }
+@media (prefers-reduced-motion:reduce) { .option, .letter, .check { animation:none; transition:none; } }

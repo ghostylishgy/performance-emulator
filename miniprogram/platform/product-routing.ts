@@ -14,6 +14,7 @@ export interface ProductRouteOptions {
   persona?: string
   pairCode?: string
   publicCode?: string
+  squad?: string
   [key: string]: string | undefined
 }
 

@@ -291,7 +291,7 @@ describe('V3 presentation flow', () => {
     expect(home.match(/class="intro-copy/g)).toHaveLength(2)
     expect(quiz).not.toContain('class="chapter"')
     expect(quiz).not.toContain('想太久也没什么用')
-    expect(quiz).toContain('答案仅保存在本机')
+    expect(quiz).toContain('放心点，答案只留你手机里，老板看不见')
     expect(result).toContain('已有对口径码？手动输入')
     expect(result).toContain('生成我的匿名码')
     expect(result).toContain('鉴定你们的关系')
