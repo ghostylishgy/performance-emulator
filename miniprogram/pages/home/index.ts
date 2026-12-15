@@ -10,7 +10,7 @@ import { createProgress } from '../../domain/session'
 import { analytics } from '../../platform/analytics'
 import { rememberActiveProduct } from '../../platform/product-preference'
 import { pairCodeFromShareOptions } from '../../domain/v3-pairing'
-import { parseSquadCodes } from '../../domain/v3-squad'
+import { parseSquadCodes, parseSquadTags } from '../../domain/v3-squad'
 import { showProgressSaveWarning } from '../../platform/progress-recovery'
 import { buildProductPagePath, guardProductAccess, isWechatSinglePageMode, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
 import { playSound } from '../../platform/sound'
@@ -89,7 +89,8 @@ Page({
     }
     const squadCodes = parseSquadCodes(options.squad)
     if (squadCodes.length > 0) {
-      savePendingSquadCodes(squadCodes.join(','))
+      const squadTags = parseSquadTags(options.sqt, squadCodes.length)
+      savePendingSquadCodes(squadCodes.join(','), squadTags.some(Boolean) ? squadTags.join(',') : '')
       this.setData({ squadInviteCount: squadCodes.length })
     }
     if (openingShown) {

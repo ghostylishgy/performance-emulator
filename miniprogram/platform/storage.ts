@@ -1,10 +1,13 @@
 import type { V3TestDefinition } from '../config/v3-types'
 import { parseProgress, serializeProgress, type QuizProgress } from '../domain/session'
+import { generateLocalSquadTag, normalizeSquadTag, parseSquadCodes, type SquadEntry } from '../domain/v3-squad'
 
 const keyFor = (testId: string) => `assessment-lab:progress:${testId}`
 const pendingPairKey = 'assessment-lab:pending-pair-code'
 const pendingSquadKey = 'assessment-lab:pending-squad-codes'
+const pendingSquadTagsKey = 'assessment-lab:pending-squad-tags'
 const squadRosterKey = 'assessment-lab:squad-roster-codes'
+const localSquadTagKey = 'assessment-lab:local-squad-tag'
 const badgePrefsKey = 'assessment-lab:badge-prefs'
 
 export interface BadgePreferences {
@@ -59,24 +62,94 @@ export function clearPendingPairCode(): boolean {
   try { wx.removeStorageSync(pendingPairKey); return true } catch { return false }
 }
 
-export function savePendingSquadCodes(serializedCodes: string): boolean {
-  try { wx.setStorageSync(pendingSquadKey, serializedCodes); return true } catch { return false }
+export function savePendingSquadCodes(serializedCodes: string, serializedTags = ''): boolean {
+  try {
+    wx.setStorageSync(pendingSquadKey, serializedCodes)
+    if (serializedTags) wx.setStorageSync(pendingSquadTagsKey, serializedTags)
+    else wx.removeStorageSync?.(pendingSquadTagsKey)
+    return true
+  } catch {
+    return false
+  }
 }
 
 export function loadPendingSquadCodes(): string {
   try { return String(wx.getStorageSync(pendingSquadKey) || '') } catch { return '' }
 }
 
+export function loadPendingSquadTags(): string {
+  try { return String(wx.getStorageSync(pendingSquadTagsKey) || '') } catch { return '' }
+}
+
 export function clearPendingSquadCodes(): boolean {
-  try { wx.removeStorageSync(pendingSquadKey); return true } catch { return false }
+  try {
+    wx.removeStorageSync(pendingSquadKey)
+    wx.removeStorageSync?.(pendingSquadTagsKey)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** 读取或首次生成本机 4 位匿名短标（仅存本机，用于草台班子防撞去重） */
+export function getOrCreateLocalSquadTag(): string {
+  try {
+    const existing = normalizeSquadTag(String(wx.getStorageSync(localSquadTagKey) || ''))
+    if (existing) return existing
+    const fresh = generateLocalSquadTag()
+    wx.setStorageSync(localSquadTagKey, fresh)
+    return fresh
+  } catch {
+    return generateLocalSquadTag()
+  }
+}
+
+export function saveSquadRosterEntries(entries: readonly SquadEntry[]): boolean {
+  try {
+    const compact = entries.map((item) => (item.tag ? { code: item.code, tag: item.tag } : { code: item.code }))
+    wx.setStorageSync(squadRosterKey, JSON.stringify(compact))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function loadSquadRosterEntries(): SquadEntry[] {
+  try {
+    const raw = wx.getStorageSync(squadRosterKey)
+    if (!raw) return []
+    if (typeof raw === 'string' && raw.trim().startsWith('[')) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter((item) => item && typeof item.code === 'string')
+          .map((item) => {
+            const tag = normalizeSquadTag(item.tag)
+            return tag ? { code: String(item.code), tag } : { code: String(item.code) }
+          })
+      }
+    }
+    if (Array.isArray(raw)) {
+      return raw
+        .filter((item) => item && typeof item.code === 'string')
+        .map((item) => {
+          const tag = normalizeSquadTag(item.tag)
+          return tag ? { code: String(item.code), tag } : { code: String(item.code) }
+        })
+    }
+    // 向下兼容旧版逗号分隔字符串
+    return parseSquadCodes(String(raw)).map((code) => ({ code }))
+  } catch {
+    return []
+  }
 }
 
 export function saveSquadRosterCodes(serializedCodes: string): boolean {
-  try { wx.setStorageSync(squadRosterKey, String(serializedCodes ?? '')); return true } catch { return false }
+  return saveSquadRosterEntries(parseSquadCodes(serializedCodes).map((code) => ({ code })))
 }
 
 export function loadSquadRosterCodes(): string {
-  try { return String(wx.getStorageSync(squadRosterKey) || '') } catch { return '' }
+  return loadSquadRosterEntries().map((item) => item.code).join(',')
 }
 
 export function clearSquadRosterCodes(): boolean {

@@ -84,7 +84,7 @@ export function drawSquadPoster(
   if (!isFull) fillRectR(context, 264, 36, 86, 20, 5, POSTER_COLORS.primaryPale)
   context.fillStyle = isFull ? POSTER_COLORS.accent : POSTER_COLORS.primaryStrong
   context.font = '900 10px sans-serif'
-  context.fillText(isFull ? '✦ 4 人满编封神' : `✦ ${model.members.length}/4 招募中`, 268, 41)
+  context.fillText(isFull ? '✦ 4 人满编完整版' : `✦ ${model.members.length}/4 成员图`, 268, 41)
 
   // 班子大称号
   context.fillStyle = POSTER_COLORS.secondaryStrong
@@ -188,7 +188,7 @@ export function drawSquadPoster(
   context.fillText('长按扫码测工位物种 · 申请挤进下一桌草台班子', 26, footerY + 13)
   context.fillStyle = POSTER_COLORS.tape
   context.font = '900 11px sans-serif'
-  context.fillText('大厂绩效模拟器 · 纯本机运行', 26, footerY + 33)
+  context.fillText('大厂绩效模拟器 · 答案仅存本机', 26, footerY + 33)
 
   if (assets.qrCode && typeof context.drawImage === 'function') {
     try {

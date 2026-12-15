@@ -5,13 +5,17 @@ import { encodePairCode, normalizePairCode } from '../../domain/v3-pairing'
 import {
   buildReadonlySquadRoster,
   buildSquadRoster,
+  combineSquadEntries,
   evaluateSquad,
-  extractIncomingPeerCodes,
   extractSquadCodeFromText,
+  generateLocalSquadTag,
   MAX_SQUAD_MEMBERS,
+  mergeSquadPeerEntries,
   parseSquadCodes,
+  parseSquadTags,
   serializeSquadCodes,
   type SquadDiagnosis,
+  type SquadEntry,
   type SquadMember,
 } from '../../domain/v3-squad'
 import { analytics } from '../../platform/analytics'
@@ -30,11 +34,13 @@ import {
 import { playSound } from '../../platform/sound'
 import {
   clearPendingSquadCodes,
+  getOrCreateLocalSquadTag,
   loadBadgePreferences,
   loadPendingSquadCodes,
+  loadPendingSquadTags,
   loadProgress,
-  loadSquadRosterCodes,
-  saveSquadRosterCodes,
+  loadSquadRosterEntries,
+  saveSquadRosterEntries,
 } from '../../platform/storage'
 import { createSquadPosterImage } from './squad-poster'
 
@@ -43,7 +49,9 @@ const product = getProduct(PERFORMANCE_PRODUCT_ID)!
 
 let pageSource: ProductSource = 'normal'
 let ownCode = ''
+let ownTag = ''
 let ownNickname = ''
+let currentPeerEntries: SquadEntry[] = []
 
 interface SlotItem {
   index: number
@@ -93,6 +101,7 @@ Page({
       const readonlyMembers = buildReadonlySquadRoster(definition, routeCodes)
       const diagnosis = evaluateSquad(readonlyMembers)
       const memberCount = readonlyMembers.length
+      currentPeerEntries = []
       this.setData({
         ready: true,
         isSinglePageMode: true,
@@ -111,7 +120,10 @@ Page({
 
     const stored = loadProgress(definition)
     if (stored.status !== 'current' || stored.progress.stage !== 'complete') {
-      wx.reLaunch({ url: buildProductPagePath(product.routes.home, product.product_id, pageSource, options.squad ? { squad: options.squad } : {}) })
+      const forwardExtra: Record<string, string | undefined> = options.squad
+        ? (options.sqt ? { squad: options.squad, sqt: options.sqt } : { squad: options.squad })
+        : {}
+      wx.reLaunch({ url: buildProductPagePath(product.routes.home, product.product_id, pageSource, forwardExtra) })
       return
     }
 
@@ -122,28 +134,29 @@ Page({
       performanceScore: evaluation.finalOutcome,
       deathCause: evaluation.deathCause,
     })
+    ownTag = getOrCreateLocalSquadTag()
     const savedPrefs = loadBadgePreferences()
     ownNickname = savedPrefs.nickname || [...String(options.nick ?? '').trim()].slice(0, 10).join('')
 
-    const fromRoute = parseSquadCodes(options.squad, MAX_SQUAD_MEMBERS)
-    const fromPending = parseSquadCodes(loadPendingSquadCodes(), MAX_SQUAD_MEMBERS)
-    const fromPersisted = parseSquadCodes(loadSquadRosterCodes(), MAX_SQUAD_MEMBERS - 1)
-    if (fromPending.length > 0) clearPendingSquadCodes()
+    const fromRouteCodes = parseSquadCodes(options.squad, MAX_SQUAD_MEMBERS)
+    const fromRouteTags = parseSquadTags(options.sqt, fromRouteCodes.length)
+    const fromRouteEntries = combineSquadEntries(fromRouteCodes, fromRouteTags)
 
-    const incomingFromRoute = extractIncomingPeerCodes(fromRoute, ownCode)
-    const incomingFromPending = extractIncomingPeerCodes(fromPending, ownCode)
-    // 若用户带着新分享链接/待加入邀请进入，以新邀请优先并拼上本机原有成员；否则直接恢复本机已存名单
-    const mergedRaw = incomingFromRoute.length > 0 || incomingFromPending.length > 0
-      ? [...incomingFromRoute, ...incomingFromPending, ...fromPersisted]
-      : fromPersisted
+    const fromPendingCodes = parseSquadCodes(loadPendingSquadCodes(), MAX_SQUAD_MEMBERS)
+    const fromPendingTags = parseSquadTags(loadPendingSquadTags(), fromPendingCodes.length)
+    const fromPendingEntries = combineSquadEntries(fromPendingCodes, fromPendingTags)
+    if (fromPendingCodes.length > 0) clearPendingSquadCodes()
 
-    const overflowed = incomingFromRoute.length >= MAX_SQUAD_MEMBERS || incomingFromPending.length >= MAX_SQUAD_MEMBERS
-    const peerCodes = parseSquadCodes(mergedRaw.join(','), MAX_SQUAD_MEMBERS - 1)
-    this.syncRoster(peerCodes, false)
+    const fromPersisted = loadSquadRosterEntries()
 
-    if (overflowed) {
+    // 先合并路由与待加入邀请，再与本机持久化名单做精准去重/并集（彻底解决 P0-A、P1-A、P1-B、P2-E）
+    const incomingAll = [...fromRouteEntries, ...fromPendingEntries]
+    const merged = mergeSquadPeerEntries(ownCode, ownTag, incomingAll, fromPersisted)
+    this.syncRoster(merged.peers, false)
+
+    if (merged.truncated) {
       this.setData({
-        feedbackMsg: '原班子已满 4 人，已让你坐上班主位并保留前 3 位同事。',
+        feedbackMsg: '班子上限 4 人，已让你坐上班主位并保留最新入伙的 3 位同事。',
         feedbackTone: 'success',
       })
     }
@@ -156,10 +169,11 @@ Page({
     })
   },
 
-  syncRoster(peerCodes: readonly string[], playEffect = true) {
-    const cleanPeers = parseSquadCodes(peerCodes.join(','), MAX_SQUAD_MEMBERS - 1)
-    saveSquadRosterCodes(cleanPeers.join(','))
-    const members = buildSquadRoster(definition, ownCode, cleanPeers, ownNickname)
+  syncRoster(peerEntries: readonly SquadEntry[], playEffect = true) {
+    const cleanPeers = peerEntries.slice(0, MAX_SQUAD_MEMBERS - 1)
+    currentPeerEntries = [...cleanPeers]
+    saveSquadRosterEntries(cleanPeers)
+    const members = buildSquadRoster(definition, ownCode, cleanPeers.map((e) => e.code), ownNickname)
     const diagnosis = evaluateSquad(members)
     const memberCount = members.length
     const isFull = memberCount >= MAX_SQUAD_MEMBERS
@@ -213,7 +227,11 @@ Page({
       this.setData({ feedbackMsg: '这串字里没翻出 5 位码，再核对一眼？', feedbackTone: 'error' })
       return
     }
-    const nextPeers = [...currentMembers.slice(1).map((m) => m.code), extracted]
+    // 手动/剪贴板加人时生成独立匿名短标，确保同码同事可正常入座且不被误去重
+    const nextPeers: SquadEntry[] = [
+      ...currentPeerEntries,
+      { code: extracted, tag: generateLocalSquadTag() },
+    ]
     const sameTip = extracted === ownCode
       ? '入伙成功！这位同事居然和你测出了一模一样的结果。'
       : '入伙成功！刚给 TA 封完官，你们班子更离谱了。'
@@ -253,11 +271,8 @@ Page({
   removeMember(event: any) {
     if (this.data.isSinglePageMode) return
     const index = Number(event?.currentTarget?.dataset?.index ?? -1)
-    const currentMembers = this.data.members as SquadMember[]
-    if (index <= 0 || index >= currentMembers.length) return
-    const nextPeers = currentMembers
-      .filter((_, idx) => idx > 0 && idx !== index)
-      .map((m) => m.code)
+    if (index <= 0 || index > currentPeerEntries.length) return
+    const nextPeers = currentPeerEntries.filter((_, idx) => idx !== index - 1)
     this.setData({ feedbackMsg: '工位腾出来了，下一位冤种请进场。', feedbackTone: '' })
     this.syncRoster(nextPeers, true)
   },
@@ -301,10 +316,15 @@ Page({
     }
   },
 
+  sharePayloadExtra(): Record<string, string> {
+    const squad = String(this.data.serializedCodes || ownCode)
+    const tags = [ownTag, ...currentPeerEntries.map((entry) => entry.tag ?? '')]
+    return tags.some(Boolean) ? { squad, sqt: tags.join(',') } : { squad }
+  },
+
   onShareAppMessage() {
     const count = Number(this.data.memberCount || 1)
     const diagnosis = this.data.diagnosis as SquadDiagnosis | null
-    const squad = String(this.data.serializedCodes || ownCode)
     analytics.track('share_click', {
       product_id: product.product_id,
       testId: definition.id,
@@ -319,7 +339,7 @@ Page({
         : '我在拼 2026 大厂草台班子架构图，快测测你的工位物种一起看看！'
     return {
       title,
-      path: buildProductSharePath(product.product_id, { squad }),
+      path: buildProductSharePath(product.product_id, this.sharePayloadExtra()),
       imageUrl: PERFORMANCE_RELATIONSHIP_SHARE,
     }
   },
@@ -327,7 +347,6 @@ Page({
   onShareTimeline() {
     const count = Number(this.data.memberCount || 1)
     const diagnosis = this.data.diagnosis as SquadDiagnosis | null
-    const squad = String(this.data.serializedCodes || ownCode)
     analytics.track('share_click', {
       product_id: product.product_id,
       testId: definition.id,
@@ -339,7 +358,7 @@ Page({
       title: diagnosis
         ? `2026 草台班子批文：《${diagnosis.title}》（${count}/4）`
         : '2026 大厂绩效模拟器｜拼一张同事 2×2 草台班子架构图',
-      query: buildProductShareQuery(product.product_id, { squad }),
+      query: buildProductShareQuery(product.product_id, this.sharePayloadExtra()),
       imageUrl: PERFORMANCE_RELATIONSHIP_SHARE,
     }
   },

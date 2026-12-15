@@ -138,7 +138,7 @@
 
 .reflection-backdrop { position:fixed; z-index:20; inset:0; display:flex; align-items:flex-end; padding:24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom)); box-sizing:border-box; background:rgba(15,19,28,.5); animation:reflection-fade .2s ease-out; }
 .reflection-modal { position:relative; width:100%; max-height:calc(100vh - 100rpx - env(safe-area-inset-bottom)); padding:28rpx 24rpx 24rpx; box-sizing:border-box; border:3rpx solid #0f131c; border-top:8rpx solid #00c8ff; border-radius:36rpx 36rpx 24rpx 24rpx; background:var(--color-card); box-shadow:0 -16rpx 60rpx rgba(15,19,28,.22); animation:reflection-rise .26s ease-out; }
-.reflection-scroll { max-height:calc(100vh - 340rpx - env(safe-area-inset-bottom)); margin-top:16rpx; }
+.reflection-scroll { height:680rpx; max-height:calc(100vh - 340rpx - env(safe-area-inset-bottom)); margin-top:16rpx; }
 .reflection-accent { width:112rpx; height:10rpx; margin:0 auto 20rpx; border-radius:999rpx; background:linear-gradient(90deg,#00c8ff,#ff176b); }
 .reflection-system-label { display:table; padding:7rpx 14rpx; border-radius:var(--radius-tag); color:#00d4ff; background:#0f131c; font-size:17rpx; font-weight:800; letter-spacing:2rpx; }
 .reflection-modal reflection-card { display:block; margin-top:16rpx; }
@@ -216,7 +216,7 @@
 /* 30 秒绩效复议听证会弹窗 */
 .appeal-backdrop { position:fixed; z-index:22; inset:0; display:flex; align-items:flex-end; padding:24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom)); box-sizing:border-box; background:rgba(15,19,28,.58); animation:reflection-fade .2s ease-out; }
 .appeal-modal { width:100%; max-height:calc(100vh - 100rpx - env(safe-area-inset-bottom)); padding:26rpx 26rpx 28rpx; box-sizing:border-box; border:3rpx solid #0f131c; border-top:8rpx solid #ff176b; border-radius:36rpx 36rpx 24rpx 24rpx; background:#ffffff; box-shadow:0 -16rpx 56rpx rgba(15,19,28,.28); animation:reflection-rise .26s ease-out; }
-.modal-scroll { max-height:calc(100vh - 260rpx - env(safe-area-inset-bottom)); }
+.modal-scroll { height:620rpx; max-height:calc(100vh - 260rpx - env(safe-area-inset-bottom)); }
 .appeal-header { display:flex; align-items:center; justify-content:space-between; }
 .appeal-close-x { width:56rpx; height:56rpx; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--color-surface-subtle); color:var(--color-text); font-size:26rpx; font-weight:900; }
 .appeal-prompt { margin-top:20rpx; color:var(--color-text); font-size:27rpx; font-weight:800; line-height:1.5; }

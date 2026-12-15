@@ -15,6 +15,7 @@ export interface ProductRouteOptions {
   pairCode?: string
   publicCode?: string
   squad?: string
+  sqt?: string
   [key: string]: string | undefined
 }
 

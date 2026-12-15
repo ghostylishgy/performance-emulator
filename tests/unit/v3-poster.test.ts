@@ -175,7 +175,9 @@ describe('local Canvas result cards', () => {
     expect(labels.indexOf(model.title)).toBeLessThan(labels.indexOf('3.5+'))
     expect(labels.indexOf('3.5+')).toBeLessThan(labels.indexOf('SYSTEM CAPTURE / 系统抓包'))
     for (const call of drawnText) {
-      if (!['同样是 3.5，死法各不相同。', '大厂绩效模拟器', '烛'].includes(call[0])) expect(Number(call[2])).toBeLessThan(548)
+      if (!['大厂绩效模拟器', '烛'].includes(call[0]) && !/^同样是 .+，死法各不相同。$/.test(String(call[0]))) {
+        expect(Number(call[2])).toBeLessThan(548)
+      }
     }
   })
 
@@ -198,5 +200,17 @@ describe('local Canvas result cards', () => {
       showModal: (options: any) => options.success({ confirm: false }),
     }
     await expect(savePosterToAlbum('local-result.png')).resolves.toBe('cancelled')
+
+    // P2-B：微信隐私协议未同意报错含 "not authorized"，必须先走隐私提示而非误导去小程序设置页
+    const openSetting = vi.fn()
+    const showModal = vi.fn((options: any) => options.success({ confirm: true }))
+    ;(globalThis as typeof globalThis & { wx: unknown }).wx = {
+      saveImageToPhotosAlbum: (options: any) => options.fail({ errMsg: 'saveImageToPhotosAlbum:fail privacy permission is not authorized' }),
+      showModal,
+      openSetting,
+    }
+    await expect(savePosterToAlbum('local-result.png')).resolves.toBe('cancelled')
+    expect(showModal).toHaveBeenCalledOnce()
+    expect(openSetting).not.toHaveBeenCalled()
   })
 })

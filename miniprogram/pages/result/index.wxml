@@ -81,7 +81,7 @@
   <view class="result-actions public-actions">
     <view wx:if="{{isSinglePageMode}}" class="single-page-tip">
       <view class="single-page-tip-title">朋友圈预览模式</view>
-      <view class="single-page-tip-copy">点击屏幕右下角「前往小程序」，测测你的 2026 绩效并解锁你们的职场组合。</view>
+      <view class="single-page-tip-copy">点击屏幕右下角「前往小程序」，测测你的 2026 绩效并查看你们的职场组合。</view>
     </view>
     <button wx:if="{{!isSinglePageMode}}" class="secondary-button" bindtap="startOwnTest">测测我的 2026 年终绩效</button>
     <view wx:if="{{!isSinglePageMode}}" class="pair-privacy">测完后将自动在本机解码你们的职场组合。</view>

@@ -111,13 +111,136 @@ export function parseSquadCodes(raw: string | undefined | null, maxCount = MAX_S
   return valid
 }
 
-/** 合并来自链接的同事码：仅过滤“链接首位正是班主自己”的自点情况，允许其他同码同事入座 */
+export interface SquadEntry {
+  code: string
+  tag?: string
+}
+
+export interface SquadMergeResult {
+  peers: SquadEntry[]
+  truncated: boolean
+}
+
+const TAG_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
+
+/** 生成 4 位本机匿名防撞短标（纯随机数，不涉及设备/用户隐私，用于区分自点与同码同事） */
+export function generateLocalSquadTag(): string {
+  let out = ''
+  for (let i = 0; i < 4; i += 1) {
+    out += TAG_ALPHABET[Math.floor(Math.random() * TAG_ALPHABET.length)] ?? 'A'
+  }
+  return out
+}
+
+/** 校验并清洗单个匿名短标（仅允许 2~8 位大写字母/数字） */
+export function normalizeSquadTag(raw: string | undefined | null): string {
+  const cleaned = String(raw ?? '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 8)
+  return cleaned.length >= 2 ? cleaned : ''
+}
+
+/** 解析逗号分隔的短标列表（保留空位以与 codes 按索引对齐） */
+export function parseSquadTags(raw: string | undefined | null, maxCount = MAX_SQUAD_MEMBERS): string[] {
+  if (!raw) return []
+  return String(raw).split(/[,，]/).slice(0, maxCount).map((item) => normalizeSquadTag(item))
+}
+
+/** 将合法 5 位码列表与可选短标列表配对为结构化条目 */
+export function combineSquadEntries(codes: readonly string[], tags: readonly string[] = []): SquadEntry[] {
+  return codes.map((code, index) => {
+    const tag = normalizeSquadTag(tags[index])
+    return tag ? { code, tag } : { code }
+  })
+}
+
+/**
+ * 合并来自链接的成员与本机已存名单：
+ * 1. 带短标时精准剔除 tag === ownTag 的自己（彻底解决回流分裂 P0-A 与同码同事单人链接 P1-B）；
+ * 2. 无短标老链接时从任意位置剔除至多一次 ownCode（兜底老链接回流）；
+ * 3. 与本机已存名单按 tag 去重 + 无标多重集并集，绝不重复入座（彻底解决 P1-A）；
+ * 4. 任何原因超过 3 位同事时返回 truncated=true 供页面提示（解决 P2-E）。
+ */
+export function mergeSquadPeerEntries(
+  ownCode: string,
+  ownTag: string,
+  incomingEntries: readonly SquadEntry[],
+  persistedEntries: readonly SquadEntry[],
+): SquadMergeResult {
+  const normalizedOwnCode = normalizePairCode(ownCode)
+  const normalizedOwnTag = normalizeSquadTag(ownTag)
+
+  const cleanList = (entries: readonly SquadEntry[]): SquadEntry[] => {
+    const out: SquadEntry[] = []
+    for (const item of entries) {
+      const code = normalizePairCode(item?.code ?? '')
+      if (code.length !== 5 || !decodePairCode(code).ok) continue
+      const tag = normalizeSquadTag(item?.tag)
+      out.push(tag ? { code, tag } : { code })
+    }
+    return out
+  }
+
+  const incoming = cleanList(incomingEntries)
+  const persisted = cleanList(persistedEntries)
+
+  // Step 1: 从 incoming 中过滤“自己”
+  const incomingHasAnyTag = incoming.some((item) => Boolean(item.tag))
+  let filteredIncoming: SquadEntry[]
+  if (incomingHasAnyTag && normalizedOwnTag) {
+    filteredIncoming = incoming.filter((item) => item.tag !== normalizedOwnTag)
+  } else {
+    filteredIncoming = [...incoming]
+    const selfIdx = filteredIncoming.findIndex((item) => item.code === normalizedOwnCode)
+    if (selfIdx !== -1) filteredIncoming.splice(selfIdx, 1)
+  }
+
+  // Step 2: 合并 filteredIncoming（新链接优先）与 persisted（本机保留），杜绝重复入座
+  const merged: SquadEntry[] = []
+  const seenTags = new Set<string>()
+  const mergedCodeCounts = new Map<string, number>()
+
+  const pushEntry = (entry: SquadEntry) => {
+    if (entry.tag) seenTags.add(entry.tag)
+    mergedCodeCounts.set(entry.code, (mergedCodeCounts.get(entry.code) ?? 0) + 1)
+    merged.push(entry)
+  }
+
+  for (const entry of filteredIncoming) {
+    if (entry.tag && seenTags.has(entry.tag)) continue
+    pushEntry(entry)
+  }
+
+  // 多重集并集追踪：记录 persisted 中已遇到的每个无标/已消耗 code 序号
+  const persistedSeenByCode = new Map<string, number>()
+  const initialIncomingCodeCounts = new Map(mergedCodeCounts)
+
+  for (const entry of persisted) {
+    if (entry.tag && entry.tag === normalizedOwnTag) continue
+    if (entry.tag && seenTags.has(entry.tag)) {
+      persistedSeenByCode.set(entry.code, (persistedSeenByCode.get(entry.code) ?? 0) + 1)
+      continue
+    }
+    const nextOrdinal = (persistedSeenByCode.get(entry.code) ?? 0) + 1
+    persistedSeenByCode.set(entry.code, nextOrdinal)
+    // 若新链接未带 tag（老链接回流），或本机该条无 tag，用多重集并集避免把同一人拼两遍
+    if ((!entry.tag || !incomingHasAnyTag) && nextOrdinal <= (initialIncomingCodeCounts.get(entry.code) ?? 0)) {
+      continue
+    }
+    pushEntry(entry)
+  }
+
+  const maxPeers = MAX_SQUAD_MEMBERS - 1
+  return {
+    peers: merged.slice(0, maxPeers),
+    truncated: merged.length > maxPeers,
+  }
+}
+
+/** 合并来自链接的同事码（兼容无短标调用方：从任意位置剔除至多一次自身码） */
 export function extractIncomingPeerCodes(rawCodes: readonly string[], ownCode: string): string[] {
   const normalizedOwn = normalizePairCode(ownCode)
   const list = parseSquadCodes(rawCodes.join(','), MAX_SQUAD_MEMBERS)
-  if (list.length > 0 && list[0] === normalizedOwn) {
-    return list.slice(1)
-  }
+  const selfIdx = list.indexOf(normalizedOwn)
+  if (selfIdx !== -1) list.splice(selfIdx, 1)
   return list
 }
 

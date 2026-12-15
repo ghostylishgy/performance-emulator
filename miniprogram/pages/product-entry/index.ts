@@ -2,7 +2,7 @@ import { LOVE_ACCIDENT_PRODUCT_ID, PERFORMANCE_PRODUCT_ID } from '../../config/p
 import { defaultTestId, getTestDefinition } from '../../config/test-registry'
 import { parseLovePublicPersona } from '../../config/tests/love-accident/public-persona'
 import { decodePairCode } from '../../domain/v3-pairing'
-import { parseSquadCodes } from '../../domain/v3-squad'
+import { parseSquadCodes, parseSquadTags } from '../../domain/v3-squad'
 import { analytics } from '../../platform/analytics'
 import { loadProgress } from '../../platform/storage'
 import {
@@ -57,19 +57,19 @@ Page({
       : []
     if (squadCodes.length > 0) {
       const serializedSquad = squadCodes.join(',')
+      const squadTags = parseSquadTags(options.sqt, squadCodes.length)
+      const extraQuery: Record<string, string | undefined> = squadTags.some(Boolean)
+        ? { squad: serializedSquad, sqt: squadTags.join(',') }
+        : { squad: serializedSquad }
       const stored = loadProgress(getTestDefinition(defaultTestId))
       if (stored.status === 'current' && stored.progress.stage === 'complete') {
         wx.reLaunch({
-          url: buildProductPagePath('/pages/result/squad', resolution.product.product_id, source, {
-            squad: serializedSquad,
-          }),
+          url: buildProductPagePath('/pages/result/squad', resolution.product.product_id, source, extraQuery),
         })
         return
       }
       wx.reLaunch({
-        url: buildProductPagePath(resolution.product.routes.home, resolution.product.product_id, source, {
-          squad: serializedSquad,
-        }),
+        url: buildProductPagePath(resolution.product.routes.home, resolution.product.product_id, source, extraQuery),
       })
       return
     }

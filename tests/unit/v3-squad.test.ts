@@ -5,10 +5,13 @@ import { encodePairCode } from '../../miniprogram/domain/v3-pairing'
 import {
   buildReadonlySquadRoster,
   buildSquadRoster,
+  combineSquadEntries,
   evaluateSquad,
   extractIncomingPeerCodes,
   extractSquadCodeFromText,
+  mergeSquadPeerEntries,
   parseSquadCodes,
+  parseSquadTags,
   serializeSquadCodes,
 } from '../../miniprogram/domain/v3-squad'
 import { drawSquadPoster } from '../../miniprogram/pages/result/squad-poster'
@@ -109,6 +112,8 @@ describe('2026 2x2 squad workbench (zero-backend snowball & poster)', () => {
       })
       expect(size).toEqual({ width: 375, height: 660 })
       expect(context.drawImage).toHaveBeenCalledTimes(members.length + 1)
+      const drawnTexts = context.fillText.mock.calls.map((call) => String(call[0]))
+      expect(drawnTexts.some((text) => text.includes('封神'))).toBe(false)
       for (const call of context.fillText.mock.calls) {
         expect(Number(call[2])).toBeGreaterThanOrEqual(0)
         expect(Number(call[2])).toBeLessThan(650)
@@ -221,5 +226,78 @@ describe('2026 2x2 squad workbench (zero-backend snowball & poster)', () => {
     const page2 = await loadSquadPage()
     page2.onLoad({ product_id: 'performance' })
     expect(page2.data.members).toHaveLength(4)
+  })
+
+  it('prevents boomerang self-duplication (P0-A), persisted re-entry duplication (P1-A), supports twin-code single link (P1-B), and flags overflow (P2-E)', () => {
+    const codeA = makeCode('result_captioner', '3.75')
+    const codeB = makeCode('invisible_contributor', '3.5-')
+    const codeC = makeCode('desk_firewall', '3.5')
+    const codeD = makeCode('org_weather_station', '3.5')
+    const codeE = makeCode('reality_patcher', '3.5')
+
+    // P0-A（新版带短标）：A 打开 B 发回的 [B, A]，不分裂成 3 人
+    const boomerangNew = mergeSquadPeerEntries(
+      codeA,
+      'AAAA',
+      combineSquadEntries([codeB, codeA], ['BBBB', 'AAAA']),
+      [],
+    )
+    expect(boomerangNew.peers).toEqual([{ code: codeB, tag: 'BBBB' }])
+
+    // P0-A（旧版无短标）：A 打开老链接 [B, A]，依然精准剔除 A 不分裂
+    const boomerangLegacy = mergeSquadPeerEntries(
+      codeA,
+      'AAAA',
+      combineSquadEntries([codeB, codeA]),
+      [],
+    )
+    expect(boomerangLegacy.peers).toEqual([{ code: codeB }])
+
+    // P1-A（带短标 + 无短标）：已有本机名单 [B, C]，重复点群卡片绝不重复入座
+    const reclickTagged = mergeSquadPeerEntries(
+      codeA,
+      'AAAA',
+      combineSquadEntries([codeB, codeA], ['BBBB', 'AAAA']),
+      combineSquadEntries([codeB, codeC], ['BBBB', 'CCCC']),
+    )
+    expect(reclickTagged.peers.map((p) => p.code)).toEqual([codeB, codeC])
+
+    const reclickLegacy = mergeSquadPeerEntries(
+      codeA,
+      'AAAA',
+      combineSquadEntries([codeB, codeC]),
+      combineSquadEntries([codeB, codeC]),
+    )
+    expect(reclickLegacy.peers.map((p) => p.code)).toEqual([codeB, codeC])
+
+    // P1-B：结果完全相同的同事 B 点 A 的单人链接 [A, sqt=AAAA] -> B 成功加入 A；A 自己点自己 -> 过滤掉
+    const twinJoinsA = mergeSquadPeerEntries(
+      codeA,
+      'BBBB',
+      combineSquadEntries([codeA], ['AAAA']),
+      [],
+    )
+    expect(twinJoinsA.peers).toEqual([{ code: codeA, tag: 'AAAA' }])
+
+    const selfClicksOwn = mergeSquadPeerEntries(
+      codeA,
+      'AAAA',
+      combineSquadEntries([codeA], ['AAAA']),
+      [],
+    )
+    expect(selfClicksOwn.peers).toEqual([])
+
+    // P2-E：2 个新同事 + 2 个本机旧同事 = 4 > 3，必须截断为 3 位并标记 truncated=true
+    const overflow = mergeSquadPeerEntries(
+      codeA,
+      'AAAA',
+      combineSquadEntries([codeD, codeE], ['DDDD', 'EEEE']),
+      combineSquadEntries([codeB, codeC], ['BBBB', 'CCCC']),
+    )
+    expect(overflow.peers.map((p) => p.code)).toEqual([codeD, codeE, codeB])
+    expect(overflow.truncated).toBe(true)
+
+    // 工具函数边界：parseSquadTags 清洗非法字符
+    expect(parseSquadTags('aa-1, , X9Y2, !')).toEqual(['AA1', '', 'X9Y2', ''])
   })
 })

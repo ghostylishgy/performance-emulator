@@ -16,8 +16,8 @@ import type { PosterModel } from '../../platform/poster'
 import { recoverCorruptProgress } from '../../platform/progress-recovery'
 import { appendPairCode, createRelationshipShareMessage, createShareMessage, createTimelineShareMessage } from '../../platform/sharing'
 import { buildProductPagePath, buildProductSharePath, guardProductAccess, isWechatSinglePageMode, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
-import { clearPendingPairCode, clearProgress, loadBadgePreferences, loadPendingPairCode, loadPendingSquadCodes, loadProgress, loadSquadRosterCodes, saveBadgePreferences } from '../../platform/storage'
-import { extractIncomingPeerCodes, parseSquadCodes } from '../../domain/v3-squad'
+import { clearPendingPairCode, clearProgress, getOrCreateLocalSquadTag, loadBadgePreferences, loadPendingPairCode, loadPendingSquadCodes, loadPendingSquadTags, loadProgress, loadSquadRosterEntries, saveBadgePreferences } from '../../platform/storage'
+import { combineSquadEntries, mergeSquadPeerEntries, parseSquadCodes, parseSquadTags } from '../../domain/v3-squad'
 import { isSoundMuted, playSound, toggleSoundMuted } from '../../platform/sound'
 import {
   APPEAL_REASONS,
@@ -120,9 +120,12 @@ function relationshipView(relationship: PairRelationship, peerPersona: PersonaId
 }
 
 function countSquadColleagues(ownPairCode: string): number {
-  const pending = extractIncomingPeerCodes(parseSquadCodes(loadPendingSquadCodes()), ownPairCode)
-  if (pending.length > 0) return Math.min(3, pending.length)
-  return parseSquadCodes(loadSquadRosterCodes(), 3).length
+  const ownTag = getOrCreateLocalSquadTag()
+  const pendingCodes = parseSquadCodes(loadPendingSquadCodes())
+  const pendingTags = parseSquadTags(loadPendingSquadTags(), pendingCodes.length)
+  const pendingEntries = combineSquadEntries(pendingCodes, pendingTags)
+  const persistedEntries = loadSquadRosterEntries()
+  return mergeSquadPeerEntries(ownPairCode, ownTag, pendingEntries, persistedEntries).peers.length
 }
 
 Page({

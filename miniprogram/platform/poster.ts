@@ -625,18 +625,19 @@ function callWx(method: string, options: Record<string, unknown> = {}): Promise<
   return new Promise((resolve, reject) => wx[method]({ ...options, success: resolve, fail: reject }))
 }
 
+const isPrivacyOrSystemAlbumError = (error: unknown): boolean => /privacy|system deny|permission deny/i.test(String((error as { errMsg?: string })?.errMsg ?? error))
 const isScopeAlbumDenyError = (error: unknown): boolean => /auth deny|authorize/i.test(String((error as { errMsg?: string })?.errMsg ?? error))
-const isSystemAlbumDenyError = (error: unknown): boolean => /system deny|privacy|permission/i.test(String((error as { errMsg?: string })?.errMsg ?? error))
 
 export async function savePosterToAlbum(tempFilePath: string): Promise<'saved' | 'cancelled' | 'failed'> {
   try {
     await callWx('saveImageToPhotosAlbum', { filePath: tempFilePath })
     return 'saved'
   } catch (error) {
-    if (isSystemAlbumDenyError(error) && !isScopeAlbumDenyError(error)) {
+    // 优先拦截微信隐私协议未同意与 iOS 系统级相册拒绝（报错常含 privacy ... not authorized，不能误导去小程序设置页）
+    if (isPrivacyOrSystemAlbumError(error)) {
       await callWx('showModal', {
-        title: '系统相册权限未开',
-        content: '请在手机「系统设置 → 微信 → 照片」里允许写入相册，或在隐私弹窗中同意后再保存。',
+        title: '系统或隐私相册权限未开',
+        content: '请在隐私提示中点击同意，或在手机「系统设置 → 微信 → 照片」里允许写入相册后再保存。',
         showCancel: false,
         confirmText: '我知道了',
       }).catch(() => null)
