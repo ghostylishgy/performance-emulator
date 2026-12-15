@@ -93,9 +93,18 @@ export function buildProductShareQuery(
   return serializeRouteQuery({ product_id: product.product_id, source: 'share', ...safeExtra })
 }
 
+export function isWechatSinglePageMode(): boolean {
+  try {
+    return typeof wx !== 'undefined' && wx.getLaunchOptionsSync?.().scene === 1154
+  } catch {
+    return false
+  }
+}
+
 export function guardProductAccess(productId: ProductId, options: ProductRouteOptions = {}): boolean {
   const requested = getProduct(productId)
   if (requested?.enabled) return true
+  if (isWechatSinglePageMode()) return false
   const fallback = getDefaultProduct()
   wx.reLaunch({ url: buildProductHomePath(fallback.product_id, normalizeProductSource(options.source)) })
   return false

@@ -16,6 +16,7 @@ interface InnerAudioLike {
   stop?: () => void
   seek?: (position: number) => void
   destroy?: () => void
+  onError?: (cb: (err?: unknown) => void) => void
 }
 
 let cachedMuted: boolean | null = null
@@ -43,7 +44,15 @@ export function toggleSoundMuted(): boolean {
   return setSoundMuted(!isSoundMuted())
 }
 
-/** 播放极轻量本地工业音效（默认遵守手机物理静音开关，零网络、零报错） */
+function resetAudioSlot(effect: SoundEffectId): void {
+  const existing = pool[effect]
+  if (existing) {
+    try { existing.destroy?.() } catch { /* 忽略销毁异常 */ }
+    delete pool[effect]
+  }
+}
+
+/** 播放极轻量本地工业音效（默认遵守手机物理静音开关，零网络、零报错、兼容 Android 连点与中断重建） */
 export function playSound(effect: SoundEffectId): void {
   if (isSoundMuted()) return
   if (typeof wx === 'undefined' || typeof wx.createInnerAudioContext !== 'function') return
@@ -54,20 +63,21 @@ export function playSound(effect: SoundEffectId): void {
       audio.obeyMuteSwitch = true
       audio.volume = effect === 'click' ? 0.52 : 0.72
       audio.src = SFX_PATHS[effect]
+      // 被来电/后台打断或解码出错时自动清理句柄，下次触发无感重建
+      audio.onError?.(() => resetAudioSlot(effect))
       pool[effect] = audio
     } else {
-      audio.stop?.()
+      // 仅 seek(0) 避免 Android 同 tick 内 stop()+play() 吞音
       audio.seek?.(0)
     }
     audio.play()
   } catch {
-    // 兼容不支持本地音频解码或后台切出的运行环境
+    resetAudioSlot(effect)
   }
 }
 
 export function disposeSoundPool(): void {
   for (const key of Object.keys(pool) as SoundEffectId[]) {
-    try { pool[key]?.destroy?.() } catch { /* 忽略销毁异常 */ }
-    delete pool[key]
+    resetAudioSlot(key)
   }
 }

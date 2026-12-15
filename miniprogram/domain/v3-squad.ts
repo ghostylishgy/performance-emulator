@@ -95,7 +95,7 @@ const SQUAD_PROFILES: Record<PersonaId, PersonaSquadProfile> = {
 
 const DEFAULT_PEER_LABELS = ['班主 · 我', '二号冤种', '三号搭子', '四号外援'] as const
 
-/** 解析逗号/空格分隔的 5 位对口径码列表（去重、校验、限 4 人） */
+/** 解析逗号/空格分隔的 5 位对口径码列表（允许结果相同的两位同事同码入座，严格校验并限 4 人） */
 export function parseSquadCodes(raw: string | undefined | null, maxCount = MAX_SQUAD_MEMBERS): string[] {
   if (!raw) return []
   const tokens = String(raw)
@@ -105,11 +105,20 @@ export function parseSquadCodes(raw: string | undefined | null, maxCount = MAX_S
   const valid: string[] = []
   for (const code of tokens) {
     if (valid.length >= maxCount) break
-    if (valid.includes(code)) continue
     const decoded = decodePairCode(code)
     if (decoded.ok) valid.push(code)
   }
   return valid
+}
+
+/** 合并来自链接的同事码：仅过滤“链接首位正是班主自己”的自点情况，允许其他同码同事入座 */
+export function extractIncomingPeerCodes(rawCodes: readonly string[], ownCode: string): string[] {
+  const normalizedOwn = normalizePairCode(ownCode)
+  const list = parseSquadCodes(rawCodes.join(','), MAX_SQUAD_MEMBERS)
+  if (list.length > 0 && list[0] === normalizedOwn) {
+    return list.slice(1)
+  }
+  return list
 }
 
 export function serializeSquadCodes(codes: readonly string[]): string {
@@ -126,21 +135,20 @@ export function extractSquadCodeFromText(raw: string): string | null {
   return null
 }
 
-/** 构造 1~4 人草台班子花名册，确保同人格多人入伙时岗位封号自动不撞车 */
-export function buildSquadRoster(
+const READONLY_SEAT_LABELS = ['一号班主', '二号冤种', '三号搭子', '四号外援'] as const
+
+function buildMembersFromOrderedCodes(
   definition: V3TestDefinition,
-  ownCode: string,
-  peerCodes: readonly string[],
-  ownNickname = '',
+  orderedCodes: readonly string[],
+  options: { markFirstAsSelf: boolean; ownNickname?: string },
 ): SquadMember[] {
-  const normalizedOwn = normalizePairCode(ownCode)
-  const orderedCodes = parseSquadCodes([normalizedOwn, ...peerCodes].join(','), MAX_SQUAD_MEMBERS)
   const usedRoles = new Set<string>()
   const nameOf = (personaId: PersonaId): string =>
     definition.personas.find((item) => item.id === personaId)?.name
       ?? definition.personas.find((item) => item.id === definition.fallbackPersonaId)?.name
       ?? '稳定牛马型'
 
+  const cleanNick = [...String(options.ownNickname ?? '').trim()].slice(0, 10).join('')
   const members: SquadMember[] = []
   for (const [index, code] of orderedCodes.entries()) {
     const decoded = decodePairCode(code)
@@ -151,11 +159,12 @@ export function buildSquadRoster(
     const pickedRole = roleCandidates.find((role) => !usedRoles.has(role)) ?? `${profile.primaryRole} #${index + 1}`
     usedRoles.add(pickedRole)
 
-    const isSelf = code === normalizedOwn && index === 0
-    const cleanNick = ownNickname.trim().slice(0, 8)
+    const isSelf = options.markFirstAsSelf && index === 0
     const displayName = isSelf
       ? (cleanNick ? `我 · ${cleanNick}` : DEFAULT_PEER_LABELS[0])
-      : (DEFAULT_PEER_LABELS[index] ?? `同事 #${index + 1}`)
+      : options.markFirstAsSelf
+        ? (DEFAULT_PEER_LABELS[index] ?? `同事 #${index + 1}`)
+        : (READONLY_SEAT_LABELS[index] ?? `成员 #${index + 1}`)
 
     members.push({
       code,
@@ -169,6 +178,27 @@ export function buildSquadRoster(
     })
   }
   return members
+}
+
+/** 构造 1~4 人草台班子花名册，支持同码同事占不同工位并确保岗位封号不撞车 */
+export function buildSquadRoster(
+  definition: V3TestDefinition,
+  ownCode: string,
+  peerCodes: readonly string[],
+  ownNickname = '',
+): SquadMember[] {
+  const normalizedOwn = normalizePairCode(ownCode)
+  const orderedCodes = parseSquadCodes([normalizedOwn, ...peerCodes].join(','), MAX_SQUAD_MEMBERS)
+  return buildMembersFromOrderedCodes(definition, orderedCodes, { markFirstAsSelf: true, ownNickname })
+}
+
+/** 构造朋友圈单页模式只读草台班子花名册（不依赖本机测试进度） */
+export function buildReadonlySquadRoster(
+  definition: V3TestDefinition,
+  codes: readonly string[],
+): SquadMember[] {
+  const orderedCodes = parseSquadCodes(codes.join(','), MAX_SQUAD_MEMBERS)
+  return buildMembersFromOrderedCodes(definition, orderedCodes, { markFirstAsSelf: false })
 }
 
 /** 2~4 人弹性成团实时诊断引擎（100% 确定性算法，零随机） */
@@ -196,13 +226,13 @@ export function evaluateSquad(members: readonly SquadMember[]): SquadDiagnosis |
   const hasMiddleware = ids.includes('wild_middleware')
 
   if (avgDodge >= 72) {
-    title = isFull ? '全员防锅零人干活有限公司' : '高危甩锅互踢雏形组'
+    title = isFull ? '全员防锅零人干活有限公司' : count === 3 ? '高危甩锅互踢三人行' : '高危甩锅互踢雏形组'
     days = Math.max(3, Math.round(18 - avgDodge * 0.14))
     hypePct = Math.max(420, hypePct)
     aiSaveNum = 99.2
     roast = '需求掉进你们群里三秒就会被踢回发起人，项目存活全靠玄学，但全员工位极度安全。'
   } else if (hasCaptioner && hasHardCarry) {
-    title = isFull ? '三张嘴吹牛一人累死联合体' : '前厂画饼后厂硬扛搭子'
+    title = isFull ? '三张嘴吹牛一人累死联合体' : count === 3 ? '前厂画饼后厂硬扛铁三角' : '前厂画饼后厂硬扛搭子'
     days = Math.round(180 + avgWork * 1.6)
     hypePct = Math.max(980, hypePct + 320)
     roast = '一人半夜救火扛大盘，其余人在台上把漏水纸箱吹成纳斯达克火箭——老板看完当场鼓掌！'
@@ -218,22 +248,22 @@ export function evaluateSquad(members: readonly SquadMember[]): SquadDiagnosis |
     aiSaveNum = 96.8
     roast = '代码和落地一行没跑通，战略规划已经写到 2030 年了，建议立刻打包去给全司讲大课。'
   } else if (hasPatcher && hasMiddleware) {
-    title = isFull ? '赛博胶带与私聊续命局' : '野生流程邪修二人组'
+    title = isFull ? '赛博胶带与私聊续命局' : count === 3 ? '野生流程邪修三人组' : '野生流程邪修二人组'
     days = 240
     aiSaveNum = 21.6
     roast = '没有一份正式文档，全靠强力胶带和微信私聊让整个业务线丝滑跑了三年，离了你们公司立瘫。'
   } else if (ids.every((id) => id === 'stable_worker')) {
-    title = isFull ? '9 块 9 包邮满编永动机' : '量产双拼电池搭子'
+    title = isFull ? '9 块 9 包邮满编永动机' : count === 3 ? '量产三连干电池小队' : '量产双拼干电池搭子'
     days = 365
     aiSaveNum = 38.5
-    roast = '你们合体就像一排 9 块 9 包邮的南孚电池：不起眼、不喊累，但公司停电全靠你们死撑。'
+    roast = '你们合体就像一排 9 块 9 包邮的 5 号碱性干电池：不起眼、不喊累，但公司停电全靠你们死撑。'
   }
 
   return {
     memberCount: count,
     isFull,
     title,
-    statusBadge: isFull ? '✦ 4 人满编封神' : `${count}/4 雏形版 · 满 4 人解锁终极封号`,
+    statusBadge: isFull ? '✦ 4 人满编完整版' : `${count}/4 雏形版 · 4 人生成完整架构图`,
     survivalDays: `${days} 天`,
     hypeRatio: `${hypePct}%`,
     aiBudgetSave: `${aiSaveNum.toFixed(1)}%`,

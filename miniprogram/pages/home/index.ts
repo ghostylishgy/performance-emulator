@@ -12,7 +12,7 @@ import { rememberActiveProduct } from '../../platform/product-preference'
 import { pairCodeFromShareOptions } from '../../domain/v3-pairing'
 import { parseSquadCodes } from '../../domain/v3-squad'
 import { showProgressSaveWarning } from '../../platform/progress-recovery'
-import { buildProductPagePath, guardProductAccess, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
+import { buildProductPagePath, guardProductAccess, isWechatSinglePageMode, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
 import { playSound } from '../../platform/sound'
 import {
   clearProgress,
@@ -43,6 +43,7 @@ Page({
   data: {
     openingVisible: true,
     openingLeaving: false,
+    isSinglePageMode: false,
     introVisible: false,
     title: definition.title,
     subtitle: definition.subtitle,
@@ -63,16 +64,24 @@ Page({
     accessAllowed = guardProductAccess(product.product_id, options)
     if (!accessAllowed) return
     try { wx.showShareMenu?.({ menus: ['shareAppMessage', 'shareTimeline'] }) } catch { /* 兼容不支持双菜单的基础库 */ }
-    // 读取本机已存的工牌偏好；若首次入场无花名，自动随机派发一个爆笑花名印在工牌上
+    const singlePageMode = isWechatSinglePageMode()
+    // 读取本机已存的工牌偏好；仅在从未自定义过时自动随机派发初始花名（尊重用户主动清空）
     const savedPrefs = loadBadgePreferences()
-    const initialNickname = savedPrefs.nickname || pickNextNickname('', nicknameRollStep)
-    if (!savedPrefs.nickname) {
-      saveBadgePreferences({ nickname: initialNickname, skin: savedPrefs.skin })
+    const initialNickname = savedPrefs.customized
+      ? savedPrefs.nickname
+      : (savedPrefs.nickname || pickNextNickname('', nicknameRollStep))
+    if (!savedPrefs.customized && initialNickname) {
+      saveBadgePreferences({ nickname: initialNickname, skin: savedPrefs.skin, customized: false })
     }
     this.setData({
+      isSinglePageMode: singlePageMode,
       badgeNickname: initialNickname,
       badgeSkin: savedPrefs.skin,
     })
+    if (singlePageMode) {
+      this.setData({ openingVisible: false, openingLeaving: false })
+      return
+    }
     const pairCode = pairCodeFromShareOptions(options)
     if (pairCode) {
       if (savePendingPairCode(pairCode)) this.setData({ pairInviteVisible: true })
@@ -100,10 +109,10 @@ Page({
     if (!accessAllowed) return
     rememberActiveProduct(product.product_id)
     analytics.track('page_view', { product_id: product.product_id, testId: definition.id, testVersion: definition.version, page: 'home', source: pageSource })
-    // 从结果页返回时同步最新定制的花名与皮肤
+    // 从结果页返回时同步最新定制的花名与皮肤（支持用户主动清空花名后不再复活）
     const latestPrefs = loadBadgePreferences()
     const prefUpdate: Record<string, unknown> = {}
-    if (latestPrefs.nickname && latestPrefs.nickname !== this.data.badgeNickname) {
+    if (latestPrefs.customized && latestPrefs.nickname !== this.data.badgeNickname) {
       prefUpdate.badgeNickname = latestPrefs.nickname
     }
     if (latestPrefs.skin !== this.data.badgeSkin) {
@@ -146,7 +155,7 @@ Page({
   onNicknameInput(event: { detail?: { value?: string } }) {
     const nickname = sanitizeBadgeNickname(String(event?.detail?.value ?? ''))
     this.setData({ badgeNickname: nickname })
-    saveBadgePreferences({ nickname, skin: this.data.badgeSkin as BadgeSkinId })
+    saveBadgePreferences({ nickname, skin: this.data.badgeSkin as BadgeSkinId, customized: true })
   },
   rollRandomNickname() {
     playSound('click')
@@ -154,7 +163,7 @@ Page({
     nicknameRollStep += 1
     const nextName = pickNextNickname(String(this.data.badgeNickname ?? ''), nicknameRollStep)
     this.setData({ badgeNickname: nextName })
-    saveBadgePreferences({ nickname: nextName, skin: this.data.badgeSkin as BadgeSkinId })
+    saveBadgePreferences({ nickname: nextName, skin: this.data.badgeSkin as BadgeSkinId, customized: true })
   },
   selectBadgeSkin(event: { currentTarget?: { dataset?: { skin?: string } } }) {
     const skin = String(event?.currentTarget?.dataset?.skin ?? 'holo') as BadgeSkinId
@@ -162,15 +171,17 @@ Page({
     playSound('click')
     vibrateLight()
     this.setData({ badgeSkin: skin })
-    saveBadgePreferences({ nickname: String(this.data.badgeNickname ?? ''), skin })
+    saveBadgePreferences({ nickname: String(this.data.badgeNickname ?? ''), skin, customized: true })
   },
   noop() {
     // 防止点击规则弹窗内部时误触关闭
   },
   start() {
+    if (this.data.isSinglePageMode) return
     saveBadgePreferences({
       nickname: sanitizeBadgeNickname(String(this.data.badgeNickname ?? '')),
       skin: this.data.badgeSkin as BadgeSkinId,
+      customized: true,
     })
     this.setData({ introVisible: true })
   },
@@ -178,6 +189,7 @@ Page({
     this.setData({ introVisible: false })
   },
   beginTest() {
+    if (this.data.isSinglePageMode) return
     clearProgress(definition.id)
     if (!saveProgress(createProgress(definition))) showProgressSaveWarning()
     analytics.track('test_start', { product_id: product.product_id, testId: definition.id, testVersion: definition.version, source: pageSource })

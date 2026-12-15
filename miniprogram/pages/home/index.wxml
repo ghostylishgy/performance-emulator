@@ -74,7 +74,7 @@
     </view>
 
     <view class="mag-stripe home-mag-stripe">
-      <text>纯本机运行 · 零上传</text>
+      <text>答案仅存本机 · 不传选项</text>
       <text class="mag-stripe-accent">● 领牌就绪</text>
     </view>
   </view>
@@ -110,7 +110,13 @@
     </view>
 
     <view class="actions">
-      <block wx:if="{{hasResume}}">
+      <block wx:if="{{isSinglePageMode}}">
+        <view class="single-page-tip">
+          <view class="single-page-tip-title">朋友圈预览模式</view>
+          <view class="single-page-tip-copy">点击屏幕右下角「前往小程序」，即可刷工牌开测你的 2026 年度绩效。</view>
+        </view>
+      </block>
+      <block wx:elif="{{hasResume}}">
         <view class="resume panel">
           <view class="resume-kicker">上次的组织流程还没放过你</view>
           <view class="resume-label">{{resumeLabel}}</view>
@@ -128,15 +134,17 @@
   <view class="disclaimer">{{disclaimer}}</view>
   </view>
 
-  <view wx:if="{{introVisible}}" class="intro-backdrop" catchtap="closeIntro">
+  <view wx:if="{{introVisible}}" class="intro-backdrop" catchtap="closeIntro" catchtouchmove="noop">
     <view class="intro-card panel" catchtap="noop">
-      <view class="intro-kicker">开始之前</view>
-      <view class="intro-title">先说好，这不是考试，是精神状态体检。</view>
-      <view class="intro-copy">你干过的活，经过项目、汇报、老板和名额一通揉搓，年底到底会被算成啥样？</view>
-      <view class="intro-emphasis">25 题，凭第一反应点就完事。</view>
-      <view class="intro-copy intro-copy-brief">别装体面，想太久反而测不出你的真实牛马味。</view>
-      <button class="primary-button intro-button" bindtap="beginTest">来吧，算算看</button>
-      <view class="intro-footer">免责声明：系统平等创飞每一个打工人，如有雷同纯属工位装监控了。</view>
+      <scroll-view scroll-y class="intro-scroll">
+        <view class="intro-kicker">开始之前</view>
+        <view class="intro-title">先说好，这不是考试，是精神状态体检。</view>
+        <view class="intro-copy">你干过的活，经过项目、汇报、老板和名额一通揉搓，年底到底会被算成啥样？</view>
+        <view class="intro-emphasis">25 题，凭第一反应点就完事。</view>
+        <view class="intro-copy intro-copy-brief">别装体面，想太久反而测不出你的真实牛马味。</view>
+        <button class="primary-button intro-button" bindtap="beginTest">来吧，算算看</button>
+        <view class="intro-footer">免责声明：系统平等创飞每一个打工人，如有雷同纯属工位装监控了。</view>
+      </scroll-view>
     </view>
   </view>
 </view>

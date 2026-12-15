@@ -4,11 +4,17 @@ import { parseProgress, serializeProgress, type QuizProgress } from '../domain/s
 const keyFor = (testId: string) => `assessment-lab:progress:${testId}`
 const pendingPairKey = 'assessment-lab:pending-pair-code'
 const pendingSquadKey = 'assessment-lab:pending-squad-codes'
+const squadRosterKey = 'assessment-lab:squad-roster-codes'
 const badgePrefsKey = 'assessment-lab:badge-prefs'
 
 export interface BadgePreferences {
   nickname: string
   skin: 'holo' | 'obsidian_gold' | 'cyber_lime'
+  customized?: boolean
+}
+
+function safeGraphemeSlice(raw: unknown, maxLen: number): string {
+  return [...String(raw ?? '')].slice(0, maxLen).join('')
 }
 
 export type ProgressLoadResult =
@@ -65,28 +71,42 @@ export function clearPendingSquadCodes(): boolean {
   try { wx.removeStorageSync(pendingSquadKey); return true } catch { return false }
 }
 
+export function saveSquadRosterCodes(serializedCodes: string): boolean {
+  try { wx.setStorageSync(squadRosterKey, String(serializedCodes ?? '')); return true } catch { return false }
+}
+
+export function loadSquadRosterCodes(): string {
+  try { return String(wx.getStorageSync(squadRosterKey) || '') } catch { return '' }
+}
+
+export function clearSquadRosterCodes(): boolean {
+  try { wx.removeStorageSync(squadRosterKey); return true } catch { return false }
+}
+
 const VALID_SKINS = new Set(['holo', 'obsidian_gold', 'cyber_lime'])
 
-/** 读取用户在本机定制的工牌花名与皮肤（首页前置挑选，结果页自动继承） */
+/** 读取用户在本机定制的工牌花名与皮肤（首页前置挑选，结果页与班子页自动继承） */
 export function loadBadgePreferences(): BadgePreferences {
   try {
     const raw = wx.getStorageSync(badgePrefsKey)
-    if (!raw) return { nickname: '', skin: 'holo' }
+    if (!raw) return { nickname: '', skin: 'holo', customized: false }
     const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw
-    const nickname = typeof parsed?.nickname === 'string' ? parsed.nickname.slice(0, 10) : ''
+    const nickname = typeof parsed?.nickname === 'string' ? safeGraphemeSlice(parsed.nickname, 10) : ''
     const skin = VALID_SKINS.has(parsed?.skin) ? parsed.skin : 'holo'
-    return { nickname, skin }
+    const customized = parsed?.customized === true || nickname.length > 0
+    return { nickname, skin, customized }
   } catch {
-    return { nickname: '', skin: 'holo' }
+    return { nickname: '', skin: 'holo', customized: false }
   }
 }
 
-/** 保存用户的工牌花名与皮肤到本机缓存 */
+/** 保存用户的工牌花名与皮肤到本机缓存（记录 customized 标记防止主动清空后复活） */
 export function saveBadgePreferences(prefs: BadgePreferences): boolean {
   try {
     const skin = VALID_SKINS.has(prefs.skin) ? prefs.skin : 'holo'
-    const nickname = String(prefs.nickname ?? '').slice(0, 10)
-    wx.setStorageSync(badgePrefsKey, JSON.stringify({ nickname, skin }))
+    const nickname = safeGraphemeSlice(prefs.nickname, 10)
+    const customized = prefs.customized ?? true
+    wx.setStorageSync(badgePrefsKey, JSON.stringify({ nickname, skin, customized }))
     return true
   } catch {
     return false

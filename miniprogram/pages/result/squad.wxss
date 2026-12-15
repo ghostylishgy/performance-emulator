@@ -63,4 +63,7 @@
 .squad-actions { display:flex; flex-direction:column; gap:16rpx; margin-top:var(--space-md); }
 .squad-actions button { width:100%; min-height:92rpx; }
 .back-result-btn { min-height:44px !important; color:var(--color-text-muted-readable); background:transparent; font-size:25rpx; }
+.single-page-tip { width:100%; box-sizing:border-box; margin-top:var(--space-md); padding:24rpx 28rpx; border-radius:var(--radius-control); border:3rpx solid #0f131c; background:#0f131c; text-align:center; box-shadow:var(--shadow-action); }
+.single-page-tip-title { color:#f0ca6a; font-size:28rpx; font-weight:900; letter-spacing:1rpx; }
+.single-page-tip-copy { margin-top:8rpx; color:#e2e8f0; font-size:24rpx; line-height:1.55; }
 .squad-poster-canvas { position:fixed; z-index:-1; left:-9999px; top:-9999px; width:375px; height:660px; opacity:0; pointer-events:none; }

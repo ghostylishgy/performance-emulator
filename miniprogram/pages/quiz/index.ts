@@ -84,14 +84,12 @@ Page({
     if (!question) return
     actionLocked = false
     this.setData({ question, questionNumber: progress.currentQuestionIndex + 1, selectedId: progress.answers[question.id] ?? '', interactionLocked: false, canGoBack: progress.currentQuestionIndex > 0, leavingQuiz: false })
-    analytics.track('question_view', { product_id: product.product_id, testId: definition.id, question_id: question.id, stage: 'continuous', source: pageSource })
   },
   selectOption(event: any) {
     if (!progress || actionLocked) return
     const question = definition.questions[progress.currentQuestionIndex]
     if (!question) return
     const optionId = String(event.detail.optionId)
-    const previous = progress.answers[question.id]
     const isFinalQuestion = progress.currentQuestionIndex === definition.questions.length - 1
     actionLocked = true
     playSound('click')
@@ -99,15 +97,6 @@ Page({
     progress = setAnswer(progress, definition, question.id, optionId)
     persistProgress(progress)
     this.setData({ selectedId: optionId, interactionLocked: true, leavingQuiz: isFinalQuestion })
-    analytics.track('question_answer', {
-      product_id: product.product_id,
-      testId: definition.id,
-      question_id: question.id,
-      option_id: optionId,
-      answer_action: previous ? 'change' : 'select',
-      stage: 'continuous',
-      source: pageSource,
-    })
     transitionTimer = setTimeout(() => {
       if (!progress) return
       progress = advanceProgress(progress, definition)

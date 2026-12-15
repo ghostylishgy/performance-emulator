@@ -51,13 +51,15 @@ const WECHAT_FIELD_NAMES: Record<string, string> = {
 }
 
 const WECHAT_ALLOWED_FIELDS = new Set([
-  'product_id', 'event', 'question_id', 'option_id', 'duration', 'source', 'timestamp',
+  'product_id', 'event', 'duration', 'source', 'timestamp',
   'page', 'test_id', 'test_version', 'stage', 'route_reason', 'answer_action',
   'outcome', 'persona', 'relation', 'pair_source', 'share_channel', 'poster_kind',
   'resolution_mode', 'fallback_reason', 'final_persona',
   'mode', 'viewer_grade', 'content_stage', 'content_grade', 'term',
   'subject', 'book_id', 'target', 'reason', 'action_result',
 ])
+
+const WECHAT_PRIVACY_BLOCKED_EVENTS = new Set<AnalyticsEvent>(['question_answer', 'answer_select', 'answer_change'])
 
 function normalizeWechatValue(value: string | number | boolean | undefined): WechatAnalyticsValue | undefined {
   if (typeof value === 'string') return value.slice(0, 128)
@@ -81,6 +83,8 @@ export class WechatAnalyticsAdapter implements AnalyticsAdapter {
   constructor(private readonly api: WechatAnalyticsApi) {}
 
   track(event: AnalyticsEvent, properties: AnalyticsProperties): void {
+    // 严格遵守隐私承诺：逐题作答事件绝不离开本机
+    if (WECHAT_PRIVACY_BLOCKED_EVENTS.has(event)) return
     const payload = createWechatAnalyticsPayload(event, properties)
     if (typeof this.api.reportEvent === 'function') {
       try {

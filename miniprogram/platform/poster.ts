@@ -46,7 +46,7 @@ export function createSinglePosterModel(result: SinglePosterInput): PosterModel 
     score: result.outcome ?? '—', title: result.personaName ?? '待识别职场本体',
     subtitle: `主要死因：${result.deathCauseLabel ?? '暂无明显死因'}`,
     quote: result.personaCopy ?? '系统暂时没有形成稳定判断。', evidence,
-    footer: '同样是 3.5，死法各不相同。\n大厂绩效模拟器',
+    footer: `同样是 ${result.outcome ?? '3.5'}，死法各不相同。\n大厂绩效模拟器`,
     comicImageUrl: result.comicImageUrl,
     nickname: result.nickname?.trim() || undefined,
     skin: result.skin ?? 'holo',
@@ -575,12 +575,20 @@ export function drawPoster(
   return { width, height }
 }
 
-function loadLocalCanvasImage(canvas: any, source: string): Promise<any | null> {
+function loadLocalCanvasImage(canvas: any, source: string, timeoutMs = 3000): Promise<any | null> {
   if (typeof canvas?.createImage !== 'function') return Promise.resolve(null)
   return new Promise((resolve) => {
+    let settled = false
+    const done = (value: any | null) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve(value)
+    }
+    const timer = setTimeout(() => done(null), timeoutMs)
     const image = canvas.createImage()
-    image.onload = () => resolve(image)
-    image.onerror = () => resolve(null)
+    image.onload = () => done(image)
+    image.onerror = () => done(null)
     image.src = source
   })
 }
@@ -617,14 +625,24 @@ function callWx(method: string, options: Record<string, unknown> = {}): Promise<
   return new Promise((resolve, reject) => wx[method]({ ...options, success: resolve, fail: reject }))
 }
 
-const isAlbumPermissionError = (error: unknown): boolean => /auth|authorize|permission|deny/i.test(String((error as { errMsg?: string })?.errMsg ?? error))
+const isScopeAlbumDenyError = (error: unknown): boolean => /auth deny|authorize/i.test(String((error as { errMsg?: string })?.errMsg ?? error))
+const isSystemAlbumDenyError = (error: unknown): boolean => /system deny|privacy|permission/i.test(String((error as { errMsg?: string })?.errMsg ?? error))
 
 export async function savePosterToAlbum(tempFilePath: string): Promise<'saved' | 'cancelled' | 'failed'> {
   try {
     await callWx('saveImageToPhotosAlbum', { filePath: tempFilePath })
     return 'saved'
   } catch (error) {
-    if (!isAlbumPermissionError(error)) return 'failed'
+    if (isSystemAlbumDenyError(error) && !isScopeAlbumDenyError(error)) {
+      await callWx('showModal', {
+        title: '系统相册权限未开',
+        content: '请在手机「系统设置 → 微信 → 照片」里允许写入相册，或在隐私弹窗中同意后再保存。',
+        showCancel: false,
+        confirmText: '我知道了',
+      }).catch(() => null)
+      return 'cancelled'
+    }
+    if (!isScopeAlbumDenyError(error)) return 'failed'
   }
   const decision = await callWx('showModal', {
     title: '需要相册权限', content: '工牌只存进你手机相册，绝不乱传。点「去设置」给一下相册权限就行。',

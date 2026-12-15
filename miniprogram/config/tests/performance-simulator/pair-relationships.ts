@@ -37,7 +37,7 @@ const rows: Array<[PersonaId, PersonaId, string, string]> = [
   ['desk_firewall','stable_worker','防锅护盾搭子','一个把所有口头需求弹回审批流，一个安安静静把合规的活干完。老板想免费加戏？门都没有。'],
   ['org_weather_station','org_weather_station','双台联手吃瓜局','别人还在琢磨领导那个“？”，你俩已经私聊完成三轮会商并提前把简历擦亮了。'],
   ['org_weather_station','stable_worker','暴风眼吃瓜搭子','一个每天在工位上感知组织风雨，另一个雷打不动拧螺丝。风暴来了牛马还在帮气象台点奶茶。'],
-  ['stable_worker','stable_worker','量产双拼牛马','你俩合体就像两块 9 块 9 包邮的南孚电池：不起眼、不喊累，但公司停电全靠你俩撑着。'],
+  ['stable_worker','stable_worker','量产双拼牛马','你俩合体就像两块 9 块 9 包邮的 5 号干电池：不起眼、不喊累，但公司停电全靠你俩撑着。'],
 ]
 
 export const pairRelationships: PairRelationship[] = rows.map(([left, right, title, copy]) => ({

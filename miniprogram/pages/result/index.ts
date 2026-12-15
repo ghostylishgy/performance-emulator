@@ -15,9 +15,9 @@ import {
 import type { PosterModel } from '../../platform/poster'
 import { recoverCorruptProgress } from '../../platform/progress-recovery'
 import { appendPairCode, createRelationshipShareMessage, createShareMessage, createTimelineShareMessage } from '../../platform/sharing'
-import { buildProductPagePath, buildProductSharePath, guardProductAccess, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
-import { clearPendingPairCode, clearProgress, loadBadgePreferences, loadPendingPairCode, loadPendingSquadCodes, loadProgress, saveBadgePreferences } from '../../platform/storage'
-import { parseSquadCodes } from '../../domain/v3-squad'
+import { buildProductPagePath, buildProductSharePath, guardProductAccess, isWechatSinglePageMode, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
+import { clearPendingPairCode, clearProgress, loadBadgePreferences, loadPendingPairCode, loadPendingSquadCodes, loadProgress, loadSquadRosterCodes, saveBadgePreferences } from '../../platform/storage'
+import { extractIncomingPeerCodes, parseSquadCodes } from '../../domain/v3-squad'
 import { isSoundMuted, playSound, toggleSoundMuted } from '../../platform/sound'
 import {
   APPEAL_REASONS,
@@ -50,6 +50,7 @@ let appealTimer: ReturnType<typeof setTimeout> | undefined
 let flipTimer: ReturnType<typeof setTimeout> | undefined
 let holoListenerActive = false
 let lastHoloUpdateAt = 0
+let lastHoloStyle = ''
 let holoMotionHandler: ((res: { x?: number; y?: number }) => void) | null = null
 
 const PERSONA_STAMPS: Record<PersonaId, string> = {
@@ -118,12 +119,10 @@ function relationshipView(relationship: PairRelationship, peerPersona: PersonaId
   }
 }
 
-function isWechatSinglePageMode(): boolean {
-  try {
-    return typeof wx !== 'undefined' && Number(wx.getLaunchOptionsSync?.()?.scene) === 1154
-  } catch {
-    return false
-  }
+function countSquadColleagues(ownPairCode: string): number {
+  const pending = extractIncomingPeerCodes(parseSquadCodes(loadPendingSquadCodes()), ownPairCode)
+  if (pending.length > 0) return Math.min(3, pending.length)
+  return parseSquadCodes(loadSquadRosterCodes(), 3).length
 }
 
 Page({
@@ -131,6 +130,7 @@ Page({
     ready: false,
     loading: true,
     isPublicResult: false,
+    invalidPublicShare: false,
     isSinglePageMode: false,
     publicResult: null,
     result: {},
@@ -183,7 +183,19 @@ Page({
       const normalizedPublicCode = normalizePairCode(options.publicCode)
       const decoded = decodePairCode(normalizedPublicCode)
       if (!decoded.ok) {
-        if (!singlePageMode) wx.reLaunch({ url: buildProductPagePath(product.routes.home, product.product_id, pageSource) })
+        if (!singlePageMode) {
+          wx.reLaunch({ url: buildProductPagePath(product.routes.home, product.product_id, pageSource) })
+          return
+        }
+        // 单页模式下禁用路由跳转，直接渲染静态兜底引导卡避免白屏或停在计算动画
+        this.setData({
+          loading: false,
+          ready: true,
+          isPublicResult: true,
+          invalidPublicShare: true,
+          isSinglePageMode: true,
+          publicResult: null,
+        })
         return
       }
       const persona = definition.personas.find((item) => item.id === decoded.result.persona)
@@ -194,6 +206,7 @@ Page({
         loading: false,
         ready: true,
         isPublicResult: true,
+        invalidPublicShare: false,
         isSinglePageMode: singlePageMode,
         publicResult: {
           personaName: persona.name,
@@ -233,7 +246,7 @@ Page({
       currentCalculationLines = calculationLines(evaluation)
       const initialPairCode = encodePairCode(currentPairResult())
       const pendingPairCode = loadPendingPairCode()
-      const pendingSquadCount = parseSquadCodes(loadPendingSquadCodes()).filter((code) => code !== initialPairCode).length
+      const pendingSquadCount = countSquadColleagues(initialPairCode)
       let pairRelationship: RelationshipView | null = null
       let pairMessage = ''
       if (pendingPairCode) {
@@ -270,8 +283,15 @@ Page({
   onShow() {
     if (!accessAllowed) return
     if (viewModel || publicSharePayload) rememberActiveProduct(product.product_id)
-    this.setData({ soundMuted: isSoundMuted() })
-    this.startHoloSensor()
+    const updates: Record<string, unknown> = { soundMuted: isSoundMuted() }
+    if (!this.data.isPublicResult && this.data.pairCode) {
+      updates.pendingSquadCount = countSquadColleagues(String(this.data.pairCode))
+    }
+    this.setData(updates)
+    // 仅在本人完整工牌已揭晓后才启动加速度计，避免加载动画期间弹窗或公开页空跑
+    if (!this.data.isPublicResult && this.data.ready && Number(this.data.revealStage) >= 1) {
+      this.startHoloSensor()
+    }
     if (!hasShownOnce) {
       hasShownOnce = true
       return
@@ -283,10 +303,16 @@ Page({
   onHide() {
     clearResultTimers()
     this.stopHoloSensor()
+    // 切后台清空定时器时同步复位中间过渡态，防止返回后翻面或复议弹窗卡死
+    const resetPatch: Record<string, unknown> = {}
+    if (this.data.cardFlipping) resetPatch.cardFlipping = false
+    if (this.data.appealStage === 'typing') resetPatch.appealStage = 'pick'
+    if (Object.keys(resetPatch).length > 0) this.setData(resetPatch)
   },
   onUnload() {
     clearResultTimers()
     this.stopHoloSensor()
+    lastHoloStyle = ''
     hasShownOnce = false
     evaluation = null
     viewModel = null
@@ -308,7 +334,10 @@ Page({
       const px = Math.round(50 + gx * 48)
       const py = Math.round(45 - gy * 42)
       const angle = Math.round(118 + gx * 45)
-      this.setData({ holoStyle: `--holo-x: ${px}%; --holo-y: ${py}%; --holo-angle: ${angle}deg;` })
+      const nextStyle = `--holo-x: ${px}%; --holo-y: ${py}%; --holo-angle: ${angle}deg;`
+      if (nextStyle === lastHoloStyle) return
+      lastHoloStyle = nextStyle
+      this.setData({ holoStyle: nextStyle })
     }
     try {
       wx.startAccelerometer?.({ interval: 'ui' })
@@ -373,6 +402,7 @@ Page({
   },
   revealDossierNow() {
     this.setData({ loading: false, ready: true, revealStage: 1, gateSwiping: false, gateUnlocked: false })
+    this.startHoloSensor()
     analytics.track('result_view', {
       product_id: product.product_id,
       testId: definition.id,
@@ -391,7 +421,7 @@ Page({
   onNicknameInput(event: any) {
     const nickname = sanitizeBadgeNickname(String(event?.detail?.value ?? ''))
     this.setData({ badgeNickname: nickname })
-    saveBadgePreferences({ nickname, skin: this.data.badgeSkin as BadgeSkinId })
+    saveBadgePreferences({ nickname, skin: this.data.badgeSkin as BadgeSkinId, customized: true })
   },
   rollRandomNickname() {
     playSound('click')
@@ -399,7 +429,7 @@ Page({
     nicknameStep += 1
     const nextName = pickNextNickname(String(this.data.badgeNickname ?? ''), nicknameStep + String(this.data.pairCode ?? '').length)
     this.setData({ badgeNickname: nextName })
-    saveBadgePreferences({ nickname: nextName, skin: this.data.badgeSkin as BadgeSkinId })
+    saveBadgePreferences({ nickname: nextName, skin: this.data.badgeSkin as BadgeSkinId, customized: true })
   },
   selectBadgeSkin(event: any) {
     const skin = String(event?.currentTarget?.dataset?.skin ?? 'holo') as BadgeSkinId
@@ -407,7 +437,7 @@ Page({
     playSound('click')
     vibrate('light')
     this.setData({ badgeSkin: skin })
-    saveBadgePreferences({ nickname: String(this.data.badgeNickname ?? ''), skin })
+    saveBadgePreferences({ nickname: String(this.data.badgeNickname ?? ''), skin, customized: true })
   },
   openAppeal() {
     vibrate('light')
@@ -509,9 +539,24 @@ Page({
   closeReflection() { this.setData({ reflectionVisible: false }) },
   noop() { /* Absorb backdrop taps. */ },
   restart() {
-    clearProgress(definition.id)
-    analytics.track('retry_click', { product_id: product.product_id, testId: definition.id, source: pageSource })
-    wx.reLaunch({ url: buildProductPagePath(product.routes.home, product.product_id, pageSource) })
+    const executeRestart = () => {
+      clearProgress(definition.id)
+      analytics.track('retry_click', { product_id: product.product_id, testId: definition.id, source: pageSource })
+      wx.reLaunch({ url: buildProductPagePath(product.routes.home, product.product_id, pageSource) })
+    }
+    if (typeof wx !== 'undefined' && typeof wx.showModal === 'function') {
+      wx.showModal({
+        title: '确认重新做 25 题？',
+        content: '重测会覆盖你当前的 2026 年度工牌结果，确定要重来一局吗？',
+        confirmText: '重新开测',
+        cancelText: '再留会儿',
+        success: (res: { confirm?: boolean }) => {
+          if (res?.confirm) executeRestart()
+        },
+      })
+      return
+    }
+    executeRestart()
   },
   onPairInput(event: any) {
     this.setData({

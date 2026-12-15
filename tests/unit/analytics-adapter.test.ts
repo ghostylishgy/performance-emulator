@@ -15,18 +15,22 @@ const properties = (extra: Partial<AnalyticsProperties> = {}): AnalyticsProperti
 })
 
 describe('WeChat analytics adapter', () => {
-  it('uses reportEvent as the primary production API', () => {
+  it('uses reportEvent as the primary production API and blocks per-question answers from leaving device', () => {
     const reportEvent = vi.fn()
     const reportAnalytics = vi.fn()
-    new WechatAnalyticsAdapter({ reportEvent, reportAnalytics }).track('question_answer', properties({ question_id: 'Q4', option_id: 'B', duration: 3200 }))
+    const adapter = new WechatAnalyticsAdapter({ reportEvent, reportAnalytics })
+    // 逐题作答事件必须被严格拦截，绝不上报
+    adapter.track('question_answer', properties({ question_id: 'Q4', option_id: 'B', duration: 3200 }))
+    expect(reportEvent).not.toHaveBeenCalled()
+    expect(reportAnalytics).not.toHaveBeenCalled()
 
-    expect(reportEvent).toHaveBeenCalledWith('question_answer', {
-      event: 'question_answer',
+    // 匿名漏斗事件正常走 reportEvent，且剥离 question_id / option_id
+    adapter.track('test_complete', properties({ question_id: 'Q4', option_id: 'B', duration: 3200 }))
+    expect(reportEvent).toHaveBeenCalledWith('test_complete', {
+      event: 'test_complete',
       product_id: 'love_accident',
       timestamp: 1_788_000_000_000,
       source: 'share',
-      question_id: 'Q4',
-      option_id: 'B',
       duration: 3200,
     })
     expect(reportAnalytics).not.toHaveBeenCalled()

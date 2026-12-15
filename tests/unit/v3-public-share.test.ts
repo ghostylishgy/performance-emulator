@@ -160,5 +160,37 @@ describe('performance 2026 share assets and public timeline mode', () => {
     expect(reLaunch).not.toHaveBeenCalled()
     expect(showToast).toHaveBeenCalled()
     instance.onUnload()
+
+    // 非法 publicCode 在单页模式下渲染兜底卡而非停在计算页或调 reLaunch
+    const invalidInstance = { ...resultPage, data: { ...resultPage.data }, setData(data: object) { Object.assign(this.data, data) } }
+    invalidInstance.onLoad({ product_id: 'performance', source: 'share', publicCode: 'BAD99' })
+    expect(reLaunch).not.toHaveBeenCalled()
+    expect(invalidInstance.data.loading).toBe(false)
+    expect(invalidInstance.data.ready).toBe(true)
+    expect(invalidInstance.data.invalidPublicShare).toBe(true)
+    invalidInstance.onUnload()
+  })
+
+  it('guards home page against banned routing calls in Moments single-page mode (scene 1154)', async () => {
+    vi.resetModules()
+    let homePage: any
+    const navigateTo = vi.fn()
+    vi.stubGlobal('wx', {
+      navigateTo,
+      reLaunch: vi.fn(),
+      getLaunchOptionsSync: () => ({ scene: 1154 }),
+      getStorageSync: vi.fn(() => ''),
+      setStorageSync: vi.fn(),
+    })
+    vi.stubGlobal('Page', (page: unknown) => { homePage = page })
+    await import('../../miniprogram/pages/home/index')
+    const instance = { ...homePage, data: { ...homePage.data }, setData(data: object) { Object.assign(this.data, data) } }
+    instance.onLoad({ product_id: 'performance', source: 'share' })
+    expect(instance.data.isSinglePageMode).toBe(true)
+    expect(instance.data.openingVisible).toBe(false)
+    instance.start()
+    instance.beginTest()
+    expect(navigateTo).not.toHaveBeenCalled()
+    instance.onUnload()
   })
 })

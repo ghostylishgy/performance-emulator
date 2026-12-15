@@ -3,8 +3,10 @@ import { performanceSimulator as definition } from '../../miniprogram/config/tes
 import { createProgress, serializeProgress } from '../../miniprogram/domain/session'
 import { encodePairCode } from '../../miniprogram/domain/v3-pairing'
 import {
+  buildReadonlySquadRoster,
   buildSquadRoster,
   evaluateSquad,
+  extractIncomingPeerCodes,
   extractSquadCodeFromText,
   parseSquadCodes,
   serializeSquadCodes,
@@ -31,16 +33,24 @@ afterEach(() => {
 })
 
 describe('2026 2x2 squad workbench (zero-backend snowball & poster)', () => {
-  it('parses, deduplicates, caps at 4 valid squad codes and extracts codes from chat text', () => {
+  it('parses valid squad codes allowing duplicate result codes for twin colleagues, caps at 4 and extracts from chat text', () => {
     const c1 = makeCode('result_captioner', '3.75')
     const c2 = makeCode('invisible_contributor', '3.5-')
     const c3 = makeCode('desk_firewall', '3.5')
     const c4 = makeCode('org_weather_station', '3.5')
     const c5 = makeCode('stable_worker', '3.5')
-    expect(parseSquadCodes(`${c1}, ${c2}, ${c1}, INVALID, ${c3}, ${c4}, ${c5}`)).toEqual([c1, c2, c3, c4])
-    expect(serializeSquadCodes([c1, c2, c1])).toBe(`${c1},${c2}`)
+    // 允许两位测试结果完全相同的同事（同 5 位码）同时占不同工位，仅限上限 4 人
+    expect(parseSquadCodes(`${c1}, ${c2}, ${c1}, INVALID, ${c3}, ${c4}, ${c5}`)).toEqual([c1, c2, c1, c3])
+    expect(serializeSquadCodes([c1, c2, c1])).toBe(`${c1},${c2},${c1}`)
+    expect(extractIncomingPeerCodes([c1, c2, c1], c1)).toEqual([c2, c1])
     expect(extractSquadCodeFromText(`兄弟们快来组队！我的对口径码是 ${c3}，测完直接占坑`)).toBe(c3)
     expect(extractSquadCodeFromText('这里没有任何合法码')).toBeNull()
+
+    const twinRoster = buildSquadRoster(definition, c1, [c1], '🔥双胞胎🔥')
+    expect(twinRoster).toHaveLength(2)
+    expect(twinRoster[0]?.isSelf).toBe(true)
+    expect(twinRoster[1]?.isSelf).toBe(false)
+    expect(twinRoster[0]?.roleTitle).not.toBe(twinRoster[1]?.roleTitle)
   })
 
   it('assigns distinct role titles even when multiple colleagues share the same persona', () => {
@@ -138,5 +148,78 @@ describe('2026 2x2 squad workbench (zero-backend snowball & poster)', () => {
     expect(reLaunch2).toHaveBeenCalledExactlyOnceWith({
       url: `/pages/result/squad?squad=${encodeURIComponent(`${c1},${c2}`)}&product_id=performance&source=share`,
     })
+  })
+
+  it('renders readonly squad roster in WeChat Moments single-page mode (scene 1154) without calling reLaunch', async () => {
+    const c1 = makeCode('result_captioner', '3.75')
+    const c2 = makeCode('invisible_contributor', '3.5-')
+    const c3 = makeCode('desk_firewall', '3.5')
+
+    expect(buildReadonlySquadRoster(definition, [c1, c2, c3]).every((m) => !m.isSelf)).toBe(true)
+    const threeDiagnosis = evaluateSquad(buildReadonlySquadRoster(definition, [c1, c2, c3]))
+    expect(threeDiagnosis?.title).not.toContain('二人')
+    expect(threeDiagnosis?.statusBadge).not.toMatch(/解锁|封神/)
+
+    vi.resetModules()
+    let squadPage: any
+    const reLaunch = vi.fn()
+    vi.stubGlobal('wx', {
+      reLaunch,
+      getLaunchOptionsSync: () => ({ scene: 1154 }),
+      getStorageSync: () => '',
+      setStorageSync: vi.fn(),
+    })
+    vi.stubGlobal('Page', (page: any) => {
+      squadPage = { ...page, data: { ...page.data }, setData(patch: Record<string, unknown>) { Object.assign(this.data, patch) } }
+    })
+    await import('../../miniprogram/pages/result/squad')
+    squadPage.onLoad({ product_id: 'performance', source: 'share', squad: `${c1},${c2}` })
+    expect(reLaunch).not.toHaveBeenCalled()
+    expect(squadPage.data.ready).toBe(true)
+    expect(squadPage.data.isSinglePageMode).toBe(true)
+    expect(squadPage.data.members).toHaveLength(2)
+  })
+
+  it('persists squad members locally across reloads and allows twin-code colleague manual joins', async () => {
+    const c1 = makeCode('single_point_failure', '3.5+')
+    const c2 = makeCode('reality_patcher', '3.5')
+    const store = new Map<string, unknown>()
+    const completedPayload = serializeProgress({
+      ...createProgress(definition),
+      stage: 'complete',
+      currentQuestionIndex: definition.questions.length - 1,
+      answers: allA,
+    })
+    store.set(`assessment-lab:progress:${definition.id}`, completedPayload)
+
+    const loadSquadPage = async () => {
+      vi.resetModules()
+      let squadPage: any
+      vi.stubGlobal('wx', {
+        reLaunch: vi.fn(),
+        getLaunchOptionsSync: () => ({ scene: 1001 }),
+        getStorageSync: (k: string) => store.get(k) ?? '',
+        setStorageSync: (k: string, v: unknown) => store.set(k, v),
+        removeStorageSync: (k: string) => store.delete(k),
+      })
+      vi.stubGlobal('Page', (page: any) => {
+        squadPage = { ...page, data: { ...page.data }, setData(patch: Record<string, unknown>) { Object.assign(this.data, patch) } }
+      })
+      await import('../../miniprogram/pages/result/squad')
+      return squadPage
+    }
+
+    const page1 = await loadSquadPage()
+    page1.onLoad({ product_id: 'performance', squad: `${c1},${c2}` })
+    expect(page1.data.members).toHaveLength(3)
+    const ownCode = page1.data.members[0].code
+    // 允许再手动加入一位和自己结果完全相同的同事（同码入伙）
+    page1.addCodeString(ownCode)
+    expect(page1.data.members).toHaveLength(4)
+
+    // 离开后重新进入无参数 squad 页，名单必须从本机持久化恢复
+    const page2 = await loadSquadPage()
+    page2.onLoad({ product_id: 'performance' })
+    expect(page2.data.members).toHaveLength(4)
   })
 })

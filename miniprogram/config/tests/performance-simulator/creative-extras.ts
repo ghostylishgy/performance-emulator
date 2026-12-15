@@ -179,7 +179,7 @@ export const RANDOM_NICKNAMES: readonly string[] = [
 ]
 
 export function sanitizeBadgeNickname(raw: string): string {
-  return String(raw ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 10)
+  return [...String(raw ?? '').replace(/[\r\n\t]+/g, ' ').trim()].slice(0, 10).join('')
 }
 
 export function pickNextNickname(current: string, stepIndex: number): string {

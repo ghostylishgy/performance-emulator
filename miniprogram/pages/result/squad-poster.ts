@@ -137,12 +137,12 @@ export function drawSquadPoster(
     fillRectR(context, cx + 6, cy + imgBoxH - 22, 104, 18, 5, 'rgba(15,19,28,0.92)')
     context.fillStyle = accent
     context.font = '900 10px sans-serif'
-    context.fillText(member.roleTitle.slice(0, 8), cx + 11, cy + imgBoxH - 18)
+    context.fillText([...member.roleTitle].slice(0, 8).join(''), cx + 11, cy + imgBoxH - 18)
 
     // 底部成员信息条
     context.fillStyle = '#ffffff'
     context.font = '900 11px sans-serif'
-    context.fillText(member.displayName.slice(0, 8), cx + 8, cy + imgBoxH + 8)
+    context.fillText([...member.displayName].slice(0, 10).join(''), cx + 8, cy + imgBoxH + 8)
     context.fillStyle = '#94a3b8'
     context.font = '700 9.5px sans-serif'
     context.fillText(`${member.personaName} · ${member.score}`, cx + 8, cy + imgBoxH + 24)
@@ -199,12 +199,20 @@ export function drawSquadPoster(
   return { width, height }
 }
 
-function loadLocalImage(canvas: any, src: string): Promise<any | null> {
+function loadLocalImage(canvas: any, src: string, timeoutMs = 3000): Promise<any | null> {
   if (typeof canvas?.createImage !== 'function' || !src) return Promise.resolve(null)
   return new Promise((resolve) => {
+    let settled = false
+    const done = (value: any | null) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve(value)
+    }
+    const timer = setTimeout(() => done(null), timeoutMs)
     const img = canvas.createImage()
-    img.onload = () => resolve(img)
-    img.onerror = () => resolve(null)
+    img.onload = () => done(img)
+    img.onerror = () => done(null)
     img.src = src
   })
 }

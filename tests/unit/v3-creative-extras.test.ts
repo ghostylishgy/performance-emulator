@@ -108,13 +108,31 @@ describe('performance 2026 creative upgrades (peek alerts, badge DIY, appeal hea
     }
     expect(totalBytes).toBeLessThan(25 * 1024)
 
-    const created: Array<{ src: string; obeyMuteSwitch?: boolean; play: ReturnType<typeof vi.fn> }> = []
+    const created: Array<{
+      src: string
+      obeyMuteSwitch?: boolean
+      play: ReturnType<typeof vi.fn>
+      stop: ReturnType<typeof vi.fn>
+      seek: ReturnType<typeof vi.fn>
+      destroy: ReturnType<typeof vi.fn>
+      triggerError?: () => void
+    }> = []
     const store = new Map<string, unknown>()
     ;(globalThis as typeof globalThis & { wx: unknown }).wx = {
       getStorageSync: (k: string) => store.get(k),
       setStorageSync: (k: string, v: unknown) => store.set(k, v),
       createInnerAudioContext: () => {
-        const ctx = { src: '', obeyMuteSwitch: false, play: vi.fn(), stop: vi.fn(), seek: vi.fn(), destroy: vi.fn() }
+        let onErr: (() => void) | undefined
+        const ctx = {
+          src: '',
+          obeyMuteSwitch: false,
+          play: vi.fn(),
+          stop: vi.fn(),
+          seek: vi.fn(),
+          destroy: vi.fn(),
+          onError: (cb: () => void) => { onErr = cb },
+          triggerError: () => onErr?.(),
+        }
         created.push(ctx)
         return ctx
       },
@@ -122,26 +140,38 @@ describe('performance 2026 creative upgrades (peek alerts, badge DIY, appeal hea
     setSoundMuted(false)
     expect(isSoundMuted()).toBe(false)
     playSound('beep')
+    playSound('beep')
     expect(created).toHaveLength(1)
     expect(created[0]?.src).toBe('/assets/sfx/beep.wav')
     expect(created[0]?.obeyMuteSwitch).toBe(true)
-    expect(created[0]?.play).toHaveBeenCalledTimes(1)
+    expect(created[0]?.play).toHaveBeenCalledTimes(2)
+    expect(created[0]?.stop).not.toHaveBeenCalled()
+    expect(created[0]?.seek).toHaveBeenCalledWith(0)
+
+    // 音频出错被打断后自动销毁句柄并在下次点击无感重建
+    created[0]?.triggerError?.()
+    expect(created[0]?.destroy).toHaveBeenCalledTimes(1)
+    playSound('beep')
+    expect(created).toHaveLength(2)
 
     expect(toggleSoundMuted()).toBe(true)
     playSound('stamp')
-    expect(created).toHaveLength(1)
+    expect(created).toHaveLength(2)
   })
 
-  it('persists badge nickname and skin preferences locally with safe fallbacks', () => {
+  it('persists badge nickname and skin preferences locally with emoji-safe truncation and empty-nickname preservation', () => {
     const store = new Map<string, unknown>()
     ;(globalThis as typeof globalThis & { wx: unknown }).wx = {
       getStorageSync: (k: string) => store.get(k),
       setStorageSync: (k: string, v: unknown) => store.set(k, v),
     }
-    expect(loadBadgePreferences()).toEqual({ nickname: '', skin: 'holo' })
-    expect(saveBadgePreferences({ nickname: '静安区在逃牛马超长测试名', skin: 'obsidian_gold' })).toBe(true)
-    expect(loadBadgePreferences()).toEqual({ nickname: '静安区在逃牛马超长测', skin: 'obsidian_gold' })
+    expect(loadBadgePreferences()).toEqual({ nickname: '', skin: 'holo', customized: false })
+    expect(saveBadgePreferences({ nickname: '🔥静安区在逃牛马超长测试名', skin: 'obsidian_gold' })).toBe(true)
+    expect(loadBadgePreferences()).toEqual({ nickname: '🔥静安区在逃牛马超长', skin: 'obsidian_gold', customized: true })
+    // 主动清空花名后保留 customized: true 标记，不会在冷启动时复活随机花名
+    expect(saveBadgePreferences({ nickname: '', skin: 'cyber_lime', customized: true })).toBe(true)
+    expect(loadBadgePreferences()).toEqual({ nickname: '', skin: 'cyber_lime', customized: true })
     store.set('assessment-lab:badge-prefs', '{broken json')
-    expect(loadBadgePreferences()).toEqual({ nickname: '', skin: 'holo' })
+    expect(loadBadgePreferences()).toEqual({ nickname: '', skin: 'holo', customized: false })
   })
 })

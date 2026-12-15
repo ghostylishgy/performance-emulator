@@ -21,7 +21,21 @@
     <view class="lanyard-clasp"></view>
   </view>
 
-  <view class="result-dossier public-dossier">
+  <view wx:if="{{invalidPublicShare}}" class="result-dossier public-dossier">
+    <view class="pass-punch-hole"></view>
+    <view class="dossier-body">
+      <view class="dossier-copy public-copy">
+        <view class="persona-name">这张工牌走丢了</view>
+        <view class="persona-copy">分享码不太完整，不妨直接进小程序测出你自己的 2026 职场工牌。</view>
+      </view>
+    </view>
+    <view class="mag-stripe">
+      <text>烛龙实验室 · 2026</text>
+      <text class="mag-stripe-accent">大厂绩效模拟器</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!invalidPublicShare}}" class="result-dossier public-dossier">
     <view class="pass-punch-hole"></view>
     <view class="dossier-body">
       <view class="dossier-header">
@@ -77,14 +91,14 @@
   <view class="disclaimer">{{publicResult.resultDisclaimer}}</view>
 </view>
 
-<view wx:elif="{{ready}}" class="page-shell result-page skin-{{badgeSkin}}" style="{{holoStyle}}">
+<view wx:elif="{{ready}}" class="page-shell result-page skin-{{badgeSkin}}">
   <view class="lanyard-rig">
     <view class="lanyard-strap"></view>
     <view class="lanyard-clasp"></view>
   </view>
 
   <view wx:if="{{revealStage >= 1}}" class="result-dossier">
-    <view class="holo-sheen" aria-hidden="true"></view>
+    <view class="holo-sheen" style="{{holoStyle}}" aria-hidden="true"></view>
     <view class="pass-punch-hole"></view>
     <view class="pass-utility-bar">
       <view class="pass-flip-btn" hover-class="text-pressed" bindtap="toggleCardFlip">{{cardFlipped ? '↻ 翻回工牌正面' : '↻ 翻面看机密背面'}}</view>
@@ -123,7 +137,7 @@
           <view class="death-kicker">主要绩效死因</view>
           <view class="death-label">{{result.deathCauseLabel}}</view>
           <view class="death-record">{{result.deathCauseRecord}}</view>
-          <view class="death-note">同样是 3.5，死法不同。</view>
+          <view class="death-note">{{result.outcome === '3.5' ? '同样是 3.5，死法不同。' : '同样是 ' + result.outcome + '，死法不同。'}}</view>
         </view>
       </view>
       <view class="score-meta">{{result.calibrationSummary}}</view>
@@ -268,6 +282,7 @@
         <view class="appeal-close-x" bindtap="closeAppeal">✕</view>
       </view>
 
+      <scroll-view scroll-y class="modal-scroll">
       <block wx:if="{{appealStage === 'pick'}}">
         <view class="appeal-prompt">评委已上线：请陈述你申请复议的核心理由（30 秒内出终审）</view>
         <view class="appeal-reasons">
@@ -307,13 +322,16 @@
           <button class="text-button appeal-direct-restart" bindtap="restart">认命了，重新做 25 题</button>
         </view>
       </block>
+      </scroll-view>
     </view>
   </view>
 
   <view wx:if="{{reflectionVisible}}" class="reflection-backdrop" catchtap="noop" catchtouchmove="noop">
     <view class="reflection-modal" catchtap="noop">
       <view class="reflection-accent"></view><view class="reflection-system-label">系统稍微认真了一下</view>
-      <reflection-card content="{{reflection}}" />
+      <scroll-view scroll-y class="reflection-scroll">
+        <reflection-card content="{{reflection}}" />
+      </scroll-view>
       <button class="reflection-close" bindtap="closeReflection">{{reflection.button}}</button>
     </view>
   </view>

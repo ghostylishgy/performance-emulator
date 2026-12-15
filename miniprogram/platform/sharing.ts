@@ -40,7 +40,7 @@ function resolvePersonaName(definition: V3TestDefinition, personaId: PersonaId):
 
 export function createHomeShareMessage(definition: V3TestDefinition): ShareMessage {
   return {
-    title: 'MBTI 过时了，快来测 2026 大厂绩效模拟器，看你算哪路工位牛马！',
+    title: '16 型人格测腻了？来测 2026 大厂绩效模拟器，看你算哪路工位牛马！',
     path: sharePathFor(definition),
     imageUrl: PERFORMANCE_DEFAULT_SINGLE_SHARE,
   }
@@ -48,7 +48,7 @@ export function createHomeShareMessage(definition: V3TestDefinition): ShareMessa
 
 export function createHomeTimelineShareMessage(definition: V3TestDefinition): TimelineShareMessage {
   return {
-    title: 'MBTI 退下！25 题测出你的 2026 职场工位物种与真实绩效',
+    title: '25 题现形测试！测测你的 2026 职场工位物种与真实绩效',
     query: shareQueryFor(definition),
     imageUrl: PERFORMANCE_DEFAULT_SINGLE_SHARE,
   }
