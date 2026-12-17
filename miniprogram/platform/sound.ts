@@ -16,11 +16,19 @@ interface InnerAudioLike {
   stop?: () => void
   seek?: (position: number) => void
   destroy?: () => void
+  onEnded?: (cb: () => void) => void
   onError?: (cb: (err?: unknown) => void) => void
 }
 
+interface PoolEntry {
+  audio: InnerAudioLike
+  ended: boolean
+  webAudio: boolean
+}
+
 let cachedMuted: boolean | null = null
-const pool: Partial<Record<SoundEffectId, InnerAudioLike>> = {}
+let preferWebAudio = true
+const pool: Partial<Record<SoundEffectId, PoolEntry>> = {}
 
 export function isSoundMuted(): boolean {
   if (cachedMuted !== null) return cachedMuted
@@ -47,30 +55,57 @@ export function toggleSoundMuted(): boolean {
 function resetAudioSlot(effect: SoundEffectId): void {
   const existing = pool[effect]
   if (existing) {
-    try { existing.destroy?.() } catch { /* 忽略销毁异常 */ }
+    try { existing.audio.destroy?.() } catch { /* 忽略销毁异常 */ }
     delete pool[effect]
   }
 }
 
-/** 播放极轻量本地工业音效（默认遵守手机物理静音开关，零网络、零报错、兼容 Android 连点与中断重建） */
+function createAudioContext(useWebAudio: boolean): InnerAudioLike {
+  if (useWebAudio) {
+    try {
+      return (wx.createInnerAudioContext as (opt?: { useWebAudioImplement?: boolean }) => InnerAudioLike)({
+        useWebAudioImplement: true,
+      })
+    } catch {
+      preferWebAudio = false
+    }
+  }
+  return wx.createInnerAudioContext() as InnerAudioLike
+}
+
+/**
+ * 播放极轻量本地工业音效：
+ * - 优先启用微信官方 useWebAudioImplement 低延迟短音效引擎，彻底解决 Android 答题无声/连点吞音
+ * - 兼容老基础库与异常机型：若 WebAudio 报错自动降级为原生 InnerAudioContext 无感重建
+ * - 默认遵守手机物理静音开关（obeyMuteSwitch = true），零网络、零报错
+ */
 export function playSound(effect: SoundEffectId): void {
   if (isSoundMuted()) return
   if (typeof wx === 'undefined' || typeof wx.createInnerAudioContext !== 'function') return
   try {
-    let audio = pool[effect]
-    if (!audio) {
-      audio = wx.createInnerAudioContext() as InnerAudioLike
+    let entry = pool[effect]
+    if (!entry) {
+      const useWebAudio = preferWebAudio
+      const audio = createAudioContext(useWebAudio)
       audio.obeyMuteSwitch = true
-      audio.volume = effect === 'click' ? 0.52 : 0.72
+      audio.volume = effect === 'click' ? 0.85 : 0.9
       audio.src = SFX_PATHS[effect]
-      // 被来电/后台打断或解码出错时自动清理句柄，下次触发无感重建
-      audio.onError?.(() => resetAudioSlot(effect))
-      pool[effect] = audio
-    } else {
-      // 仅 seek(0) 避免 Android 同 tick 内 stop()+play() 吞音
-      audio.seek?.(0)
+      const createdEntry: PoolEntry = { audio, ended: false, webAudio: useWebAudio }
+      audio.onEnded?.(() => {
+        if (pool[effect] === createdEntry) createdEntry.ended = true
+      })
+      audio.onError?.(() => {
+        if (useWebAudio) preferWebAudio = false
+        resetAudioSlot(effect)
+      })
+      pool[effect] = createdEntry
+      entry = createdEntry
+    } else if (entry.webAudio || !entry.ended) {
+      // WebAudio 或播放中途重触发时 seek(0)；原生 MediaPlayer 已播完状态直接 play() 防止 Android 吞音
+      entry.audio.seek?.(0)
     }
-    audio.play()
+    entry.ended = false
+    entry.audio.play()
   } catch {
     resetAudioSlot(effect)
   }
@@ -80,4 +115,5 @@ export function disposeSoundPool(): void {
   for (const key of Object.keys(pool) as SoundEffectId[]) {
     resetAudioSlot(key)
   }
+  preferWebAudio = true
 }

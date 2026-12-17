@@ -55,14 +55,14 @@
 .add-row { display:flex; align-items:center; gap:14rpx; margin-top:18rpx; }
 .add-input { flex:1; min-width:0; height:84rpx; padding:0 20rpx; border:2.5rpx dashed #0f131c; border-radius:18rpx; background:#f8fafc; color:#0f131c; font-family:monospace; font-size:30rpx; font-weight:900; letter-spacing:6rpx; text-align:center; box-sizing:border-box; }
 .add-btn { flex:0 0 auto; height:84rpx; min-width:152rpx; padding:0 24rpx; border:2.5rpx solid #0f131c; border-radius:18rpx; background:#0f131c; color:#00d4ff; font-size:26rpx; font-weight:900; }
-.paste-btn { width:100%; min-height:44px; margin-top:10rpx; color:var(--color-primary-ink); background:transparent; font-size:24rpx; font-weight:800; }
+button.paste-btn { width:100% !important; min-height:44px; margin-top:10rpx; padding:0 16rpx !important; color:var(--color-primary-ink); background:transparent; font-size:24rpx; font-weight:800; }
 .feedback-msg { margin-top:8rpx; text-align:center; font-size:23rpx; font-weight:700; color:var(--color-text-secondary); }
 .feedback-msg.error { color:var(--color-risk); }
 .feedback-msg.success { color:var(--color-success); }
 
 .squad-actions { display:flex; flex-direction:column; gap:16rpx; margin-top:var(--space-md); }
 .squad-actions button { width:100%; min-height:92rpx; }
-.back-result-btn { min-height:44px !important; color:var(--color-text-muted-readable); background:transparent; font-size:25rpx; }
+button.back-result-btn { width:100% !important; min-height:44px !important; padding:0 16rpx !important; color:var(--color-text-muted-readable); background:transparent; font-size:25rpx; }
 .single-page-tip { width:100%; box-sizing:border-box; margin-top:var(--space-md); padding:24rpx 28rpx; border-radius:var(--radius-control); border:3rpx solid #0f131c; background:#0f131c; text-align:center; box-shadow:var(--shadow-action); }
 .single-page-tip-title { color:#f0ca6a; font-size:28rpx; font-weight:900; letter-spacing:1rpx; }
 .single-page-tip-copy { margin-top:8rpx; color:#e2e8f0; font-size:24rpx; line-height:1.55; }

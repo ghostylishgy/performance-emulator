@@ -165,8 +165,11 @@ describe('Holo Lanyard Pass visual system', () => {
   it('keeps the poster persona title at or above the score weight in the unchanged structure', () => {
     const source = read('miniprogram/platform/poster.ts')
     const singleSection = source.slice(source.indexOf('function drawSinglePoster'), source.indexOf('function drawRelationshipPoster'))
+    const scoreSection = source.slice(source.indexOf('function drawScoreStamp'), source.indexOf('function drawCauseMemo'))
     const titleFont = Number((singleSection.match(/font = '900 (\d+)px sans-serif'[\s\S]*?wrapCanvasText\(context, model\.title/) ?? ['0', '0'])[1] ?? 0)
-    const scoreFont = Number((singleSection.match(/FINAL RESULT[\s\S]*?font = '900 (\d+)px sans-serif'[\s\S]*?fillText\(model\.score/) ?? ['0', '0'])[1] ?? 0)
+    const scoreFont = Number((scoreSection.match(/font = '900 (\d+)px sans-serif'[\s\S]*?fillText\(scoreText/) ?? ['0', '0'])[1] ?? 0)
+    expect(titleFont).toBeGreaterThan(0)
+    expect(scoreFont).toBeGreaterThan(0)
     expect(titleFont).toBeGreaterThanOrEqual(scoreFont)
   })
 

@@ -65,22 +65,23 @@ export function createRelationshipPosterModel(input: Partial<RelationshipPosterI
   }
 }
 
+function measureCanvasTextWidth(context: any, value: string): number {
+  const rawWidth = context.measureText(value).width
+  const pixelRatio = Math.max(1, Number(context.__posterPixelRatio) || 1)
+  const fontSize = Number((String(context.font ?? '').match(/([\d.]+)px/) ?? [])[1] ?? 0)
+  if (pixelRatio <= 1 || !fontSize) return rawWidth
+  const probeWidth = context.measureText('测').width
+  return probeWidth > fontSize * 1.65 ? rawWidth / pixelRatio : rawWidth
+}
+
 export function wrapCanvasText(context: any, text: string, maxWidth: number, maxLines = 20): string[] {
   const lines: string[] = []
-  const measuredWidth = (value: string): number => {
-    const rawWidth = context.measureText(value).width
-    const pixelRatio = Math.max(1, Number(context.__posterPixelRatio) || 1)
-    const fontSize = Number((String(context.font ?? '').match(/([\d.]+)px/) ?? [])[1] ?? 0)
-    if (pixelRatio <= 1 || !fontSize) return rawWidth
-    const probeWidth = context.measureText('测').width
-    return probeWidth > fontSize * 1.65 ? rawWidth / pixelRatio : rawWidth
-  }
   for (const paragraph of String(text ?? '').split('\n')) {
     if (!paragraph) { lines.push(''); continue }
     let line = ''
     for (const char of [...paragraph]) {
       const candidate = `${line}${char}`
-      if (line && measuredWidth(candidate) > maxWidth) {
+      if (line && measureCanvasTextWidth(context, candidate) > maxWidth) {
         lines.push(line)
         line = char
         if (lines.length >= maxLines) return lines
@@ -228,12 +229,12 @@ function drawPosterHeader(context: any, model: PosterModel, spineColor: string, 
       fillRoundedRect(context, 276, 36, 76, 22, 5, skin.quoteBg)
       context.fillStyle = skin.accent === POSTER_COLORS.tape ? POSTER_COLORS.primaryStrong : skin.accent
       context.font = '900 10px sans-serif'
-      context.fillText('2026 PASS', 286, 42)
+      context.fillText('2026 限定', 289, 42)
     })
 
     context.fillStyle = skin.accent === POSTER_COLORS.tape ? POSTER_COLORS.primaryStrong : skin.accent
     context.font = '800 11px sans-serif'
-    const headerSub = model.nickname ? `持牌花名 · ${model.nickname}` : 'HOLO LANYARD PASS · V3'
+    const headerSub = model.nickname ? `持牌花名 · ${model.nickname}` : '2026 年度限定工牌'
     context.fillText(headerSub, 28, 67)
     return
   }
@@ -248,11 +249,11 @@ function drawPosterHeader(context: any, model: PosterModel, spineColor: string, 
   context.fillText(model.brand, 62, 39)
   context.fillStyle = POSTER_COLORS.secondaryStrong
   context.font = '800 11px sans-serif'
-  context.fillText('RELATIONSHIP PASS · V3', 28, 67)
-  fillRoundedRect(context, 286, 34, 66, 24, 6, POSTER_COLORS.paperEdge)
+  context.fillText('职场关系鉴定 · V3', 28, 67)
+  fillRoundedRect(context, 282, 34, 70, 24, 6, POSTER_COLORS.paperEdge)
   context.fillStyle = POSTER_COLORS.tape
   context.font = '900 10px sans-serif'
-  context.fillText('2026 VIP', 296, 41)
+  context.fillText('2026 限定', 292, 41)
 }
 
 const SINGLE_POSTER_LAYOUT = {
@@ -270,11 +271,11 @@ const SINGLE_POSTER_LAYOUT = {
   factsGap: 16,
   scoreX: 26,
   scoreWidth: 158,
-  scoreHeight: 74,
+  scoreHeight: 82,
   causeX: 200,
   causeWidth: 151,
   causeHeight: 82,
-  evidenceGap: 96,
+  evidenceGap: 98,
 } as const
 
 interface PosterDrawAssets {
@@ -310,33 +311,80 @@ function drawQuotePaper(context: any, x: number, y: number, width: number, heigh
 
 function drawScoreStamp(context: any, model: PosterModel, y: number): void {
   const { scoreX, scoreWidth, scoreHeight } = SINGLE_POSTER_LAYOUT
-  // 镜面曜石黑门禁绩效印章 + 电光青分值 + 芯片金「核准」小章
-  fillRoundedRect(context, scoreX, y, scoreWidth, scoreHeight, 12, POSTER_COLORS.paperEdge)
-  context.fillStyle = POSTER_COLORS.tape
-  context.font = '900 34px sans-serif'
-  context.fillText(model.score ?? '—', scoreX + 14, y + 10)
-  context.fillStyle = '#94a3b8'
-  context.font = '800 8px sans-serif'
-  context.fillText('PERFORMANCE SCORE', scoreX + 14, y + 56)
+  const scoreText = model.score ?? '—'
 
-  fillRoundedRect(context, scoreX + scoreWidth - 34, y + scoreHeight - 30, 38, 38, 19, POSTER_COLORS.paperEdge)
-  fillRoundedRect(context, scoreX + scoreWidth - 31, y + scoreHeight - 27, 32, 32, 16, POSTER_COLORS.accent)
-  context.fillStyle = POSTER_COLORS.ink
-  context.font = '900 9px sans-serif'
-  context.fillText('核准', scoreX + scoreWidth - 25, y + scoreHeight - 16)
+  // 双层硬投影实体衬底卡（左右卡等高 82px，视觉立体度拉满）
+  fillRoundedRect(context, scoreX + 3, y + 3, scoreWidth, scoreHeight, 12, POSTER_COLORS.accent)
+  fillRoundedRect(context, scoreX, y, scoreWidth, scoreHeight, 12, POSTER_COLORS.paperEdge)
+  fillRoundedRect(context, scoreX + 2, y + 2, scoreWidth - 4, scoreHeight - 4, 10, '#162033')
+  // 顶部电光青微光装饰条
+  fillRoundedRect(context, scoreX + 12, y + 7, 46, 3, 2, POSTER_COLORS.tape)
+
+  // 分数专属发光衬底托盘 + 双层立体字（底层钴蓝重影 + 顶层高对比冰青大字）
+  fillRoundedRect(context, scoreX + 10, y + 14, 96, 42, 8, 'rgba(0, 200, 255, 0.14)')
+  context.font = '900 36px sans-serif'
+  const scoreW = measureCanvasTextWidth(context, scoreText)
+  const scoreTextX = scoreX + 10 + Math.max(4, (96 - scoreW) / 2)
+  context.fillStyle = '#005fcc'
+  context.fillText(scoreText, scoreTextX + 2, y + 19)
+  context.fillStyle = '#7afcff'
+  context.fillText(scoreText, scoreTextX, y + 17)
+
+  // 底部纯中文清晰说明
+  context.fillStyle = '#cbd5e1'
+  context.font = '800 9.5px sans-serif'
+  context.fillText('年度绩效校准等级', scoreX + 14, y + 63)
+
+  // 右下角：倾斜双圈复古「核准」实体公章（外粗圈 + 内细圈 + 五角星 + 居中印文）
+  const sealCx = scoreX + scoreWidth - 26
+  const sealCy = y + scoreHeight - 25
+  withRotation(context, sealCx, sealCy, -0.22, () => {
+    fillRoundedRect(context, sealCx - 22, sealCy - 22, 44, 44, 22, POSTER_COLORS.accent)
+    fillRoundedRect(context, sealCx - 20, sealCy - 20, 40, 40, 20, '#162033')
+    fillRoundedRect(context, sealCx - 18, sealCy - 18, 36, 36, 18, '#d4a648')
+    fillRoundedRect(context, sealCx - 16.5, sealCy - 16.5, 33, 33, 16.5, '#3b1525')
+    context.fillStyle = POSTER_COLORS.accent
+    context.font = '900 8px sans-serif'
+    context.fillText('★', sealCx - 4, sealCy - 15)
+    context.fillStyle = '#fff4d1'
+    context.font = '900 11px sans-serif'
+    const stampW = measureCanvasTextWidth(context, '核准')
+    context.fillText('核准', sealCx - stampW / 2, sealCy - 5)
+    context.fillStyle = POSTER_COLORS.accent
+    context.font = '800 7px sans-serif'
+    const yearW = measureCanvasTextWidth(context, '2026')
+    context.fillText('2026', sealCx - yearW / 2, sealCy + 8)
+  })
 }
 
 function drawCauseMemo(context: any, model: PosterModel, y: number): void {
   const { causeX, causeWidth, causeHeight } = SINGLE_POSTER_LAYOUT
   const cause = model.subtitle.replace(/^主要死因：/, '') || '暂无明显死因'
-  // 高能洋红死因警示卡
+
+  // 双层硬投影实体警示卡
+  fillRoundedRect(context, causeX + 3, y + 3, causeWidth, causeHeight, 12, POSTER_COLORS.secondaryStrong)
   fillRoundedRect(context, causeX, y, causeWidth, causeHeight, 12, POSTER_COLORS.secondary)
   fillRoundedRect(context, causeX + 2, y + 2, causeWidth - 4, causeHeight - 4, 10, POSTER_COLORS.secondaryPale)
-  context.fillStyle = POSTER_COLORS.secondaryStrong
-  context.fillRect(causeX + 14, y + 12, 36, 3)
+  // 顶部居中装饰短条
+  fillRoundedRect(context, causeX + (causeWidth - 36) / 2, y + 10, 36, 3, 2, POSTER_COLORS.secondaryStrong)
+
+  // 动态大号粗体 + 水平垂直双居中排版（告别挤在左上角）
+  const charCount = [...cause].length
+  const fontSize = charCount <= 6 ? 20 : 17
+  const lineHeight = charCount <= 6 ? 25 : 22
   context.fillStyle = POSTER_COLORS.causeInk
-  context.font = '800 13px sans-serif'
-  drawLines(context, wrapCanvasText(context, cause, causeWidth - 28, 3), causeX + 14, y + 22, 17)
+  context.font = `900 ${fontSize}px sans-serif`
+  const lines = wrapCanvasText(context, cause, causeWidth - 20, 2)
+  const totalHeight = lines.length * lineHeight
+  const contentTop = y + 17
+  const contentHeight = causeHeight - 23
+  const startY = contentTop + Math.max(0, (contentHeight - totalHeight) / 2)
+
+  lines.forEach((line, idx) => {
+    const lineWidth = measureCanvasTextWidth(context, line)
+    const lineX = causeX + Math.max(10, (causeWidth - lineWidth) / 2)
+    context.fillText(line, lineX, startY + idx * lineHeight)
+  })
 }
 
 function drawEvidenceMemo(context: any, model: PosterModel, y: number): void {
@@ -349,8 +397,8 @@ function drawEvidenceMemo(context: any, model: PosterModel, y: number): void {
   context.fillStyle = POSTER_COLORS.secondaryStrong
   context.fillRect(22, y, 331, 4)
   context.fillStyle = POSTER_COLORS.secondaryStrong
-  context.font = '800 11px sans-serif'
-  context.fillText('SYSTEM CAPTURE / 系统抓包', 36, y + 14)
+  context.font = '900 11px sans-serif'
+  context.fillText('系统抓包实录', 36, y + 14)
 
   let itemY = y + 35
   for (const [index, lines] of wrapped.entries()) {
@@ -439,7 +487,7 @@ function drawComicShowcase(context: any, comic: any, x: number, y: number, width
 
 function drawSinglePoster(context: any, model: PosterModel, assets: PosterDrawAssets, skin: PosterSkinPalette): void {
   context.fillStyle = skin.titleInk
-  context.font = '900 36px sans-serif'
+  context.font = '900 38px sans-serif'
   const titleLines = wrapCanvasText(context, model.title, SINGLE_POSTER_LAYOUT.titleWidth, 2)
   const titleEnd = drawLines(
     context,
@@ -499,15 +547,15 @@ function drawSinglePoster(context: any, model: PosterModel, assets: PosterDrawAs
   }
 
   context.fillStyle = skin.accent === POSTER_COLORS.tape ? POSTER_COLORS.muted : skin.bodyInk
-  context.font = '800 11px sans-serif'
-  context.fillText('FINAL RESULT', 28, factY)
+  context.font = '900 11px sans-serif'
+  context.fillText('最终绩效', 28, factY)
   context.fillStyle = POSTER_COLORS.accent
-  context.fillRect(105, factY + 5, 53, 1)
+  context.fillRect(80, factY + 5, 102, 1.5)
   context.fillStyle = POSTER_COLORS.secondaryStrong
-  context.font = '800 11px sans-serif'
-  context.fillText('PRIMARY CAUSE', 200, factY)
+  context.font = '900 11px sans-serif'
+  context.fillText('主要绩效死因', 200, factY)
   context.fillStyle = POSTER_COLORS.accent
-  context.fillRect(295, factY + 5, 47, 1)
+  context.fillRect(274, factY + 5, 75, 1.5)
 
   const scoreY = factY + 16
   drawScoreStamp(context, model, scoreY)

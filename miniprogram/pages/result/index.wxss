@@ -115,10 +115,10 @@
 .pair-privacy { margin-top:2rpx; color:var(--color-text-muted-readable); font-size:var(--text-caption); line-height:1.5; text-align:center; text-wrap:balance; }
 
 .pairing { margin-top:var(--space-md); padding:32rpx 28rpx; border-top:7rpx solid #00c8ff; }
-.pair-toggle { width:100%; min-height:44px; margin-top:var(--space-sm); color:var(--color-primary-ink); background:transparent; }
+button.pair-toggle { width:100% !important; min-height:44px; margin-top:var(--space-sm); padding:0 16rpx !important; color:var(--color-primary-ink); background:transparent; }
 .pair-manual-action { width:100%; min-height:88rpx; margin-top:var(--space-sm); }
 .pair-code { margin:var(--space-sm) auto 0; padding:18rpx; border:3rpx dashed #0f131c; border-radius:16rpx; color:#00d4ff; background:#0f131c; font-family:monospace; font-size:48rpx; font-weight:900; letter-spacing:10rpx; text-align:center; }
-.pair-copy { width:100%; min-height:44px; margin-top:8rpx; color:var(--color-primary-ink); background:transparent; }
+button.pair-copy { width:100% !important; min-height:44px; margin-top:8rpx; padding:0 16rpx !important; color:var(--color-primary-ink); background:transparent; }
 .pair-or { margin-top:var(--space-md); color:var(--color-text-muted-readable); font-size:var(--text-caption); text-align:center; white-space:nowrap; }
 .pair-input { box-sizing:border-box; width:100%; height:88rpx; margin-top:16rpx; padding:0 22rpx; border:2.5rpx dashed var(--color-border); border-radius:var(--radius-control); color:var(--color-dark); background:#f8fafc; font-family:monospace; font-size:32rpx; font-weight:800; letter-spacing:7rpx; text-align:center; }
 .pair-input:focus { border-color:var(--color-focus); background:var(--color-primary-pale); }
@@ -225,7 +225,7 @@
 .appeal-reason-btn { display:flex; align-items:center; gap:14rpx; padding:20rpx 22rpx; border:2.5rpx solid #0f131c; border-radius:18rpx; background:var(--color-surface-subtle); }
 .appeal-reason-tag { flex:0 0 auto; padding:4rpx 10rpx; border-radius:8rpx; background:#0f131c; color:#00d4ff; font-size:19rpx; font-weight:900; }
 .appeal-reason-text { flex:1; color:#0f131c; font-size:26rpx; font-weight:700; line-height:1.4; }
-.appeal-direct-restart { width:100%; min-height:44px; margin-top:14rpx; color:var(--color-text-muted-readable); background:transparent; font-size:24rpx; }
+button.appeal-direct-restart { width:100% !important; min-height:44px; margin-top:14rpx; padding:0 16rpx !important; color:var(--color-text-muted-readable); background:transparent; font-size:24rpx; }
 .chat-bubble { margin-top:20rpx; padding:20rpx 22rpx; border-radius:20rpx; font-size:26rpx; line-height:1.56; font-weight:600; }
 .chat-bubble--user { margin-left:44rpx; background:#0f131c; color:#ffffff; border-bottom-right-radius:6rpx; }
 .chat-bubble--hr { margin-right:32rpx; border:2.5rpx solid #0f131c; background:var(--color-primary-pale); color:#0f131c; border-bottom-left-radius:6rpx; }

@@ -117,11 +117,13 @@ describe('performance 2026 creative upgrades (peek alerts, badge DIY, appeal hea
       destroy: ReturnType<typeof vi.fn>
       triggerError?: () => void
     }> = []
+    const createOptions: unknown[] = []
     const store = new Map<string, unknown>()
     ;(globalThis as typeof globalThis & { wx: unknown }).wx = {
       getStorageSync: (k: string) => store.get(k),
       setStorageSync: (k: string, v: unknown) => store.set(k, v),
-      createInnerAudioContext: () => {
+      createInnerAudioContext: (opt?: unknown) => {
+        createOptions.push(opt)
         let onErr: (() => void) | undefined
         const ctx = {
           src: '',
@@ -142,17 +144,19 @@ describe('performance 2026 creative upgrades (peek alerts, badge DIY, appeal hea
     playSound('beep')
     playSound('beep')
     expect(created).toHaveLength(1)
+    expect(createOptions[0]).toEqual({ useWebAudioImplement: true })
     expect(created[0]?.src).toBe('/assets/sfx/beep.wav')
     expect(created[0]?.obeyMuteSwitch).toBe(true)
     expect(created[0]?.play).toHaveBeenCalledTimes(2)
     expect(created[0]?.stop).not.toHaveBeenCalled()
     expect(created[0]?.seek).toHaveBeenCalledWith(0)
 
-    // 音频出错被打断后自动销毁句柄并在下次点击无感重建
+    // WebAudio 报错后自动清理句柄并降级为无参原生 InnerAudioContext 无感重建
     created[0]?.triggerError?.()
     expect(created[0]?.destroy).toHaveBeenCalledTimes(1)
     playSound('beep')
     expect(created).toHaveLength(2)
+    expect(createOptions[1]).toBeUndefined()
 
     expect(toggleSoundMuted()).toBe(true)
     playSound('stamp')

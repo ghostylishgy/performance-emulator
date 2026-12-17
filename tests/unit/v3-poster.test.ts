@@ -169,11 +169,11 @@ describe('local Canvas result cards', () => {
     drawPoster(canvas, model, 4)
     const drawnText = context.fillText.mock.calls
     const labels = drawnText.map((call) => call[0])
-    expect(labels).toContain('PERFORMANCE SCORE')
-    expect(labels).toContain('PRIMARY CAUSE')
-    expect(labels).toContain('SYSTEM CAPTURE / 系统抓包')
+    expect(labels).toContain('年度绩效校准等级')
+    expect(labels).toContain('主要绩效死因')
+    expect(labels).toContain('系统抓包实录')
     expect(labels.indexOf(model.title)).toBeLessThan(labels.indexOf('3.5+'))
-    expect(labels.indexOf('3.5+')).toBeLessThan(labels.indexOf('SYSTEM CAPTURE / 系统抓包'))
+    expect(labels.indexOf('3.5+')).toBeLessThan(labels.indexOf('系统抓包实录'))
     for (const call of drawnText) {
       if (!['大厂绩效模拟器', '烛'].includes(call[0]) && !/^同样是 .+，死法各不相同。$/.test(String(call[0]))) {
         expect(Number(call[2])).toBeLessThan(548)
