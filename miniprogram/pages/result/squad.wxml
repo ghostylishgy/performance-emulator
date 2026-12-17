@@ -90,7 +90,7 @@
         <text class="kicker-note">支持发群接龙，也可直接贴 5 位码</text>
       </view>
       <view class="add-row">
-        <input class="add-input" maxlength="5" focus="{{inputFocused}}" value="{{codeInput}}" placeholder="输入同事 5 位码" bindinput="onCodeInput" bindblur="onCodeBlur" />
+        <input class="add-input" placeholder-class="add-input-placeholder" maxlength="5" focus="{{inputFocused}}" value="{{codeInput}}" placeholder="输入同事 5 位码" bindinput="onCodeInput" bindblur="onCodeBlur" />
         <button class="add-btn" hover-class="text-pressed" bindtap="submitManualCode">拉入伙</button>
       </view>
       <button class="text-button paste-btn" hover-class="text-pressed" bindtap="pasteFromClipboard">从剪贴板自动识别同事 5 位码</button>
