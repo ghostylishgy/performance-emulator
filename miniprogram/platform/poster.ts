@@ -74,6 +74,8 @@ function measureCanvasTextWidth(context: any, value: string): number {
   return probeWidth > fontSize * 1.65 ? rawWidth / pixelRatio : rawWidth
 }
 
+const LEADING_PUNCTUATION = new Set(['，', '。', '！', '？', '；', '：', '、', '”', '’', '）', '」', '】', '》', '…', '—'])
+
 export function wrapCanvasText(context: any, text: string, maxWidth: number, maxLines = 20): string[] {
   const lines: string[] = []
   for (const paragraph of String(text ?? '').split('\n')) {
@@ -81,7 +83,9 @@ export function wrapCanvasText(context: any, text: string, maxWidth: number, max
     let line = ''
     for (const char of [...paragraph]) {
       const candidate = `${line}${char}`
-      if (line && measureCanvasTextWidth(context, candidate) > maxWidth) {
+      // 中文避头标点：标点本身微挂行尾，绝不孤零零掉到下一行行首
+      const isLeadingPunct = LEADING_PUNCTUATION.has(char)
+      if (line && !isLeadingPunct && measureCanvasTextWidth(context, candidate) > maxWidth) {
         lines.push(line)
         line = char
         if (lines.length >= maxLines) return lines
@@ -389,7 +393,9 @@ function drawCauseMemo(context: any, model: PosterModel, y: number): void {
 
 function drawEvidenceMemo(context: any, model: PosterModel, y: number): void {
   const evidence = model.evidence.slice(0, 2)
-  const wrapped = evidence.map((item) => wrapCanvasText(context, item, 251, 2))
+  // 必须先切回正文 11.5px 字体再测宽折行，避免沿用上方死因卡片的 20px 粗体导致提前折行、右侧大留白与截断
+  context.font = '600 11.5px sans-serif'
+  const wrapped = evidence.map((item) => wrapCanvasText(context, item, 274, 2))
   const itemHeight = wrapped.reduce((total, lines) => total + Math.max(1, lines.length) * 16 + 7, 0)
   const cardHeight = Math.max(74, 35 + itemHeight)
 
@@ -407,11 +413,11 @@ function drawEvidenceMemo(context: any, model: PosterModel, y: number): void {
     context.font = '900 10px sans-serif'
     context.fillText(String(index + 1).padStart(2, '0'), 40, itemY + 6)
     context.fillStyle = POSTER_COLORS.inkSecondary
-    context.font = '600 11px sans-serif'
-    itemY = drawLines(context, lines.length ? lines : ['暂无抓包证据'], 68, itemY + 2, 16) + 7
+    context.font = '600 11.5px sans-serif'
+    itemY = drawLines(context, lines.length ? lines : ['暂无抓包证据'], 66, itemY + 2, 16) + 7
     if (index === 0 && wrapped.length > 1) {
       context.fillStyle = POSTER_COLORS.border
-      context.fillRect(68, itemY - 4, 253, 1)
+      context.fillRect(66, itemY - 4, 274, 1)
     }
   }
 }

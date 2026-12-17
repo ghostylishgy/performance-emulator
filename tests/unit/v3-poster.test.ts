@@ -71,6 +71,30 @@ describe('local Canvas result cards', () => {
     const lines = wrapCanvasText(context, copy, 270, 10)
     expect(lines.join('')).toBe(copy)
     expect(lines.length).toBeLessThanOrEqual(3)
+    for (const line of lines.slice(1)) {
+      expect(line[0]).not.toMatch(/[，。！？；：、”’）」】]/)
+    }
+
+    // 真实字号测宽回归：验证系统抓包实录会先切回 11.5px 字体再测宽，不会沿用上方死因 20px 大字导致提前截断
+    const fontAwareCtx = fakeContext()
+    fontAwareCtx.measureText = (text: string) => {
+      const size = Number((String(fontAwareCtx.font ?? '').match(/([\d.]+)px/) ?? [])[1] ?? 12)
+      return { width: [...text].length * size }
+    }
+    const longEvidence = '干了一年杂活，愣是拼不出一个能吹进老板年底汇报的完整成果。'
+    drawPoster(
+      { width: 0, height: 0, getContext: () => fontAwareCtx },
+      createSinglePosterModel({
+        outcome: '3.5+',
+        personaName: '组织气象台',
+        personaCopy: '全员通知还没发，你光听老板关会议室门那一下的力道，就已经算出了下季度裁员名单。',
+        deathCauseLabel: '战略突然过期',
+        evidence: [{ id: 'e1', source: 'synthesis', questionIds: [], answerKeys: [], text: longEvidence, category: 'expression_org' }],
+      }),
+      2,
+    )
+    const renderedJoined = fontAwareCtx.fillText.mock.calls.map((c) => String(c[0])).join('')
+    expect(renderedJoined).toContain(longEvidence)
   })
 
   it('creates a local PNG through the 2D canvas node', async () => {

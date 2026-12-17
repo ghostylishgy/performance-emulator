@@ -297,24 +297,20 @@ describe('V3 presentation flow', () => {
     expect(result).toContain('鉴定你们的关系')
   })
 
-  it('balances short mobile copy instead of leaving punctuation widows', () => {
+  it('balances centered short copy while keeping left-aligned multi-line paragraphs full-width', () => {
     const styles = [
       read('miniprogram/pages/home/index.wxss'),
       read('miniprogram/pages/result/index.wxss'),
-      read('miniprogram/components/question-card/index.wxss'),
-      read('miniprogram/components/option-card/index.wxss'),
       read('miniprogram/components/reflection-card/index.wxss'),
     ].join('\n')
-    for (const selector of [
-      '.intro-copy',
-      '.loading-active-copy',
-      '.evidence-text',
-      '.relationship-copy',
-      '.paragraph',
-      '.footer',
-    ]) {
-      const rule = (styles.match(new RegExp(`(?:^|\\n)${selector.replace('.', '\\.')} \\{[^}]+\\}`)) ?? [''])[0]
-      expect(rule, `${selector} should opt into balanced wrapping`).toContain('text-wrap:balance')
+    for (const centeredSelector of ['.loading-active-copy', '.disclaimer', '.pair-privacy']) {
+      const rule = (styles.match(new RegExp(`(?:^|\\n)${centeredSelector.replace('.', '\\.')} \\{[^}]+\\}`)) ?? [''])[0]
+      expect(rule, `${centeredSelector} should keep balanced wrapping`).toContain('text-wrap:balance')
+    }
+    // 左对齐长中文段落禁止 text-wrap:balance，避免 iOS WebKit 把每行强行压缩导致右侧大空白
+    for (const leftAlignedSelector of ['.intro-copy', '.evidence-text', '.relationship-copy', '.paragraph', '.footer']) {
+      const rule = (styles.match(new RegExp(`(?:^|\\n)${leftAlignedSelector.replace('.', '\\.')} \\{[^}]+\\}`)) ?? [''])[0]
+      expect(rule, `${leftAlignedSelector} must fill full line width without text-wrap:balance`).not.toContain('text-wrap:balance')
     }
   })
 

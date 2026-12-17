@@ -139,10 +139,10 @@
 
 .intro-backdrop { position:fixed; z-index:20; inset:0; display:flex; align-items:flex-end; padding:24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom)); box-sizing:border-box; background:rgba(15,19,28,.48); }
 .intro-card { width:100%; max-height:calc(100vh - 72rpx - env(safe-area-inset-bottom)); padding:38rpx 32rpx 30rpx; border-radius:36rpx 36rpx 24rpx 24rpx; border-top:8rpx solid #f0ca6a; }
-.intro-scroll { height:500rpx; max-height:calc(100vh - 340rpx - env(safe-area-inset-bottom)); }
+.intro-scroll { width:100%; height:500rpx; max-height:calc(100vh - 340rpx - env(safe-area-inset-bottom)); }
 .intro-kicker { display:inline-block; padding:8rpx 14rpx; border-radius:var(--radius-tag); color:#f0ca6a; background:#0f131c; font-size:21rpx; font-weight:800; letter-spacing:2rpx; }
 .intro-title { margin-top:18rpx; color:var(--color-text); font-size:44rpx; font-weight:900; line-height:1.25; }
-.intro-copy { margin-top:20rpx; color:var(--color-text-secondary); font-size:29rpx; line-height:1.68; text-wrap:balance; }
+.intro-copy { margin-top:20rpx; color:var(--color-text-secondary); font-size:29rpx; line-height:1.68; }
 .intro-copy-brief { margin-top:16rpx; }
 .intro-emphasis { display:inline-block; margin-top:24rpx; padding:10rpx 18rpx; border:2.5rpx solid #0f131c; border-radius:12rpx; color:#0f131c; background:#fff4d1; font-size:30rpx; font-weight:900; transform:rotate(-1deg); }
 .intro-button { width:100% !important; min-height:96rpx; margin-top:32rpx; font-size:32rpx; }
