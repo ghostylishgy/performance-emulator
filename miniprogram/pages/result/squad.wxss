@@ -1,4 +1,4 @@
-.squad-page { position:relative; padding-top:0; overflow-x:hidden; background:radial-gradient(circle at 12% 10%,rgba(0,174,255,.24),transparent 44%),radial-gradient(circle at 90% 85%,rgba(255,23,107,.18),transparent 46%),linear-gradient(155deg,#e9eff6 0%,#cfd9e6 100%); }
+.squad-page { position:relative; padding-top:0; overflow-x:hidden; background-color:#e5e9f0; background-image:linear-gradient(rgba(15,19,28,.055) 1rpx,transparent 1rpx),linear-gradient(90deg,rgba(15,19,28,.055) 1rpx,transparent 1rpx); background-size:30rpx 30rpx; }
 .squad-card { position:relative; padding-top:22rpx; border:3rpx solid #0f131c; border-radius:var(--radius-pass); background:linear-gradient(145deg,rgba(255,255,255,.97) 0%,rgba(238,244,251,.94) 100%); box-shadow:var(--shadow-pass); overflow:hidden; }
 .squad-head { display:flex; align-items:center; justify-content:space-between; gap:12rpx; padding:0 24rpx 22rpx; }
 .squad-brand { display:flex; align-items:center; gap:14rpx; min-width:0; }

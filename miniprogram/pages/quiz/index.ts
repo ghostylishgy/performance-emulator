@@ -6,7 +6,7 @@ import { rememberActiveProduct } from '../../platform/product-preference'
 import { recoverCorruptProgress, showProgressSaveWarning } from '../../platform/progress-recovery'
 import { buildProductPagePath, guardProductAccess, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
 import { loadProgress, saveProgress } from '../../platform/storage'
-import { isSoundMuted, playSound, toggleSoundMuted } from '../../platform/sound'
+import { isSoundMuted, playSound, preloadSounds, toggleSoundMuted } from '../../platform/sound'
 import { pickQuizPeekAlert, type QuizPeekAlert } from '../../config/tests/performance-simulator/creative-extras'
 
 const definition = getTestDefinition(defaultTestId)
@@ -45,6 +45,7 @@ Page({
   },
   onShow() {
     this.setData({ soundMuted: isSoundMuted() })
+    preloadSounds(['click'])
     if (accessAllowed && this.data.question.id) rememberActiveProduct(product.product_id)
   },
   toggleSound() {

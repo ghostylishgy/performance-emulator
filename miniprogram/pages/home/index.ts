@@ -13,7 +13,7 @@ import { pairCodeFromShareOptions } from '../../domain/v3-pairing'
 import { parseSquadCodes, parseSquadTags } from '../../domain/v3-squad'
 import { showProgressSaveWarning } from '../../platform/progress-recovery'
 import { buildProductPagePath, guardProductAccess, isWechatSinglePageMode, normalizeProductSource, type ProductRouteOptions, type ProductSource } from '../../platform/product-routing'
-import { playSound } from '../../platform/sound'
+import { playSound, preloadSounds } from '../../platform/sound'
 import {
   clearProgress,
   loadBadgePreferences,
@@ -64,6 +64,7 @@ Page({
     accessAllowed = guardProductAccess(product.product_id, options)
     if (!accessAllowed) return
     try { wx.showShareMenu?.({ menus: ['shareAppMessage', 'shareTimeline'] }) } catch { /* 兼容不支持双菜单的基础库 */ }
+    preloadSounds(['click'])
     const singlePageMode = isWechatSinglePageMode()
     // 读取本机已存的工牌偏好；仅在从未自定义过时自动随机派发初始花名（尊重用户主动清空）
     const savedPrefs = loadBadgePreferences()

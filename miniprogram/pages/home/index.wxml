@@ -88,6 +88,7 @@
     <view class="setup-nick-row">
       <input
         class="setup-nick-input"
+        placeholder-style="color: #94a3b8;"
         maxlength="10"
         value="{{badgeNickname}}"
         placeholder="输入你的职场发疯花名（选填）"

@@ -194,6 +194,8 @@ button.diy-roll-btn { flex:0 0 auto; width:180rpx !important; min-width:180rpx; 
 .skin-obsidian_gold .mag-stripe-accent { color:#0f131c; }
 .skin-obsidian_gold .pair-mag-label, .skin-obsidian_gold .pair-mag-code { color:#0f131c; }
 .skin-obsidian_gold .pair-mag-copy-pill { background:#0f131c; color:#f0ca6a; }
+.skin-obsidian_gold .pass-flip-btn { border-color:#f0ca6a; color:#f0ca6a; background:#090c12; }
+.skin-obsidian_gold .lead-actions .primary-button { border-color:#f0ca6a; }
 .skin-obsidian_gold .disclaimer, .skin-obsidian_gold .pair-privacy { color:#cbd5e1; }
 
 /* 限定皮肤 3：废土摸鱼荧光绿版 */
@@ -212,6 +214,8 @@ button.diy-roll-btn { flex:0 0 auto; width:180rpx !important; min-width:180rpx; 
 .skin-cyber_lime .mag-stripe-accent { color:#0f131c; }
 .skin-cyber_lime .pair-mag-label, .skin-cyber_lime .pair-mag-code { color:#0f131c; }
 .skin-cyber_lime .pair-mag-copy-pill { background:#0f131c; color:#a3ff12; }
+.skin-cyber_lime .pass-flip-btn { border-color:#a3ff12; color:#a3ff12; background:#09100b; }
+.skin-cyber_lime .lead-actions .primary-button { border-color:#a3ff12; }
 .skin-cyber_lime .disclaimer, .skin-cyber_lime .pair-privacy { color:#bbf7d0; }
 
 /* 30 秒绩效复议听证会弹窗 */
@@ -246,7 +250,7 @@ button.appeal-direct-restart { width:100% !important; min-height:44px; margin-to
 @keyframes typing-bounce { 0%, 80%, 100% { opacity:.3; transform:scale(.8); } 40% { opacity:1; transform:scale(1.15); } }
 
 @keyframes reflection-fade { from { opacity:0; } to { opacity:1; } }
-@keyframes reflection-rise { from { opacity:0; transform:translateY(40rpx); } to { opacity:1; transform:translateY(0); } }
+@keyframes reflection-rise { from { opacity:0; transform:translateY(40rpx); } to { opacity:1; transform:none; } }
 @keyframes reveal-in { from { opacity:0; transform:translateY(18rpx); } to { opacity:1; transform:translateY(0); } }
 @keyframes dossier-land { from { opacity:0; transform:translateY(-12rpx) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
 @keyframes stamp-down { from { opacity:0; transform:translateY(-8rpx) scale(1.06); } to { opacity:1; transform:translateY(0) scale(1); } }

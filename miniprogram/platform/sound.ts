@@ -111,6 +111,33 @@ export function playSound(effect: SoundEffectId): void {
   }
 }
 
+/** 静默预热短音频句柄（只建上下文挂载本地路径不发声，解决部分安卓机型首题第一次点击解码慢吞音） */
+export function preloadSounds(effects: readonly SoundEffectId[] = ['click', 'beep', 'stamp']): void {
+  if (isSoundMuted()) return
+  if (typeof wx === 'undefined' || typeof wx.createInnerAudioContext !== 'function') return
+  for (const effect of effects) {
+    if (pool[effect]) continue
+    try {
+      const useWebAudio = preferWebAudio
+      const audio = createAudioContext(useWebAudio)
+      audio.obeyMuteSwitch = true
+      audio.volume = effect === 'click' ? 0.85 : 0.9
+      audio.src = SFX_PATHS[effect]
+      const createdEntry: PoolEntry = { audio, ended: true, webAudio: useWebAudio }
+      audio.onEnded?.(() => {
+        if (pool[effect] === createdEntry) createdEntry.ended = true
+      })
+      audio.onError?.(() => {
+        if (useWebAudio) preferWebAudio = false
+        resetAudioSlot(effect)
+      })
+      pool[effect] = createdEntry
+    } catch {
+      resetAudioSlot(effect)
+    }
+  }
+}
+
 export function disposeSoundPool(): void {
   for (const key of Object.keys(pool) as SoundEffectId[]) {
     resetAudioSlot(key)

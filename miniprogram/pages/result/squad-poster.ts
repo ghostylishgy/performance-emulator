@@ -80,11 +80,11 @@ export function drawSquadPoster(
   context.fillText('烛龙实验室｜2026 草台班子批文', 62, 41)
 
   const isFull = model.members.length >= 4
-  fillRectR(context, 262, 34, 90, 24, 6, POSTER_COLORS.paperEdge)
-  if (!isFull) fillRectR(context, 264, 36, 86, 20, 5, POSTER_COLORS.primaryPale)
+  fillRectR(context, 250, 34, 102, 24, 6, POSTER_COLORS.paperEdge)
+  if (!isFull) fillRectR(context, 252, 36, 98, 20, 5, POSTER_COLORS.primaryPale)
   context.fillStyle = isFull ? POSTER_COLORS.accent : POSTER_COLORS.primaryStrong
   context.font = '900 10px sans-serif'
-  context.fillText(isFull ? '✦ 4 人满编完整版' : `✦ ${model.members.length}/4 成员图`, 268, 41)
+  context.fillText(isFull ? '✦ 4/4 满编完整版' : `✦ ${model.members.length}/4 成员架构`, 258, 41)
 
   // 班子大称号
   context.fillStyle = POSTER_COLORS.secondaryStrong
@@ -176,6 +176,16 @@ export function drawSquadPoster(
     context.font = '900 11px sans-serif'
     const roastLines = wrapCanvasText(context, `✦ 烛龙终审：${model.diagnosis.roast}`, 303, 3)
     roastLines.forEach((line, idx) => context.fillText(line, 36, roastY + 10 + idx * 17))
+  } else {
+    // 单人光杆司令保存海报时补足底部招人提示卡，避免大面积留白
+    fillRectR(context, 24, statsY + 6, 327, 92, 12, POSTER_COLORS.paperEdge)
+    fillRectR(context, 26, statsY + 8, 323, 88, 10, POSTER_COLORS.primaryPale)
+    context.fillStyle = POSTER_COLORS.ink
+    context.font = '900 14px sans-serif'
+    context.fillText('现在还是光杆司令（1/4 成员待补齐）', 48, statsY + 28)
+    context.fillStyle = POSTER_COLORS.inkSecondary
+    context.font = '700 11px sans-serif'
+    context.fillText('拉上 1~3 位同事扫码测完，自动生成荒诞财务批文！', 48, statsY + 56)
   }
 
   // 底部暗黑磁条 + 小程序码
